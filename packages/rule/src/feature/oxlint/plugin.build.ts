@@ -2,7 +2,7 @@ import { relative, sep } from "node:path"
 import type { AstNode, CheckLint, Comment } from "../../platform/rule/rule-lint.make.ts"
 import { getKind, getRulesForFile, getSourceLocation } from "../../platform/scope/scope.pure.ts"
 import { loadWorkspace } from "../../platform/workspace/workspace.build.ts"
-import { makeLoadedConfigRule } from "../run/run.build.ts"
+import { makeLoadedConfigRule } from "../../platform/run/run.build.ts"
 
 interface OxlintContext {
   readonly filename: string
@@ -43,8 +43,7 @@ const entries = [configRule, ...ruleSet.rules].flatMap((loaded) =>
               if (!governed || !applies) {
                 return {}
               }
-              const see =
-                (loaded === configRule && "+rule/config/config.md") || loaded.file.replace(/\.rule\.ts$/, ".md")
+              const see = loaded.file
               return lint.check({
                 filename: file,
                 kind: getKind({ ruleSet, file }),

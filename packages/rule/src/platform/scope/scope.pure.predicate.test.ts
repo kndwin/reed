@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
 import * as RuleConfig from "../config/rule-config.make.ts"
 import * as RuleFileKind from "../rule/rule-file-kind.make.ts"
-import { isIgnored, isInScope, isKindMatch } from "./scope.pure.predicate.ts"
+import * as Rule from "../rule/rule.make.ts"
+import * as RuleDescription from "../rule/rule-description.make.ts"
+import { isIgnored, isInScope, isKindMatch, isRuleForKind } from "./scope.pure.predicate.ts"
 
 describe("isInScope", () => {
   it("puts every file in the root scope, and only nested files in a nested scope", () => {
@@ -44,5 +46,23 @@ describe("isIgnored", () => {
     const ignored = ["a/src/q.generated.ts", "a/src/q.ts"].map((file) => isIgnored({ config, file }))
     // Assert
     expect(ignored).toEqual([true, false])
+  })
+})
+
+describe("isRuleForKind", () => {
+  it("applies a rule without lints only to the kinds it declares", () => {
+    // Arrange
+    const kind = RuleFileKind.make({ suffix: ".shape.ts" })
+    const other = RuleFileKind.make({ suffix: ".table.ts" })
+    const rule = Rule.make({
+      id: "shape-files",
+      description: RuleDescription.make({ title: "t", summary: "s" }),
+      fileKinds: [kind]
+    })
+    const loaded = { rule, file: "+rule/shape-files/shape-files.rule.ts", scope: "" }
+    // Act
+    const applies = [kind, other, undefined].map((k) => isRuleForKind({ loaded, kind: k }))
+    // Assert
+    expect(applies).toEqual([true, false, false])
   })
 })

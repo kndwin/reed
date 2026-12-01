@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { loadWorkspace } from "../../platform/workspace/workspace.build.ts"
-import { runStaleDocs } from "../docs/docs.build.ts"
-import { runCoverage, runExamples } from "../examples/examples.build.ts"
+import { runCoverage, runExamples } from "../../platform/examples/examples.build.ts"
 
 const getExampleName = (rule: string, expected: string | undefined, title: string | undefined, index: number) => {
   const name = title ?? `example ${index + 1}`
@@ -18,9 +17,6 @@ export const runRuleTests = async (options: { readonly cwd?: string } = {}): Pro
   describe("workspace", () => {
     it("has every rule where rule.config.ts expects it", () => {
       expect(workspace.problems).toEqual([])
-    })
-    it.runIf(ruleSet.config.rules.docs)("has up-to-date generated docs (run `rule docs`)", () => {
-      expect(runStaleDocs(workspace)).toEqual([])
     })
   })
 

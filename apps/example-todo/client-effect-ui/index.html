@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Todos</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: #d0d7de;
+        --muted: #6b6b6b;
+        --bad: #cf222e;
+      }
+      body {
+        margin: 0;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      .todo {
+        max-width: 520px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+      }
+      input:not([type]) {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        font: inherit;
+      }
+      button {
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: none;
+        font: inherit;
+        cursor: pointer;
+      }
+      nav {
+        display: flex;
+        gap: 6px;
+        margin: 16px 0 8px;
+      }
+      nav button[aria-pressed="true"] {
+        font-weight: 600;
+        border-color: currentColor;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      li label {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      li.done span {
+        text-decoration: line-through;
+        color: var(--muted);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .error {
+        color: var(--bad);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

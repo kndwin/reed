@@ -3,7 +3,7 @@ import type { OxlintConfig } from "oxlint"
 import type { RuleConfig } from "../../platform/config/rule-config.make.ts"
 import type { BuiltinLint } from "../../platform/rule/rule-lint.make.ts"
 import { loadWorkspace } from "../../platform/workspace/workspace.build.ts"
-import { makeLoadedConfigRule } from "../run/run.build.ts"
+import { makeLoadedConfigRule } from "../../platform/run/run.build.ts"
 
 const pluginPath = join(import.meta.dirname, "plugin.build.ts")
 

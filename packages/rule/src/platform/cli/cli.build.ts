@@ -3,8 +3,7 @@ import { createServer } from "vite"
 import { runAdd, scanRegistry } from "../../feature/add/add.build.ts"
 import * as RuleVite from "../../feature/dev/rule-vite.build.ts"
 import { loadDevState } from "../../feature/dev/dev.build.ts"
-import { runDocs, runStaleDocs } from "../../feature/docs/docs.build.ts"
-import { runWorkspace } from "../../feature/run/run.build.ts"
+import { runWorkspace } from "../run/run.build.ts"
 import type { FindingSchema } from "../scope/scope.schema.ts"
 import { loadWorkspace, scanRoot } from "../workspace/workspace.build.ts"
 
@@ -12,7 +11,6 @@ const usage = `rule <command>
 
   rule add [id…] [--to <dir>] [--force]   copy rules from the registry into <dir>/+rule/ (no id: list them)
   rule check                              run every rule over the workspace
-  rule docs [--check]                     write +rule/<id>/<id>.md from each rule (or fail if stale)
   rule dev [--port <n>]                   open the rule explorer
   rule state                              print the explorer's state as JSON
 `
@@ -50,7 +48,6 @@ export const runCli = async (argv: ReadonlyArray<string>, cwd: string): Promise<
     for (const r of results) {
       console.log(`${r.status.padEnd(8)} ${r.path}`)
     }
-    runDocs(await loadWorkspace(root))
     return Number(results.some((r) => r.status === "unknown"))
   }
   if (command === "check") {
@@ -59,20 +56,6 @@ export const runCli = async (argv: ReadonlyArray<string>, cwd: string): Promise<
     printFindings(findings)
     console.log(`${findings.length} finding(s) from ${workspace.ruleSet.rules.length + 1} rules`)
     return Number(findings.length > 0)
-  }
-  if (command === "docs") {
-    const workspace = await loadWorkspace(cwd)
-    if (args.includes("--check")) {
-      const stale = runStaleDocs(workspace)
-      for (const path of stale) {
-        console.log(`stale: ${path}`)
-      }
-      return Number(stale.length > 0)
-    }
-    for (const path of runDocs(workspace)) {
-      console.log(`wrote ${path}`)
-    }
-    return 0
   }
   if (command === "state") {
     process.stdout.write(JSON.stringify(await loadDevState(cwd)))

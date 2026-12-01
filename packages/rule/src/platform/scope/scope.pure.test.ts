@@ -51,11 +51,11 @@ describe("getKind", () => {
 describe("getRulesForFile", () => {
   it("applies a rule only in its scope and to the kinds it lists", () => {
     // Arrange
-    const files = ["packages/a/src/x.component.ts", "apps/web/src/x.ts"]
+    const files = ["packages/a/src/x.component.ts", "apps/web/src/x.component.ts", "apps/web/src/x.ts"]
     // Act
     const ids = files.map((file) => getRulesForFile({ ruleSet, file }).map((loaded) => loaded.rule.id))
     // Assert
-    expect(ids).toEqual([["root"], ["app"]])
+    expect(ids).toEqual([["root"], ["app"], []])
   })
 })
 

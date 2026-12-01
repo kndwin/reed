@@ -11,7 +11,9 @@
     "fmt:check": "bun --bun x oxfmt --check",
     "test": "pnpm -r test",
     "dev": "bun packages/rule/bin/rule.ts dev",
-    "ci": "pnpm fmt:check && pnpm check && pnpm lint && pnpm test && bun packages/rule/bin/rule.ts docs --check"
+    "ci": "pnpm fmt:check && pnpm check && pnpm lint && pnpm test",
+    "todo:server": "pnpm --filter @rule/example-todo-server-effect dev",
+    "todo:client": "pnpm --filter @rule/example-todo-client-effect-ui dev"
   },
   "devDependencies": {
     "@kndwin/rule": "workspace:*",

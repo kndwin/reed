@@ -18,7 +18,6 @@ export interface RuleConfigFileKinds {
 
 export interface RuleConfigRules {
   readonly examples: "every-lint-flagged" | "any"
-  readonly docs: boolean
 }
 
 export interface RuleConfig {
@@ -61,7 +60,6 @@ export const make = (input: Input = {}): RuleConfig => ({
     conflicts: input.fileKinds?.conflicts ?? "nested-wins"
   },
   rules: {
-    examples: input.rules?.examples ?? "every-lint-flagged",
-    docs: input.rules?.docs ?? true
+    examples: input.rules?.examples ?? "every-lint-flagged"
   }
 })

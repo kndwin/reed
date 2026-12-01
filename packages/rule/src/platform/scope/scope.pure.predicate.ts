@@ -25,6 +25,20 @@ export const isRuleFor = ({
   readonly loaded: LoadedRule
   readonly file: string
   readonly kind: RuleFileKind | undefined
-}): boolean =>
-  isInScope({ scope: loaded.scope, file }) &&
-  (loaded.rule.appliesTo === undefined || (kind !== undefined && loaded.rule.appliesTo.includes(kind)))
+}): boolean => isInScope({ scope: loaded.scope, file }) && isRuleForKind({ loaded, kind })
+
+export const isRuleForKind = ({
+  loaded,
+  kind
+}: {
+  readonly loaded: LoadedRule
+  readonly kind: RuleFileKind | undefined
+}): boolean => {
+  if (loaded.rule.appliesTo !== undefined) {
+    return kind !== undefined && loaded.rule.appliesTo.includes(kind)
+  }
+  if (loaded.rule.linting.length === 0) {
+    return kind !== undefined && loaded.rule.fileKinds.includes(kind)
+  }
+  return true
+}

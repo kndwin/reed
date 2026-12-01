@@ -1,8 +1,8 @@
 # rule
 
 Conventions as code. A convention is one `*.rule.ts` file in a `+rule/` folder: it describes itself, declares the
-file kinds it introduces, and lists the lints that enforce it. The same object drives oxlint, ast-grep, vitest, the
-generated `.md` docs and a dev-server explorer.
+file kinds it introduces, and lists the lints that enforce it. The same object drives oxlint, ast-grep, vitest and a
+dev-server explorer.
 
 ```ts
 // +rule/pure-files/pure-files.rule.ts
@@ -37,7 +37,7 @@ export const PureFilesRule = Rule.make({
 | :----------------- | :------------------------------------------------------------------------------------- |
 | `RuleConfig`       | `rule.config.ts`: the workspace's structural assumptions (roots, layout, naming, …)    |
 | `Rule`             | one convention: `id`, `description`, `fileKinds`, `appliesTo`, `linting`              |
-| `RuleDescription`  | the doc as structured data: `title`, `summary`, `points`, `table`, `sections`         |
+| `RuleDescription`  | the rule's description as data: `title`, `summary`, `points`, `table`, `sections`     |
 | `RuleExample`      | a `code` sample (or a `files` tree); `flags: SomeLint` makes it a bad example          |
 | `RuleFileKind`     | a file kind: `suffix` or `name`, `pure`, `test`, `tested`, `exports` naming            |
 | `RuleLint`         | `builtin` (an oxlint rule), `pattern` (ast-grep), `check` (AST visitor), `tree` (files) |
@@ -53,21 +53,20 @@ export default RuleConfig.make({
   workspace: { roots: ["packages/*", "apps/*"], sourceDirs: ["src", "test"], ignore: ["**/*.generated.ts"] },
   layout: { src: ["main.ts", "feature/<name>/**", "platform/<name>/**"], features: { isolated: true }, naming: "kebab-case" },
   fileKinds: { strict: true, conflicts: "nested-wins" },
-  rules: { examples: "every-lint-flagged", docs: true }
+  rules: { examples: "every-lint-flagged" }
 })
 ```
 
 The config only states assumptions. It never lists rules: rules are files in `+rule/`, found where they are.
 The assumptions run as the built-in `config` rule (`config/layout`, `config/naming`, `config/file-kind`,
-`config/feature-isolation`) and are documented in the generated `+rule/config/config.md`.
+`config/feature-isolation`).
 
 ## CLI
 
 ```bash
 rule add                          # list the registry
-rule add pure-files no-ternary    # copy rules into +rule/ (or --to apps/web) and generate their docs
+rule add pure-files no-ternary    # copy rules into +rule/ (or --to apps/web)
 rule check                        # run every rule over the workspace
-rule docs [--check]               # write +rule/<id>/<id>.md from each rule
 rule dev                          # the explorer: every rule, where it applies, what it finds
 ```
 
@@ -79,20 +78,43 @@ rule dev                          # the explorer: every rule, where it applies, 
 // oxlint.config.ts: check lints run as a JS plugin, builtins as scoped overrides
 export default defineConfig(await RuleOxlint.make(config, { plugins: ["typescript"] }))
 
-// test/rules.test.ts: every example, every lint covered, docs fresh
+// test/rules.test.ts: every example, and every lint covered by a bad example
 await RuleVitest.runRuleTests()
 
 // vite.config.ts: the explorer inside an app's dev server, at /__rule/
 plugins: [RuleVite.make()]
 ```
 
+## The playground: apps/example-todo
+
+A todo app the rules run over, so you can watch them work on real code:
+
+- `server-effect`: an Effect `HttpApi` over an in-memory store. It exports the API contract (`todo.http-api.ts`).
+- `client-effect-ui`: an `@effect/ui` component split into parts (`.component`, `.update`, `.view`, `.command`,
+  `.query`, `.schema`), calling the server through `HttpApiClient`.
+- `apps/example-todo/+rule/`: rules that only apply here, for the file kinds this app adds: `component-parts`,
+  `http-api-files` and `service-files`. Everything else comes from the root `+rule/`.
+
+```bash
+pnpm todo:server     # http://localhost:3000
+pnpm todo:client     # http://localhost:5173, proxies /api to the server
+pnpm dev             # the rule explorer, http://localhost:5199
+```
+
+Break something in the app (a ternary in `todo-list.view.ts`, a value import of the component in
+`todo-list.update.ts`, a file named `todoList.ts`) and the explorer shows which rule caught it.
+
 ## Try it
 
 ```bash
 pnpm install
-pnpm run ci                               # format, typecheck, rule check, tests, docs --check
-cd examples/basic && pnpm rule check      # five planted findings
-cd examples/basic && pnpm rule dev        # http://localhost:5199
+pnpm run ci          # format, typecheck, rule check, tests
 ```
 
-This repo lints itself with the registry's rules plus one local rule, `+rule/client-files/`.
+This repo lints itself and the playground with the registry's rules plus local ones: `+rule/client-files/` at the
+root and `apps/example-todo/+rule/`.
+
+## Next
+
+- `apps/docs`: a site that explains the rule architecture.
+- `rule docs`: a dev server that shows the rules of the repo it runs in.

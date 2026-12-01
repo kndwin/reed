@@ -6,9 +6,9 @@
     "packages/rule/bin",
     "packages/rule/registry",
     "+rule",
+    "apps/*/+rule",
+    "apps/*/*/src",
     "rule.config.ts",
-    "oxlint.config.ts",
-    "examples/*/rule.config.ts",
-    "examples/**/+rule"
+    "oxlint.config.ts"
   ]
 }

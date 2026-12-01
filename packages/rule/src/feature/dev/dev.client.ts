@@ -37,7 +37,6 @@ interface RuleView {
   readonly id: string
   readonly scope: string
   readonly file: string
-  readonly doc: string
   readonly description: {
     readonly title: string
     readonly summary: string
@@ -139,7 +138,7 @@ const ruleView = (r: RuleView) => {
     ""
   const uncovered = r.coverage.filter((c) => !c.ok)
   return `<article>
-    <div class="crumbs">${esc(scopeLabel(r.scope))}+rule/${esc(r.id)} · <code>${esc(r.file)}</code> → <code>${esc(r.doc)}</code></div>
+    <div class="crumbs">${esc(scopeLabel(r.scope))}+rule/${esc(r.id)} · <code>${esc(r.file)}</code></div>
     <h1>${esc(d.title)} <span class="muted">${esc(r.id)}</span></h1>
     <p class="summary">${inline(d.summary)}</p>
     ${(d.points.length > 0 && `<ul>${d.points.map((p) => `<li>${inline(p)}</li>`).join("")}</ul>`) || ""}

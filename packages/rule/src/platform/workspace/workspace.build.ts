@@ -86,9 +86,9 @@ export const loadRules = async (
       rules.push({ rule, file, scope: segments.slice(0, -3).join("/") })
     }
   }
-  const strays = files.filter((file) => /(^|\/)\+rule\//.test(file) && !/\.(rule\.ts|md)$/.test(file))
+  const strays = files.filter((file) => /(^|\/)\+rule\//.test(file) && !ruleFiles.includes(file))
   for (const file of strays) {
-    problem(file, "A +rule/ folder only holds <id>/<id>.rule.ts and its generated <id>.md.")
+    problem(file, "A +rule/ folder only holds <id>/<id>.rule.ts.")
   }
   return { rules, problems }
 }

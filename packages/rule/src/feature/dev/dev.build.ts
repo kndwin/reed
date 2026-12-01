@@ -1,11 +1,11 @@
 import type { RuleFileKind } from "../../platform/rule/rule-file-kind.make.ts"
 import type { RuleLint } from "../../platform/rule/rule-lint.make.ts"
 import type { LoadedRule } from "../../platform/scope/scope.make.ts"
-import { getDocPath, getGovernedFiles, getKind, getRulesForFile } from "../../platform/scope/scope.pure.ts"
+import { getGovernedFiles, getKind, getRulesForFile } from "../../platform/scope/scope.pure.ts"
 import { isInScope } from "../../platform/scope/scope.pure.predicate.ts"
 import { loadWorkspace } from "../../platform/workspace/workspace.build.ts"
-import { runCoverage, runExamples } from "../examples/examples.build.ts"
-import { makeLoadedConfigRule, runWorkspace } from "../run/run.build.ts"
+import { runCoverage, runExamples } from "../../platform/examples/examples.build.ts"
+import { makeLoadedConfigRule, runWorkspace } from "../../platform/run/run.build.ts"
 
 const toKind = (kind: RuleFileKind | undefined) => {
   if (kind === undefined) {
@@ -40,7 +40,6 @@ export const loadDevState = async (cwd: string) => {
       id: loaded.rule.id,
       scope: loaded.scope,
       file: loaded.file,
-      doc: (loaded === configRule && "+rule/config/config.md") || getDocPath({ loaded }),
       description: loaded.rule.description.text,
       fileKinds: loaded.rule.fileKinds.map(toKind),
       appliesTo: loaded.rule.appliesTo?.map(toKind) ?? null,
