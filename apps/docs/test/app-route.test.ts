@@ -1,5 +1,5 @@
 import { Option } from "effect"
-import { assert, describe, it } from "vitest"
+import { assert, describe, it } from "@effect/vitest"
 import { AppRoute } from "../src/platform/app/app.route.ts"
 
 describe("AppRoute", () => {

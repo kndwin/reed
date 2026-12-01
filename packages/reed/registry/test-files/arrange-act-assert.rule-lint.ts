@@ -4,7 +4,9 @@ const order = ["Arrange", "Act", "Assert"]
 
 const isTestCall = (callee: any): boolean =>
   (callee?.type === "Identifier" && (callee.name === "it" || callee.name === "test")) ||
-  (callee?.type === "MemberExpression" && callee.object?.name === "it" && callee.property?.name === "effect")
+  (callee?.type === "MemberExpression" &&
+    callee.object?.name === "it" &&
+    ["effect", "live"].includes(callee.property?.name))
 
 export const ArrangeActAssertLint = RuleLint.make({
   id: "arrange-act-assert",

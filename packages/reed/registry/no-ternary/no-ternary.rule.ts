@@ -8,7 +8,8 @@ export const NoTernaryRule = Rule.make({
   description: RuleDescription.make({
     title: "No ternaries",
     category: "Code style",
-    summary: "Code never uses `a ? b : c`. Every branch that produces a value goes through `Match` from `effect`.",
+    summary:
+      "Code never uses `a ? b : c`. Every branch that produces a value goes through `Match` from `effect`, so each case is named and, on a union, `Match.exhaustive` proves none is missing.",
     table: {
       head: ["instead of", "write"],
       rows: [
@@ -16,13 +17,18 @@ export const NoTernaryRule = Rule.make({
           '`done ? "Done" : "Todo"`',
           '`Match.value(done).pipe(Match.when(true, () => "Done"), Match.orElse(() => "Todo"))`'
         ],
-        ["`x === undefined ? a : b(x)`", "`Match.value(x).pipe(Match.when(undefined, () => a), Match.orElse(b))`"]
+        ["`x === undefined ? a : b(x)`", "`Match.value(x).pipe(Match.when(undefined, () => a), Match.orElse(b))`"],
+        [
+          '`tab === "a" ? 1 : tab === "b" ? 2 : 3`',
+          '`Match.value(tab).pipe(Match.when("a", () => 1), Match.when("b", () => 2), …)`'
+        ]
       ]
     },
     points: [
       "On a union, finish with `Match.exhaustive`; otherwise with `Match.orElse`.",
+      "A value that may be falsy but isn't a boolean matches with `Match.when(Predicate.isTruthy, …)`.",
       "Type-level conditionals (`T extends U ? X : Y`) are types, not branches, and are allowed.",
-      "`if` statements are fine where a branch returns early."
+      "`if` statements are fine where a branch returns early or yields in a generator."
     ],
     examples: [
       RuleExample.make({

@@ -1,17 +1,8 @@
-import type { ReedConfig } from "../config/reed-config.make.ts"
-import type { Rule } from "../rule/rule.make.ts"
+import type { LoadedRuleSchema, RuleSetSchema } from "./scope.schema.ts"
 
-export interface LoadedRule {
-  readonly rule: Rule
-  readonly file: string
-  readonly scope: string
-}
+export type LoadedRule = typeof LoadedRuleSchema.Type
 
-export interface RuleSet {
-  readonly root: string
-  readonly config: ReedConfig
-  readonly rules: ReadonlyArray<LoadedRule>
-}
+export type RuleSet = typeof RuleSetSchema.Type
 
 export const make = (input: RuleSet): RuleSet => ({
   root: input.root,

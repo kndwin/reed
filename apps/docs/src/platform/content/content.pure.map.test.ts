@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "@effect/vitest"
 import { mapBlockToMarkdown, mapPageToMarkdown } from "./content.pure.map.ts"
 
 describe("mapBlockToMarkdown", () => {

@@ -1,24 +1,12 @@
 import { Schema } from "effect"
-import type { RuleExample } from "./rule-example.make.ts"
-import { RuleDescriptionSchema } from "./rule-description.schema.ts"
+import type { RuleDescriptionInputSchema, RuleDescriptionSchema } from "./rule-description.schema.ts"
+import { RuleTextSchema } from "./rule-description.schema.ts"
 
-export interface RuleDescription {
-  readonly _tag: "RuleDescription"
-  readonly text: typeof RuleDescriptionSchema.Type
-  readonly examples: ReadonlyArray<RuleExample>
-}
+export type RuleDescription = typeof RuleDescriptionSchema.Type
 
-export interface Input {
-  readonly title: string
-  readonly summary: string
-  readonly category?: string
-  readonly points?: ReadonlyArray<string>
-  readonly table?: typeof RuleDescriptionSchema.Type.table
-  readonly sections?: ReadonlyArray<{ readonly heading: string; readonly paragraphs: ReadonlyArray<string> }>
-  readonly examples?: ReadonlyArray<RuleExample>
-}
+export type Input = typeof RuleDescriptionInputSchema.Type
 
-const decode = Schema.decodeUnknownSync(RuleDescriptionSchema)
+const decode = Schema.decodeUnknownSync(RuleTextSchema)
 
 export const make = (input: Input): RuleDescription => ({
   _tag: "RuleDescription",

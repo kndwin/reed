@@ -1,16 +1,10 @@
 import { Match } from "effect"
 import type { TodoSchema } from "@reed/example-todo-server-effect/todo-schema"
-import type { TodoFilterSchema } from "./todo-list.schema.ts"
+import type { RemainingLabelInputSchema, VisibleTodosInputSchema } from "./todo-list.schema.ts"
 
 type Todos = ReadonlyArray<typeof TodoSchema.Type>
 
-export const getVisibleTodos = ({
-  todos,
-  filter
-}: {
-  readonly todos: Todos
-  readonly filter: typeof TodoFilterSchema.Type
-}): Todos =>
+export const getVisibleTodos = ({ todos, filter }: typeof VisibleTodosInputSchema.Type): Todos =>
   Match.value(filter).pipe(
     Match.when("all", () => todos),
     Match.when("active", () => todos.filter((todo) => !todo.done)),
@@ -18,7 +12,7 @@ export const getVisibleTodos = ({
     Match.exhaustive
   )
 
-export const getRemainingLabel = ({ todos }: { readonly todos: Todos }): string => {
+export const getRemainingLabel = ({ todos }: typeof RemainingLabelInputSchema.Type): string => {
   const remaining = todos.filter((todo) => !todo.done).length
   return Match.value(remaining).pipe(
     Match.when(0, () => "All done"),

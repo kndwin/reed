@@ -4,7 +4,7 @@ const isFunction = (node: any) => node?.type === "ArrowFunctionExpression" || no
 
 export const OnlyFunctionsLint = RuleLint.make({
   id: "only-functions",
-  message: "A pure file exports only functions: constants go in a *.constant.ts, Schemas in a *.schema.ts.",
+  message: "A pure file exports only functions and types: constants go in a *.constant.ts, Schemas in a *.schema.ts.",
   check: ({ kind, report }) => {
     if (kind?.tested !== "colocated") {
       return {}

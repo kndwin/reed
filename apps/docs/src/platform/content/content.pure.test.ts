@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "@effect/vitest"
 import { getAreaPages, getInlineParts, getNeighbours, getSections } from "./content.pure.ts"
 import type { Area, Page } from "./content.schema.ts"
 

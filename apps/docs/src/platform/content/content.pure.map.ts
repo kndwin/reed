@@ -1,5 +1,5 @@
 import { Match } from "effect"
-import type { Block, Page } from "./content.schema.ts"
+import type { Block, BlockInputSchema, PageInputSchema } from "./content.schema.ts"
 
 const getFence = (code: string) =>
   "`".repeat(Math.max(3, ...[...code.matchAll(/`+/g)].map((match) => match[0].length + 1)))
@@ -26,7 +26,7 @@ const getCell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", "
 
 const getRow = (cells: ReadonlyArray<string>) => `| ${cells.map(getCell).join(" | ")} |`
 
-export const mapBlockToMarkdown = ({ block }: { readonly block: Block }): string =>
+export const mapBlockToMarkdown = ({ block }: typeof BlockInputSchema.Type): string =>
   Match.value(block).pipe(
     Match.tagsExhaustive({
       Text: ({ text }) => text,
@@ -67,7 +67,7 @@ export const mapBlockToMarkdown = ({ block }: { readonly block: Block }): string
 
 const getBlocks = (blocks: ReadonlyArray<Block>) => blocks.map((block) => mapBlockToMarkdown({ block }))
 
-export const mapPageToMarkdown = ({ page }: { readonly page: Page }): string =>
+export const mapPageToMarkdown = ({ page }: typeof PageInputSchema.Type): string =>
   [
     `# ${page.hero?.name ?? page.title}`,
     page.hero?.tagline ?? page.lead,

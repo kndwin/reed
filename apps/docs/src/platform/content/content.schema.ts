@@ -98,3 +98,15 @@ export type Page = typeof PageSchema.Type
 
 export const InlinePartSchema = Schema.Struct({ code: Schema.Boolean, text: Schema.String })
 export type InlinePart = typeof InlinePartSchema.Type
+
+export const TextInputSchema = Schema.Struct({ text: Schema.String })
+
+export const PagesInputSchema = Schema.Struct({ pages: Schema.Array(PageSchema) })
+
+export const AreaPagesInputSchema = Schema.Struct({ pages: Schema.Array(PageSchema), area: AreaSchema })
+
+export const NeighboursInputSchema = Schema.Struct({ pages: Schema.Array(PageSchema), id: Schema.String })
+
+export const BlockInputSchema = Schema.Struct({ block: BlockSchema })
+
+export const PageInputSchema = Schema.Struct({ page: PageSchema })

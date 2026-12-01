@@ -1,5 +1,6 @@
 import { UiSchema } from "@effect/ui"
 import { Schema } from "effect"
+import { TodoSchema } from "@reed/example-todo-server-effect/todo-schema"
 
 export const TodoFilterSchema = Schema.Literals(["all", "active", "done"])
 
@@ -18,3 +19,7 @@ export const TodoListMessageSchema = UiSchema.TaggedEnum({
   SucceededChangeTodos: {},
   FailedChangeTodos: { reason: Schema.String }
 })
+
+export const VisibleTodosInputSchema = Schema.Struct({ todos: Schema.Array(TodoSchema), filter: TodoFilterSchema })
+
+export const RemainingLabelInputSchema = Schema.Struct({ todos: Schema.Array(TodoSchema) })

@@ -8,7 +8,25 @@ export const NoRecordCastsRule = Rule.make({
   description: RuleDescription.make({
     title: "No record casts",
     category: "Code style",
-    summary: "`value as Record<string, unknown>` hides an unchecked shape. Check the field, or decode the whole value.",
+    summary:
+      "Code never writes `value as Record<string, unknown>` (or its `Readonly` form) to read a field. The cast tells the compiler the value is a plain object without checking, so a wrong guess fails at runtime as `undefined`.",
+    table: {
+      head: ["instead of", "write"],
+      rows: [
+        [
+          "`(row as Record<string, unknown>)[field]`",
+          "`Predicate.hasProperty(row, field) && row[field]`, or a `Match` on it"
+        ],
+        [
+          "`payload as Record<string, unknown>`",
+          "`Schema.decodeUnknownEffect(Schema.Record(Schema.String, Schema.Unknown))`"
+        ],
+        [
+          "comparing a patch with a row through a cast",
+          "`Equal.equals(row[field], value)` after `Predicate.hasProperty`"
+        ]
+      ]
+    },
     examples: [
       RuleExample.make({
         code: `
@@ -18,8 +36,13 @@ export const NoRecordCastsRule = Rule.make({
         `
       }),
       RuleExample.make({
-        title: "a record cast",
-        code: `export const getId = (value: unknown) => (value as Record<string, unknown>)["id"]`,
+        title: "a cast to read a field",
+        code: `export const getTitle = (row: unknown) => (row as Record<string, unknown>)["title"]`,
+        flags: RecordCastLint
+      }),
+      RuleExample.make({
+        title: "the Readonly form",
+        code: `export const getTitle = (row: unknown) => (row as Readonly<Record<string, unknown>>)["title"]`,
         flags: RecordCastLint
       })
     ]

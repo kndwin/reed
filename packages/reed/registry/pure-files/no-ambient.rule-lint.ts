@@ -5,6 +5,7 @@ const ambient = new Set([
   "document",
   "navigator",
   "localStorage",
+  "sessionStorage",
   "fetch",
   "console",
   "process",
@@ -24,7 +25,7 @@ const isPropertyName = (node: any): boolean => {
 
 export const NoAmbientLint = RuleLint.make({
   id: "no-ambient",
-  message: "Pure files don't touch globals: take what you need as a parameter.",
+  message: "Data files don't touch globals: take what you need as a parameter.",
   check: ({ kind, report }) => {
     if (kind?.pure !== true) {
       return {}
@@ -32,7 +33,7 @@ export const NoAmbientLint = RuleLint.make({
     return {
       Identifier: (node) => {
         if (ambient.has(node.name) && !isPropertyName(node)) {
-          report(node, `\`${node.name}\` is ambient state. Take it as a parameter.`)
+          report(node, `\`${node.name}\` is an ambient effect. Take it as a parameter.`)
         }
       }
     }

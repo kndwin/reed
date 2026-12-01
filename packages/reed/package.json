@@ -20,6 +20,8 @@
     "./RuleExample": "./src/platform/rule/rule-example.make.ts",
     "./RuleFileKind": "./src/platform/rule/rule-file-kind.make.ts",
     "./RuleLint": "./src/platform/rule/rule-lint.make.ts",
+    "./RuleSchema": "./src/platform/rule/rule.schema.ts",
+    "./RuleFileKindSchema": "./src/platform/rule/rule-file-kind.schema.ts",
     "./ReedOxlint": "./src/feature/oxlint/reed-oxlint.build.ts",
     "./ReedVite": "./src/feature/dev/reed-vite.build.ts",
     "./ReedVitest": "./src/feature/vitest/reed-vitest.build.ts",
@@ -37,6 +39,7 @@
     "vite": "8.4.0"
   },
   "devDependencies": {
+    "@effect/vitest": "4.1.7",
     "@types/node": "^22.20.7",
     "@types/picomatch": "^4.0.2",
     "oxlint": "^1.96.0",

@@ -1,44 +1,23 @@
-export interface ReedConfigWorkspace {
-  readonly roots: ReadonlyArray<string>
-  readonly sourceDirs: ReadonlyArray<string>
-  readonly include: ReadonlyArray<string>
-  readonly ignore: ReadonlyArray<string>
-}
+import type {
+  ReedConfigFileKindsSchema,
+  ReedConfigInputSchema,
+  ReedConfigLayoutSchema,
+  ReedConfigRulesSchema,
+  ReedConfigSchema,
+  ReedConfigWorkspaceSchema
+} from "./reed-config.schema.ts"
 
-export interface ReedConfigLayout {
-  readonly src: ReadonlyArray<string>
-  readonly features: { readonly isolated: boolean; readonly except: ReadonlyArray<string> }
-  readonly naming: "kebab-case" | "any"
-}
+export type ReedConfigWorkspace = typeof ReedConfigWorkspaceSchema.Type
 
-export interface ReedConfigFileKinds {
-  readonly strict: boolean
-  readonly entries: ReadonlyArray<string>
-  readonly conflicts: "nested-wins" | "error"
-}
+export type ReedConfigLayout = typeof ReedConfigLayoutSchema.Type
 
-export interface ReedConfigRules {
-  readonly examples: "every-lint-flagged" | "any"
-}
+export type ReedConfigFileKinds = typeof ReedConfigFileKindsSchema.Type
 
-export interface ReedConfig {
-  readonly _tag: "ReedConfig"
-  readonly workspace: ReedConfigWorkspace
-  readonly layout: ReedConfigLayout
-  readonly fileKinds: ReedConfigFileKinds
-  readonly rules: ReedConfigRules
-}
+export type ReedConfigRules = typeof ReedConfigRulesSchema.Type
 
-export interface Input {
-  readonly workspace?: Partial<ReedConfigWorkspace>
-  readonly layout?: {
-    readonly src?: ReadonlyArray<string>
-    readonly features?: { readonly isolated?: boolean; readonly except?: ReadonlyArray<string> }
-    readonly naming?: "kebab-case" | "any"
-  }
-  readonly fileKinds?: Partial<ReedConfigFileKinds>
-  readonly rules?: Partial<ReedConfigRules>
-}
+export type ReedConfig = typeof ReedConfigSchema.Type
+
+export type Input = typeof ReedConfigInputSchema.Type
 
 export const make = (input: Input = {}): ReedConfig => ({
   _tag: "ReedConfig",
