@@ -1,0 +1,42 @@
+{
+  "name": "@kndwin/rule",
+  "version": "0.0.0",
+  "description": "Conventions as code: +rule/ folders whose rules lint, test and document themselves.",
+  "license": "MIT",
+  "bin": {
+    "rule": "./bin/rule.ts"
+  },
+  "type": "module",
+  "exports": {
+    "./Rule": "./src/platform/rule/rule.make.ts",
+    "./RuleConfig": "./src/platform/config/rule-config.make.ts",
+    "./RuleDescription": "./src/platform/rule/rule-description.make.ts",
+    "./RuleExample": "./src/platform/rule/rule-example.make.ts",
+    "./RuleFileKind": "./src/platform/rule/rule-file-kind.make.ts",
+    "./RuleLint": "./src/platform/rule/rule-lint.make.ts",
+    "./RuleOxlint": "./src/feature/oxlint/rule-oxlint.build.ts",
+    "./RuleVite": "./src/feature/dev/rule-vite.build.ts",
+    "./RuleVitest": "./src/feature/vitest/rule-vitest.build.ts",
+    "./plugin": "./src/feature/oxlint/plugin.build.ts"
+  },
+  "scripts": {
+    "test": "bun --bun x vitest run"
+  },
+  "dependencies": {
+    "@ast-grep/napi": "0.51.3",
+    "effect": "4.1.7",
+    "oxc-parser": "0.161.0",
+    "picomatch": "^4.0.3",
+    "vite": "8.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/picomatch": "^4.0.2",
+    "oxlint": "^1.96.0",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "oxlint": "^1.96.0",
+    "vitest": "^5.1.2"
+  }
+}

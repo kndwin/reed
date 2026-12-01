@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/rule/src",
+    "packages/rule/test",
+    "packages/rule/bin",
+    "packages/rule/registry",
+    "+rule",
+    "rule.config.ts",
+    "oxlint.config.ts",
+    "examples/*/rule.config.ts",
+    "examples/**/+rule"
+  ]
+}
