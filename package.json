@@ -1,0 +1,30 @@
+{
+  "name": "reed-monorepo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "reed": "bun packages/reed/bin/reed.ts",
+    "check": "bun --bun x tsc -p tsconfig.json && pnpm --filter @reed/docs check",
+    "lint": "bun packages/reed/bin/reed.ts check",
+    "lint:editor": "bun --bun x oxlint -c oxlint.config.ts",
+    "fmt": "bun --bun x oxfmt",
+    "fmt:check": "bun --bun x oxfmt --check",
+    "test": "pnpm -r test",
+    "dev": "bun packages/reed/bin/reed.ts dev",
+    "ci": "pnpm fmt:check && pnpm check && pnpm lint && pnpm test && pnpm build",
+    "todo:server": "pnpm --filter @reed/example-todo-server-effect dev",
+    "todo:client": "pnpm --filter @reed/example-todo-client-effect-ui dev",
+    "docs": "pnpm --filter @reed/docs dev",
+    "build": "pnpm --filter @reed/docs build"
+  },
+  "devDependencies": {
+    "@kndwin/reed": "workspace:*",
+    "@types/node": "^22.20.7",
+    "@types/picomatch": "^4.0.2",
+    "bun": "1.4.5",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.96.0",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "pnpm@10.28.0"
+}

@@ -1,3 +1,169 @@
-# rule
+<p align="center">
+  <img src="tools/assets/logo.svg" alt="" width="96" height="96" />
+</p>
 
-Conventions as code: `+rule/` folders whose rules lint, test and document themselves.
+<h1 align="center">Reed</h1>
+
+<p align="center">
+  Conventions as code: <code>+reed/</code> folders whose rules lint and test themselves.
+  <br />
+  <a href="https://reed.kndwin.dev"><strong>Docs</strong></a> ·
+  <a href="https://reed.kndwin.dev/guide/folders">+reed folders</a> ·
+  <a href="https://reed.kndwin.dev/guide/engines">How a check runs</a>
+</p>
+
+A reed is the comb on a loom that keeps the warp threads evenly spaced and presses every pass of the weft into
+place. It sits beside [Weft](https://github.com/kndwin/weft) and [Warp](https://github.com/kndwin/warp), and does
+that job for a codebase.
+
+
+Conventions as code. A convention is one `*.rule.ts` file in a `+reed/` folder: it describes itself, declares the
+file kinds it introduces, and lists the lints that enforce it. The same object drives oxlint, ast-grep, vitest and a
+dev-server explorer.
+
+A rule folder is flat: one file for the rule, and one file per file kind and per lint it uses.
+
+```text
++reed/pure-files/
+  pure-files.rule.ts              Rule.make: description, examples, which kinds and lints
+  pure.rule-file-kind.ts          RuleFileKind.make({ suffix: ".pure.ts", … })
+  pure-map.rule-file-kind.ts      RuleFileKind.make({ suffix: ".pure.map.ts", … })
+  no-ambient.rule-lint.ts         RuleLint.make({ id: "no-ambient", check: … })
+  colocated-test.rule-lint.ts     RuleLint.make({ id: "colocated-test", tree: … })
+```
+
+```ts
+// +reed/pure-files/no-ambient.rule-lint.ts
+export const NoAmbientLint = RuleLint.make({ id: "no-ambient", message: "…", check: ({ kind, report }) => ({ … }) })
+
+// +reed/pure-files/pure-files.rule.ts
+import { PureFileKind } from "./pure.rule-file-kind.ts"
+import { NoAmbientLint } from "./no-ambient.rule-lint.ts"
+
+export const PureFilesRule = Rule.make({
+  id: "pure-files",
+  description: RuleDescription.make({
+    title: "Pure files",
+    summary: "`*.pure.ts` files hold plain functions: no effects, no globals, no state.",
+    examples: [
+      RuleExample.make({ file: "packages/x/src/feature/cart/cart.pure.ts", code: `export const getTotal = …` }),
+      RuleExample.make({ title: "reads a global", code: `export const getWidth = () => window.innerWidth`, flags: NoAmbientLint })
+    ]
+  }),
+  fileKinds: [PureFileKind],
+  linting: [NoAmbientLint]
+})
+```
+
+The layout is checked (`config/rule-files`): each `*.rule-file-kind.ts` and `*.rule-lint.ts` exports exactly one
+value, named after its file (`pure-map` for `.pure.map.ts`, the lint's `id` for a lint), and a rule may only use
+kinds and lints declared in those files. Since kinds and lints are plain imports, another rule can reuse them.
+
+## Pieces
+
+| module             | what it makes                                                                          |
+| :----------------- | :------------------------------------------------------------------------------------- |
+| `ReedConfig`       | `reed.config.ts`: the workspace's structural assumptions (roots, layout, naming, …)    |
+| `Rule`             | one convention: `id`, `description`, `fileKinds`, `appliesTo`, `linting`              |
+| `RuleDescription`  | the rule's description as data: `title`, `summary`, `points`, `table`, `sections`     |
+| `RuleExample`      | a `code` sample (or a `files` tree); `flags: SomeLint` makes it a bad example          |
+| `RuleFileKind`     | a file kind: `suffix` or `name`, `pure`, `test`, `tested`, `exports` naming            |
+| `RuleLint`         | `builtin` (an oxlint rule), `pattern` (ast-grep), `check` (AST visitor), `tree` (files) |
+
+A file kind is declared once, by the rule that introduces it. Generic rules read it: `function-names` checks names
+against `kind.exports`, `pure-files/no-ambient` runs on any `pure: true` kind, and `config/file-kind` rejects files
+of no declared kind. A `+reed/` folder applies to its own subtree, and a nested folder's kind wins over a parent's.
+
+## reed.config.ts
+
+```ts
+export default ReedConfig.make({
+  workspace: { roots: ["packages/*", "apps/*"], sourceDirs: ["src", "test"], ignore: ["**/*.generated.ts"] },
+  layout: { src: ["main.ts", "feature/<name>/**", "platform/<name>/**"], features: { isolated: true }, naming: "kebab-case" },
+  fileKinds: { strict: true, conflicts: "nested-wins" },
+  rules: { examples: "every-lint-flagged" }
+})
+```
+
+The config only states assumptions. It never lists rules: rules are files in `+reed/`, found where they are.
+The assumptions run as the built-in `config` rule (`config/layout`, `config/naming`, `config/file-kind`,
+`config/feature-isolation`).
+
+## CLI
+
+```bash
+reed add                          # list the registry
+reed add pure-files no-ternary    # copy rule folders into +reed/ (--to apps/web, --force to replace)
+reed check                        # run every rule over the workspace
+reed dev [--port 5199]            # the explorer: every rule, where it applies, what it finds
+reed --help
+```
+
+The CLI is built with Effect's `effect/cli`. `reed add` copies source, like shadcn: the rule is yours to edit
+afterwards.
+
+## Hooking into existing tools
+
+```ts
+// oxlint.config.ts: check lints run as a JS plugin, builtins as scoped overrides
+export default defineConfig(await ReedOxlint.make(config, { plugins: ["typescript"] }))
+
+// test/rules.test.ts: every example, and every lint covered by a bad example
+await ReedVitest.runRuleTests()
+
+// vite.config.ts: the explorer inside an app's dev server, at /__reed/
+plugins: [ReedVite.make()]
+```
+
+## The playground: apps/example-todo
+
+A todo app the rules run over, so you can watch them work on real code:
+
+- `server-effect`: an Effect `HttpApi` over an in-memory store. It exports the API contract (`todo.http-api.ts`).
+- `client-effect-ui`: an `@effect/ui` component split into parts (`.component`, `.update`, `.view`, `.command`,
+  `.query`, `.schema`), calling the server through `HttpApiClient`.
+- `apps/example-todo/+reed/`: rules that only apply here, for the file kinds this app adds: `http-api-files` and
+  `service-files`. Everything else, `component-parts` included, comes from the root `+reed/`.
+
+```bash
+pnpm todo:server     # http://localhost:3000
+pnpm todo:client     # http://localhost:5173, proxies /api to the server
+pnpm dev             # the rule explorer, http://localhost:5199
+```
+
+Break something in the app (a ternary in `todo-list.view.ts`, a value import of the component in
+`todo-list.update.ts`, a file named `todoList.ts`) and the explorer shows which rule caught it.
+
+## The docs: apps/docs
+
+A site that explains the architecture, built with [Weft](https://github.com/kndwin/weft) and `@effect/ui`:
+
+- The guide pages are hand-written, but every code sample on them is the real file, imported with `?raw`.
+- Every rule gets a page, built from the `Rule` value itself: its description, file kinds, lints, examples marked
+  pass or flagged, and its source files in tabs. Registry rules also show their `reed add` command.
+- It's checked by the same rules as everything else, plus `apps/docs/+reed/weft-files/` for the `.theme.ts`,
+  `.route.ts` and `.fragment.ts` kinds it adds. The components `weft add` copied into `src/components/ui` are
+  Weft's, so `reed.config.ts` ignores them.
+
+```bash
+pnpm docs            # http://localhost:5173
+pnpm build           # apps/docs/dist
+pnpm --filter @reed/docs deploy   # Cloudflare, at reed.kndwin.dev
+```
+
+Pushing a `v*` tag runs CI and deploys the docs with Alchemy (`.github/workflows/deploy-docs.yml`). That needs the
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, and the `kndwin.dev` zone in that account.
+
+## Try it
+
+```bash
+pnpm install
+pnpm run ci          # format, typecheck, reed check, tests, docs build
+```
+
+This repo lints itself, the playground and the docs with the registry's rules plus local ones: `client-files` and
+`component-parts` in the root `+reed/`, and the `+reed/` folders in `apps/example-todo` and `apps/docs`.
+
+## Next
+
+- `reed docs`: a dev server that shows the rules of the repo it runs in.

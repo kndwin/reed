@@ -1,0 +1,23 @@
+{
+  "name": "@reed/example-todo-server-effect",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The todo example's server: an Effect HttpApi over an in-memory store. Also exports the API contract the client uses.",
+  "type": "module",
+  "exports": {
+    "./todo-http-api": "./src/feature/todo/todo.http-api.ts",
+    "./todo-schema": "./src/feature/todo/todo.schema.ts"
+  },
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "test": "bun --bun x vitest run"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.1.7",
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@effect/vitest": "4.1.7",
+    "vitest": "5.1.2"
+  }
+}

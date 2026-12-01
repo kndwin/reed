@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "packages/reed/src",
+    "packages/reed/test",
+    "packages/reed/bin",
+    "packages/reed/registry",
+    "+reed",
+    "apps/*/+reed",
+    "apps/*/*/src",
+    "reed.config.ts",
+    "oxlint.config.ts"
+  ]
+}
