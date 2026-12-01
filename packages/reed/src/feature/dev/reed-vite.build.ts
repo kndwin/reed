@@ -1,32 +1,16 @@
-import { spawn } from "node:child_process"
 import type { IncomingMessage, ServerResponse } from "node:http"
 import { join } from "node:path"
 import type { Plugin, ViteDevServer } from "vite"
+import { runStateProcess } from "../../platform/state/state.build.ts"
+
+export { packageDir } from "../../platform/state/state.build.ts"
 
 export interface Options {
   readonly root?: string
   readonly base?: string
 }
 
-export const packageDir = join(import.meta.dirname, "..", "..", "..")
-const binPath = join(packageDir, "bin", "reed.ts")
 const clientPath = join(import.meta.dirname, "dev.client.ts")
-
-const getState = (cwd: string): Promise<string> =>
-  new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [binPath, "state"], { cwd })
-    let out = ""
-    let err = ""
-    child.stdout.on("data", (d) => (out += d))
-    child.stderr.on("data", (d) => (err += d))
-    child.on("close", (code) => {
-      if (code === 0) {
-        resolve(out)
-      } else {
-        reject(new Error(err || `reed state exited with ${code}`))
-      }
-    })
-  })
 
 const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-width="3.2" stroke-linecap="round"><path d="M12 4.5V27.5M20 4.5V27.5" stroke="#a1a1aa"/><rect x="5" y="10.5" width="22" height="11" rx="3.5" stroke="#18181b"/></svg>`
 
@@ -65,7 +49,7 @@ export const make = (options: Options = {}): Plugin => {
         const url = req.url?.split("?")[0] ?? ""
         if (url === `${base}api/state`) {
           try {
-            const state = await getState(root)
+            const state = await runStateProcess(root)
             res.setHeader("content-type", "application/json")
             res.end(state)
           } catch (error) {

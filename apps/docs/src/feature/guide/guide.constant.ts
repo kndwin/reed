@@ -534,6 +534,37 @@ export default defineConfig({ plugins: [ReedVite.make({ root: "../.." })] })`
   ]
 }
 
+const ruleDocs: Page = {
+  id: "rule-docs",
+  area: "Guide",
+  section: "Tooling",
+  title: "Rule docs",
+  lead: "Your rules as a handbook: one page per rule, with its description, its examples marked follows or flagged, and its lints.",
+  intro: [
+    {
+      _tag: "Code",
+      language: "shell",
+      code: `pnpm reed docs                   # http://localhost:5200, reloads as you edit
+pnpm reed docs --out site        # static HTML, ready for any host`
+    }
+  ],
+  sections: [
+    {
+      heading: "Docs or explorer",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "`reed docs` is for reading: what the conventions are and why, written for whoever joins the repo next. `reed dev` is for debugging: which files a rule governs, and what it finds in them."
+        },
+        {
+          _tag: "Text",
+          text: "Both read the same rule values, so the docs never drift from what `reed check` enforces."
+        }
+      ]
+    }
+  ]
+}
+
 export const guidePages: ReadonlyArray<Page> = [
   overview,
   getStarted,
@@ -542,5 +573,6 @@ export const guidePages: ReadonlyArray<Page> = [
   engines,
   writingRule,
   tools,
-  explorer
+  explorer,
+  ruleDocs
 ]
