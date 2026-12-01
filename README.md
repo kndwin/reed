@@ -94,6 +94,7 @@ The assumptions run as the built-in `config` rule (`config/layout`, `config/nami
 reed add                          # list the registry
 reed add pure-files no-ternary    # copy rule folders into +reed/ (--to apps/web, --force to replace)
 reed check                        # run every rule over the workspace
+reed test                         # run every rule's examples; each lint needs a bad example it flags
 reed dev [--port 5199]            # the explorer: every rule, where it applies, what it finds
 reed docs [--port 5200]           # your rules as a handbook (--out site writes static HTML)
 reed --help
@@ -108,7 +109,7 @@ afterwards.
 // oxlint.config.ts: check lints run as a JS plugin, builtins as scoped overrides
 export default defineConfig(await ReedOxlint.make(config, { plugins: ["typescript"] }))
 
-// test/rules.test.ts: every example, and every lint covered by a bad example
+// or, without the CLI's `reed test`: every example as a vitest test
 await ReedVitest.runRuleTests()
 
 // vite.config.ts: the explorer inside an app's dev server, at /__reed/

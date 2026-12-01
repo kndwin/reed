@@ -389,6 +389,10 @@ const cli: Page = {
           "copies rules from the registry, or lists them when you name none"
         ],
         ["`reed check`", "runs every rule over the workspace, and exits 1 on findings"],
+        [
+          "`reed test`",
+          "runs every rule's examples, checks each lint has a bad example it flags, and exits 1 on failures"
+        ],
         ["`reed dev [--port 5199]`", "serves the explorer"],
         ["`reed docs [--port 5200] [--out dir]`", "serves the rules as a handbook, or writes it out as static HTML"],
         ["`reed state`", "prints the explorer's state as JSON"]
