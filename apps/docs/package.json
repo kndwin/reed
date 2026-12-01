@@ -1,0 +1,29 @@
+{
+  "name": "@rule/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "How rule works, built with Weft.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc -p tsconfig.json",
+    "test": "bun --bun x vitest run"
+  },
+  "dependencies": {
+    "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4",
+    "@effect/ui-kit": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4",
+    "@kndwin/rule": "workspace:*",
+    "@weft/design-system": "https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a",
+    "@weft/engine-html-css": "https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@01280730894a449e8c2a3d72eb826c47c4503f6a",
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@effect/ui-devtools": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4",
+    "@weft/cli": "https://pkg.pr.new/kndwin/weft/@weft/cli@01280730894a449e8c2a3d72eb826c47c4503f6a",
+    "@weft/vite": "https://pkg.pr.new/kndwin/weft/@weft/vite@01280730894a449e8c2a3d72eb826c47c4503f6a",
+    "typescript": "7.0.2",
+    "vite": "8.4.0",
+    "vitest": "5.1.2"
+  }
+}

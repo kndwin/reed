@@ -4,16 +4,18 @@
   "type": "module",
   "scripts": {
     "rule": "bun packages/rule/bin/rule.ts",
-    "check": "bun --bun x tsc -p tsconfig.json",
+    "check": "bun --bun x tsc -p tsconfig.json && pnpm --filter @rule/docs check",
     "lint": "bun packages/rule/bin/rule.ts check",
     "lint:editor": "bun --bun x oxlint -c oxlint.config.ts",
     "fmt": "bun --bun x oxfmt",
     "fmt:check": "bun --bun x oxfmt --check",
     "test": "pnpm -r test",
     "dev": "bun packages/rule/bin/rule.ts dev",
-    "ci": "pnpm fmt:check && pnpm check && pnpm lint && pnpm test",
+    "ci": "pnpm fmt:check && pnpm check && pnpm lint && pnpm test && pnpm build",
     "todo:server": "pnpm --filter @rule/example-todo-server-effect dev",
-    "todo:client": "pnpm --filter @rule/example-todo-client-effect-ui dev"
+    "todo:client": "pnpm --filter @rule/example-todo-client-effect-ui dev",
+    "docs": "pnpm --filter @rule/docs dev",
+    "build": "pnpm --filter @rule/docs build"
   },
   "devDependencies": {
     "@kndwin/rule": "workspace:*",

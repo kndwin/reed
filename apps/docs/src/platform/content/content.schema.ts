@@ -1,0 +1,80 @@
+import { Schema } from "effect"
+import {
+  StepDiagramEdgeSchema,
+  StepDiagramNodeSchema,
+  StepDiagramStepSchema
+} from "../../components/ui/step-diagram.schema.ts"
+
+export const LanguageSchema = Schema.Literals(["ts", "shell", "plain"])
+
+export const CodeFileSchema = Schema.Struct({ name: Schema.String, code: Schema.String, language: LanguageSchema })
+export type CodeFile = typeof CodeFileSchema.Type
+
+export const EntrySchema = Schema.Struct({
+  title: Schema.String,
+  text: Schema.String,
+  code: Schema.optionalKey(Schema.String)
+})
+export type Entry = typeof EntrySchema.Type
+
+export const ExampleSchema = Schema.Struct({
+  title: Schema.String,
+  file: Schema.optionalKey(Schema.String),
+  code: Schema.String,
+  flags: Schema.optionalKey(Schema.String)
+})
+export type Example = typeof ExampleSchema.Type
+
+export const TextBlockSchema = Schema.TaggedStruct("Text", { text: Schema.String })
+export const NoticeBlockSchema = Schema.TaggedStruct("Notice", { text: Schema.String })
+export const ListBlockSchema = Schema.TaggedStruct("List", { items: Schema.Array(Schema.String) })
+export const TableBlockSchema = Schema.TaggedStruct("Table", {
+  head: Schema.Array(Schema.String),
+  rows: Schema.Array(Schema.Array(Schema.String))
+})
+export const CodeBlockSchema = Schema.TaggedStruct("Code", {
+  code: Schema.String,
+  title: Schema.optionalKey(Schema.String),
+  language: LanguageSchema
+})
+export const FilesBlockSchema = Schema.TaggedStruct("Files", { files: Schema.Array(CodeFileSchema) })
+export const EntriesBlockSchema = Schema.TaggedStruct("Entries", { entries: Schema.Array(EntrySchema) })
+export const ExamplesBlockSchema = Schema.TaggedStruct("Examples", { examples: Schema.Array(ExampleSchema) })
+export const DiagramBlockSchema = Schema.TaggedStruct("Diagram", {
+  title: Schema.String,
+  idle: Schema.String,
+  width: Schema.Number,
+  height: Schema.Number,
+  nodes: Schema.Array(StepDiagramNodeSchema),
+  edges: Schema.Array(StepDiagramEdgeSchema),
+  steps: Schema.Array(StepDiagramStepSchema)
+})
+
+export const BlockSchema = Schema.Union([
+  TextBlockSchema,
+  NoticeBlockSchema,
+  ListBlockSchema,
+  TableBlockSchema,
+  CodeBlockSchema,
+  FilesBlockSchema,
+  EntriesBlockSchema,
+  ExamplesBlockSchema,
+  DiagramBlockSchema
+])
+export type Block = typeof BlockSchema.Type
+
+export const PageSectionSchema = Schema.Struct({ heading: Schema.String, blocks: Schema.Array(BlockSchema) })
+export type PageSection = typeof PageSectionSchema.Type
+
+export const PageSchema = Schema.Struct({
+  id: Schema.String,
+  group: Schema.String,
+  title: Schema.String,
+  lead: Schema.String,
+  intro: Schema.Array(BlockSchema),
+  sections: Schema.Array(PageSectionSchema)
+})
+export type Page = typeof PageSchema.Type
+
+export const InlinePartSchema = Schema.Struct({ code: Schema.Boolean, text: Schema.String })
+export type InlinePart = typeof InlinePartSchema.Type

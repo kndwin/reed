@@ -105,8 +105,8 @@ A todo app the rules run over, so you can watch them work on real code:
 - `server-effect`: an Effect `HttpApi` over an in-memory store. It exports the API contract (`todo.http-api.ts`).
 - `client-effect-ui`: an `@effect/ui` component split into parts (`.component`, `.update`, `.view`, `.command`,
   `.query`, `.schema`), calling the server through `HttpApiClient`.
-- `apps/example-todo/+rule/`: rules that only apply here, for the file kinds this app adds: `component-parts`,
-  `http-api-files` and `service-files`. Everything else comes from the root `+rule/`.
+- `apps/example-todo/+rule/`: rules that only apply here, for the file kinds this app adds: `http-api-files` and
+  `service-files`. Everything else, `component-parts` included, comes from the root `+rule/`.
 
 ```bash
 pnpm todo:server     # http://localhost:3000
@@ -117,17 +117,32 @@ pnpm dev             # the rule explorer, http://localhost:5199
 Break something in the app (a ternary in `todo-list.view.ts`, a value import of the component in
 `todo-list.update.ts`, a file named `todoList.ts`) and the explorer shows which rule caught it.
 
+## The docs: apps/docs
+
+A site that explains the architecture, built with [Weft](https://github.com/kndwin/weft) and `@effect/ui`:
+
+- The guide pages are hand-written, but every code sample on them is the real file, imported with `?raw`.
+- Every rule gets a page, built from the `Rule` value itself: its description, file kinds, lints, examples marked
+  pass or flagged, and its source files in tabs. Registry rules also show their `rule add` command.
+- It's checked by the same rules as everything else, plus `apps/docs/+rule/weft-files/` for the `.theme.ts`,
+  `.route.ts` and `.fragment.ts` kinds it adds. The components `weft add` copied into `src/components/ui` are
+  Weft's, so `rule.config.ts` ignores them.
+
+```bash
+pnpm docs            # http://localhost:5173
+pnpm build           # apps/docs/dist
+```
+
 ## Try it
 
 ```bash
 pnpm install
-pnpm run ci          # format, typecheck, rule check, tests
+pnpm run ci          # format, typecheck, rule check, tests, docs build
 ```
 
-This repo lints itself and the playground with the registry's rules plus local ones: `+rule/client-files/` at the
-root and `apps/example-todo/+rule/`.
+This repo lints itself, the playground and the docs with the registry's rules plus local ones: `client-files` and
+`component-parts` in the root `+rule/`, and the `+rule/` folders in `apps/example-todo` and `apps/docs`.
 
 ## Next
 
-- `apps/docs`: a site that explains the rule architecture.
 - `rule docs`: a dev server that shows the rules of the repo it runs in.

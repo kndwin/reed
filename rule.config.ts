@@ -2,8 +2,9 @@ import * as RuleConfig from "@kndwin/rule/RuleConfig"
 
 export default RuleConfig.make({
   workspace: {
-    roots: ["packages/*", "apps/*/*"],
-    sourceDirs: ["src", "test"]
+    roots: ["packages/*", "apps/docs", "apps/example-todo/*"],
+    sourceDirs: ["src", "test"],
+    ignore: ["apps/docs/src/components/**"]
   },
   layout: {
     src: ["main.ts", "feature/<name>/**", "platform/<name>/**"],
