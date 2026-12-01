@@ -2,17 +2,21 @@ import type { Rule } from "@kndwin/reed/Rule"
 import type { RuleExample } from "@kndwin/reed/RuleExample"
 import type { RuleFileKind } from "@kndwin/reed/RuleFileKind"
 import type { Block, Example, Page, PageSection } from "../../platform/content/content.schema.ts"
-import type { RuleOrigin, SourceFile } from "./catalog.schema.ts"
+import type {
+  CatalogPageInputSchema,
+  CategoryInputSchema,
+  KindNameInputSchema,
+  OriginRuleSchema,
+  PathInputSchema,
+  RepoPathInputSchema,
+  RuleOrigin,
+  RulePageInputSchema,
+  RulesInputSchema,
+  SourceFile,
+  SourceFilesInputSchema
+} from "./catalog.schema.ts"
 
-export const getRepoPath = ({
-  path,
-  base,
-  root
-}: {
-  readonly path: string
-  readonly base: string
-  readonly root: string
-}): string =>
+export const getRepoPath = ({ path, base, root }: typeof RepoPathInputSchema.Type): string =>
   (path.startsWith("/") && `${root}${path}`) ||
   path
     .split("/")
@@ -28,14 +32,15 @@ const getGroupOrder = (group: string): number => ["Registry", "This repo"].index
 
 const categories = ["Code style", "File kinds", "Client · effect-ui", "Server · Effect"]
 
-export const getCategory = ({ rule }: { readonly rule: Rule }): string => rule.description.text.category ?? "Other"
+export const getCategory = ({ rule }: typeof CategoryInputSchema.Type): string =>
+  rule.description.text.category ?? "Other"
 
 const getCategoryOrder = (rule: Rule): number => categories.indexOf(getCategory({ rule })) + 1 || categories.length + 1
 
 const getFileRank = (path: string): number =>
   (path.endsWith(".rule.ts") && 1) || (path.endsWith(".rule-file-kind.ts") && 2) || 3
 
-export const getOrigin = ({ path }: { readonly path: string }): RuleOrigin => {
+export const getOrigin = ({ path }: typeof PathInputSchema.Type): RuleOrigin => {
   const folder = getFolder({ path })
   if (folder.startsWith("packages/reed/registry/")) {
     return { folder, group: "Registry", addable: true }
@@ -46,11 +51,7 @@ export const getOrigin = ({ path }: { readonly path: string }): RuleOrigin => {
   return { folder, group: folder.split("/+reed/")[0] ?? "Apps", addable: false }
 }
 
-export const getRules = ({
-  modules
-}: {
-  readonly modules: Record<string, Record<string, unknown>>
-}): ReadonlyArray<{ readonly rule: Rule; readonly origin: RuleOrigin }> => {
+export const getRules = ({ modules }: typeof RulesInputSchema.Type): ReadonlyArray<typeof OriginRuleSchema.Type> => {
   const found = Object.entries(modules).flatMap(([path, module]) =>
     Object.values(module)
       .filter((value): value is Rule => (value as { _tag?: unknown } | undefined)?._tag === "Rule")
@@ -68,20 +69,14 @@ export const getRules = ({
     )
 }
 
-export const getSourceFiles = ({
-  sources,
-  folder
-}: {
-  readonly sources: Record<string, string>
-  readonly folder: string
-}): ReadonlyArray<SourceFile> => {
+export const getSourceFiles = ({ sources, folder }: typeof SourceFilesInputSchema.Type): ReadonlyArray<SourceFile> => {
   const files = Object.entries(sources)
     .map(([path, code]) => ({ path, code }))
     .filter((file) => getFolder({ path: file.path }) === folder)
   return files.toSorted((a, b) => getFileRank(a.path) - getFileRank(b.path) || a.path.localeCompare(b.path))
 }
 
-export const getKindName = ({ kind }: { readonly kind: RuleFileKind }): string => kind.name ?? `*${kind.suffix ?? ""}`
+export const getKindName = ({ kind }: typeof KindNameInputSchema.Type): string => kind.name ?? `*${kind.suffix ?? ""}`
 
 const getKindRow = (kind: RuleFileKind): ReadonlyArray<string> => [
   `\`${getKindName({ kind })}\``,
@@ -100,15 +95,7 @@ const getExample = (example: RuleExample): Example => ({
 const getSection = (heading: string, blocks: ReadonlyArray<Block>): ReadonlyArray<PageSection> =>
   (blocks.length > 0 && [{ heading, blocks }]) || []
 
-export const getRulePage = ({
-  rule,
-  origin,
-  files
-}: {
-  readonly rule: Rule
-  readonly origin: RuleOrigin
-  readonly files: ReadonlyArray<SourceFile>
-}): Page => {
+export const getRulePage = ({ rule, origin, files }: typeof RulePageInputSchema.Type): Page => {
   const text = rule.description.text
   const examples = rule.description.examples.map(getExample)
   return {
@@ -185,11 +172,7 @@ export const getRulePage = ({
   }
 }
 
-export const getCatalogPage = ({
-  rules
-}: {
-  readonly rules: ReadonlyArray<{ readonly rule: Rule; readonly origin: RuleOrigin }>
-}): Page => ({
+export const getCatalogPage = ({ rules }: typeof CatalogPageInputSchema.Type): Page => ({
   id: "all",
   area: "Rules",
   section: "Overview",

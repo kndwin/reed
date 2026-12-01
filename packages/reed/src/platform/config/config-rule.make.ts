@@ -5,10 +5,9 @@ import * as Rule from "../rule/rule.make.ts"
 import * as RuleDescription from "../rule/rule-description.make.ts"
 import * as RuleLint from "../rule/rule-lint.make.ts"
 import { getSourceLocation } from "../scope/scope.pure.ts"
+import { mapPathToPosix } from "./config.pure.map.ts"
 
 const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/
-
-const toPosix = (path: string): string => path.split("\\").join("/")
 
 const getLayoutGlobs = (config: ReedConfig): ReadonlyArray<string> =>
   config.layout.src.map((pattern) => pattern.replaceAll("<name>", "*"))
@@ -80,7 +79,7 @@ export const makeFeatureIsolationLint = (config: ReedConfig) =>
           if (!source.startsWith(".")) {
             return
           }
-          const target = toPosix(join(dirname(filename), source))
+          const target = mapPathToPosix({ path: join(dirname(filename), source) })
           const other = getFeature(target)
           const allowed = config.layout.features.except.some((suffix) => target.endsWith(suffix))
           if (other !== undefined && other !== own && getSrcRoot(target) === getSrcRoot(filename) && !allowed) {

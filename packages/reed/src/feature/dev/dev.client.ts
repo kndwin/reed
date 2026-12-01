@@ -1,72 +1,20 @@
-interface Finding {
-  readonly rule: string
-  readonly lint: string
-  readonly engine: string
-  readonly file: string
-  readonly line?: number
-  readonly message: string
-}
+import type { FindingSchema } from "../../platform/scope/scope.schema.ts"
+import type {
+  StateExampleSchema,
+  StateKindSchema,
+  StateRuleSchema,
+  StateSchema
+} from "../../platform/state/state.schema.ts"
 
-interface Kind {
-  readonly label: string
-  readonly pure: boolean
-  readonly test: boolean
-  readonly tested: string | null
-  readonly exports: string | null
-}
+type Finding = typeof FindingSchema.Type
 
-interface Lint {
-  readonly id: string
-  readonly engine: string
-  readonly message: string
-  readonly builtin: string | null
-  readonly pattern: unknown
-}
+type Kind = typeof StateKindSchema.Type
 
-interface Example {
-  readonly title: string | null
-  readonly file: string
-  readonly code: string | null
-  readonly files: ReadonlyArray<string> | null
-  readonly expected: string | null
-  readonly ok: boolean
-  readonly findings: ReadonlyArray<Finding>
-}
+type Example = typeof StateExampleSchema.Type
 
-interface RuleView {
-  readonly id: string
-  readonly scope: string
-  readonly file: string
-  readonly description: {
-    readonly title: string
-    readonly summary: string
-    readonly points: ReadonlyArray<string>
-    readonly table?: { readonly head: ReadonlyArray<string>; readonly rows: ReadonlyArray<ReadonlyArray<string>> }
-    readonly sections: ReadonlyArray<{ readonly heading: string; readonly paragraphs: ReadonlyArray<string> }>
-  }
-  readonly fileKinds: ReadonlyArray<Kind>
-  readonly appliesTo: ReadonlyArray<Kind> | null
-  readonly lints: ReadonlyArray<Lint>
-  readonly examples: ReadonlyArray<Example>
-  readonly coverage: ReadonlyArray<{ readonly lint: string; readonly ok: boolean }>
-  readonly files: ReadonlyArray<string>
-  readonly findings: ReadonlyArray<Finding>
-}
+type RuleView = typeof StateRuleSchema.Type
 
-interface FileView {
-  readonly file: string
-  readonly kind: Kind | null
-  readonly rules: ReadonlyArray<string>
-  readonly findings: ReadonlyArray<Finding>
-}
-
-interface State {
-  readonly root: string
-  readonly config: unknown
-  readonly rules: ReadonlyArray<RuleView>
-  readonly files: ReadonlyArray<FileView>
-  readonly findings: ReadonlyArray<Finding>
-}
+type State = typeof StateSchema.Type
 
 const app = document.getElementById("app") as HTMLElement
 const base = app.dataset["base"] ?? "/__reed/"

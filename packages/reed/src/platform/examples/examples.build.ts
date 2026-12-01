@@ -2,25 +2,14 @@ import type { BuiltinLint } from "../../platform/rule/rule-lint.make.ts"
 import type { RuleExample } from "../../platform/rule/rule-example.make.ts"
 import type { LoadedRule, RuleSet } from "../../platform/scope/scope.make.ts"
 import type { FindingSchema } from "../../platform/scope/scope.schema.ts"
+import type { CoverageResultSchema, ExampleResultSchema } from "./examples.schema.ts"
 import { runSourceLints, runTreeLints, runVirtualBuiltinLints } from "../run/run.build.ts"
 
 type Finding = typeof FindingSchema.Type
 
-export interface ExampleResult {
-  readonly rule: string
-  readonly index: number
-  readonly example: RuleExample
-  readonly file: string
-  readonly expected: string | undefined
-  readonly findings: ReadonlyArray<Finding>
-  readonly ok: boolean
-}
+export type ExampleResult = typeof ExampleResultSchema.Type
 
-export interface CoverageResult {
-  readonly rule: string
-  readonly lint: string
-  readonly ok: boolean
-}
+export type CoverageResult = typeof CoverageResultSchema.Type
 
 const getDefaultFile = (loaded: LoadedRule): string => {
   const kind = loaded.rule.appliesTo?.[0] ?? loaded.rule.fileKinds[0]

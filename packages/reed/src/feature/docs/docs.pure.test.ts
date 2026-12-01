@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "@effect/vitest"
 import { getDocsPages, getSlug, type DocsRule } from "./docs.pure.ts"
 
 const makeRule = (id: string, scope: string, extra: Partial<DocsRule> = {}): DocsRule => ({
@@ -27,7 +27,7 @@ describe("getSlug", () => {
     // Arrange
     const rules = [makeRule("a", ""), makeRule("b", ""), makeRule("b", "apps/web")]
     // Act
-    const slugs = rules.map((rule) => getSlug(rule, rules))
+    const slugs = rules.map((rule) => getSlug({ rule, rules }))
     // Assert
     expect(slugs).toEqual(["a", "b", "apps-web-b"])
   })

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
-import * as RuleExample from "./rule-example.make.ts"
+import { describe, expect, it } from "@effect/vitest"
+import * as RuleExample from "../src/platform/rule/rule-example.make.ts"
 
 describe("RuleExample.make", () => {
   it("removes the common indent from code that starts on its own line", () => {

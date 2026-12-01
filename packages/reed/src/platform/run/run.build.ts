@@ -20,13 +20,11 @@ import type { LoadedRule, RuleSet } from "../../platform/scope/scope.make.ts"
 import { getGovernedFiles, getKind, getLine, getRulesForFile } from "../../platform/scope/scope.pure.ts"
 import { isInScope } from "../../platform/scope/scope.pure.predicate.ts"
 import type { FindingSchema } from "../../platform/scope/scope.schema.ts"
+import type { SourceSchema } from "./run.schema.ts"
 
 type Finding = typeof FindingSchema.Type
 
-export interface Source {
-  readonly file: string
-  readonly code: string
-}
+export type Source = typeof SourceSchema.Type
 
 const getSee = (loaded: LoadedRule): string => {
   return ` See ${loaded.file}.`

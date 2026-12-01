@@ -8,10 +8,11 @@ export const BlockStatementsRule = Rule.make({
   description: RuleDescription.make({
     title: "Block statements",
     category: "Code style",
-    summary: "An `if` or `else` body is always a block, even for one statement.",
+    summary: "An `if` or `else` body is always a block, even when it's one statement.",
     points: [
-      "A one-line body still gets braces, so adding a second line never changes what the `if` guards.",
-      "`else if` chains are fine: the `if` after `else` is its own statement."
+      "One shape for every branch, so adding a second statement never changes the first, and the formatter never has to decide between one line and three.",
+      "`else if` chains are fine; each body is still a block.",
+      "`oxlint --fix` with `curly` adds the braces."
     ],
     examples: [
       RuleExample.make({
@@ -38,7 +39,18 @@ export const BlockStatementsRule = Rule.make({
         `
       }),
       RuleExample.make({
-        title: "bare if body",
+        title: "an inline else",
+        code: `
+          export const getLabel = (done: boolean) => {
+            if (done) {
+              return "Done"
+            } else return "Todo"
+          }
+        `,
+        flags: CurlyLint
+      }),
+      RuleExample.make({
+        title: "an inline if",
         code: `
           export const run = (done: boolean) => {
             if (done) return 1

@@ -2,13 +2,9 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import { join } from "node:path"
 import type { Plugin, ViteDevServer } from "vite"
 import { runStateProcess } from "../../platform/state/state.build.ts"
+import type { ReedViteOptionsSchema } from "./dev.schema.ts"
 
-export { packageDir } from "../../platform/state/state.build.ts"
-
-export interface Options {
-  readonly root?: string
-  readonly base?: string
-}
+export type Options = typeof ReedViteOptionsSchema.Type
 
 const clientPath = join(import.meta.dirname, "dev.client.ts")
 

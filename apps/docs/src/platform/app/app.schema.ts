@@ -1,6 +1,7 @@
 import { UiSchema } from "@effect/ui"
 import { Schema } from "effect"
-import { ModeSchema } from "./app-search.schema.ts"
+import { PageSchema } from "../content/content.schema.ts"
+import { AppSearchSchema, ModeSchema } from "./app-search.schema.ts"
 import { AppRoute } from "./app.route.ts"
 
 export const AppPropsSchema = Schema.Struct({ route: AppRoute, initialSystem: ModeSchema })
@@ -23,3 +24,7 @@ export const AppMessageSchema = UiSchema.TaggedEnum({
   CopyPageFailed: {},
   ClearedCopiedPage: {}
 })
+
+export const RouteInputSchema = Schema.Struct({ route: AppRoute })
+
+export const PageRouteInputSchema = Schema.Struct({ page: PageSchema, search: AppSearchSchema })

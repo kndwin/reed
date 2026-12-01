@@ -3,7 +3,7 @@ import * as RuleDescription from "@kndwin/reed/RuleDescription"
 import * as RuleExample from "@kndwin/reed/RuleExample"
 import * as RuleFileKind from "@kndwin/reed/RuleFileKind"
 import * as RuleLint from "@kndwin/reed/RuleLint"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "@effect/vitest"
 import { getCatalogPage, getOrigin, getRepoPath, getRulePage, getRules, getSourceFiles } from "./catalog.pure.ts"
 
 const lint = RuleLint.make({ id: "use-match", message: "No ternaries.", builtin: "no-ternary" })

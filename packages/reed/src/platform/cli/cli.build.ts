@@ -5,7 +5,7 @@ import { createServer } from "vite"
 import { runAdd } from "../../feature/add/add.build.ts"
 import { runDocsServer, runDocsWrite } from "../../feature/docs/docs.build.ts"
 import { runCoverage, runExamples } from "../examples/examples.build.ts"
-import { loadState } from "../state/state.build.ts"
+import { loadState, packageDir } from "../state/state.build.ts"
 import * as ReedVite from "../../feature/dev/reed-vite.build.ts"
 import { runWorkspace } from "../run/run.build.ts"
 import { loadWorkspace, scanRoot } from "../workspace/workspace.build.ts"
@@ -99,7 +99,7 @@ const dev = Command.make(
           configFile: false,
           appType: "custom",
           plugins: [ReedVite.make({ root, base: "/" })],
-          server: { port, fs: { allow: [root, ReedVite.packageDir] } }
+          server: { port, fs: { allow: [root, packageDir] } }
         })
         await server.listen()
         server.printUrls()

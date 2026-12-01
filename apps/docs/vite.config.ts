@@ -7,7 +7,7 @@ import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vit
 const getMarkdownFiles = async (
   server: ViteDevServer
 ): Promise<ReadonlyArray<{ readonly path: string; readonly content: string }>> => {
-  const markdown = await server.ssrLoadModule("/src/platform/app/app.pure.ts")
+  const markdown = await server.ssrLoadModule("/src/platform/markdown/markdown.pure.ts")
   const content = await server.ssrLoadModule("/src/platform/app/app.constant.ts")
   return markdown.getMarkdownFiles({ all: content.pages })
 }
@@ -16,7 +16,7 @@ const getShellFiles = async (
   server: ViteDevServer,
   shell: string
 ): Promise<ReadonlyArray<{ readonly path: string; readonly content: string }>> => {
-  const app = await server.ssrLoadModule("/src/platform/app/app.pure.ts")
+  const app = await server.ssrLoadModule("/src/platform/markdown/markdown.pure.ts")
   const content = await server.ssrLoadModule("/src/platform/app/app.constant.ts")
   return app.getShellFiles({ all: content.pages, shell })
 }
