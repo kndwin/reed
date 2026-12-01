@@ -4,6 +4,7 @@ import { Argument, Command, Flag } from "effect/cli"
 import { createServer } from "vite"
 import { runAdd } from "../../feature/add/add.build.ts"
 import { runDocsServer, runDocsWrite } from "../../feature/docs/docs.build.ts"
+import { runCoverage, runExamples } from "../examples/examples.build.ts"
 import { loadState } from "../state/state.build.ts"
 import * as ReedVite from "../../feature/dev/reed-vite.build.ts"
 import { runWorkspace } from "../run/run.build.ts"
@@ -54,6 +55,37 @@ const check = Command.make("check", {}, () =>
     }
   })
 ).pipe(Command.withDescription("Run every rule over the workspace."))
+
+const test = Command.make("test", {}, () =>
+  Effect.gen(function* () {
+    const workspace = yield* loadCwdWorkspace
+    const { ruleSet } = workspace
+    const failures: Array<string> = workspace.problems.map((p) => `${p.file}  ${p.rule}/${p.lint}  ${p.message}`)
+    let count = 0
+    for (const loaded of ruleSet.rules) {
+      const results = runExamples(ruleSet, loaded)
+      count += results.length
+      for (const result of results.filter((r) => !r.ok)) {
+        const name = result.example.title ?? `example ${result.index + 1}`
+        const found = result.findings.map((f) => `${f.rule}/${f.lint}`).join(", ") || "nothing"
+        const wanted = (result.expected !== undefined && `${loaded.rule.id}/${result.expected}`) || "no findings"
+        failures.push(`${loaded.file}  ${name}: expected ${wanted}, found ${found}`)
+      }
+      if (ruleSet.config.rules.examples === "every-lint-flagged") {
+        for (const coverage of runCoverage(loaded, results).filter((c) => !c.ok)) {
+          failures.push(`${loaded.file}  no bad example flags ${loaded.rule.id}/${coverage.lint}`)
+        }
+      }
+    }
+    for (const failure of failures) {
+      yield* Console.log(failure)
+    }
+    yield* Console.log(`${failures.length} failure(s) from ${count} examples in ${ruleSet.rules.length} rules`)
+    if (failures.length > 0) {
+      yield* Effect.sync(() => (process.exitCode = 1))
+    }
+  })
+).pipe(Command.withDescription("Run every rule's examples, and check each lint has a bad example that it flags."))
 
 const dev = Command.make(
   "dev",
@@ -116,7 +148,7 @@ const state = Command.make("state", {}, () =>
 
 const rule = Command.make("reed").pipe(
   Command.withDescription("Conventions as code: +reed/ folders whose rules lint and test themselves."),
-  Command.withSubcommands([add, check, dev, docs, state])
+  Command.withSubcommands([add, check, test, dev, docs, state])
 )
 
 Command.run(rule, { version: "0.0.0" }).pipe(Effect.provide(NodeServices.layer), NodeRuntime.runMain)
