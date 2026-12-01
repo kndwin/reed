@@ -1,5 +1,5 @@
 import { Query } from "@effect/ui"
-import { TodoSchema } from "@rule/example-todo-server-effect/todo-schema"
+import { TodoSchema } from "@reed/example-todo-server-effect/todo-schema"
 import { Effect, Schema } from "effect"
 import { TodoClient } from "../../platform/api/todo-client.service.ts"
 

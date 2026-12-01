@@ -1,4 +1,4 @@
-import "./platform/theme/rule.theme.ts"
+import "./platform/theme/reed.theme.ts"
 import { Router } from "@effect/ui"
 import { BrowserHost, BrowserRouter } from "@effect/ui/html"
 import { Effect, Layer } from "effect"

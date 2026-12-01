@@ -1,6 +1,6 @@
-import type { Rule } from "@kndwin/rule/Rule"
-import type { RuleExample } from "@kndwin/rule/RuleExample"
-import type { RuleFileKind } from "@kndwin/rule/RuleFileKind"
+import type { Rule } from "@kndwin/reed/Rule"
+import type { RuleExample } from "@kndwin/reed/RuleExample"
+import type { RuleFileKind } from "@kndwin/reed/RuleFileKind"
 import type { Block, Example, Page, PageSection } from "../../platform/content/content.schema.ts"
 import type { RuleOrigin, SourceFile } from "./catalog.schema.ts"
 
@@ -16,13 +16,13 @@ const getFileRank = (path: string): number =>
 
 export const getOrigin = ({ path }: { readonly path: string }): RuleOrigin => {
   const folder = getFolder({ path })
-  if (folder.startsWith("packages/rule/registry/")) {
+  if (folder.startsWith("packages/reed/registry/")) {
     return { folder, group: "Registry", addable: true }
   }
-  if (folder.startsWith("+rule/")) {
+  if (folder.startsWith("+reed/")) {
     return { folder, group: "This repo", addable: false }
   }
-  return { folder, group: folder.split("/+rule/")[0] ?? "Apps", addable: false }
+  return { folder, group: folder.split("/+reed/")[0] ?? "Apps", addable: false }
 }
 
 export const getRules = ({
@@ -131,10 +131,10 @@ export const getRulePage = ({
       ...getSection(
         "Add it",
         (origin.addable && [
-          { _tag: "Code" as const, language: "shell" as const, code: `pnpm rule add ${rule.id}` },
+          { _tag: "Code" as const, language: "shell" as const, code: `pnpm reed add ${rule.id}` },
           {
             _tag: "Text" as const,
-            text: `This copies \`${origin.folder}\` into your \`+rule/${rule.id}/\`. It's yours to change from there.`
+            text: `This copies \`${origin.folder}\` into your \`+reed/${rule.id}/\`. It's yours to change from there.`
           }
         ]) ||
           []

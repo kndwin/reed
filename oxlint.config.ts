@@ -1,9 +1,9 @@
 import { defineConfig } from "oxlint"
-import * as RuleOxlint from "@kndwin/rule/RuleOxlint"
-import config from "./rule.config.ts"
+import * as ReedOxlint from "@kndwin/reed/ReedOxlint"
+import config from "./reed.config.ts"
 
 export default defineConfig(
-  await RuleOxlint.make(config, {
+  await ReedOxlint.make(config, {
     plugins: ["typescript", "unicorn", "oxc", "import"],
     categories: { correctness: "error", suspicious: "warn" },
     rules: {

@@ -8,6 +8,7 @@ import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Text } from "../../components/ui/text.ts"
 import { getGroups, getNeighbours } from "../content/content.pure.ts"
 import type { Page } from "../content/content.schema.ts"
+import { Logo } from "../logo/logo.fragment.ts"
 import { Blocks, Inline } from "../ui/blocks.fragment.ts"
 import type { AppDef } from "./app.component.ts"
 import { pages, repoUrl } from "./app.constant.ts"
@@ -53,7 +54,23 @@ const Sidebar = (h: H, model: AppModel, current: Page | undefined) =>
     )
   )
 
-const Header = (h: H, model: AppModel) =>
+const getArea = (page: Page | undefined): string => (page?.group === "Guide" && "Guide") || "Rules"
+
+const AreaTabs = (h: H, model: AppModel, current: Page | undefined) =>
+  HStack(h.nav, { gap: "1" })
+    .attr("aria-label", "Areas")
+    .children(
+      ...["Guide", "Rules"].map((area) =>
+        ButtonLink(
+          h.a
+            .attr("href", getHref(model, pages.find((page) => getArea(page) === area) ?? pages[0]!))
+            .attr("aria-current", (getArea(current) === area && "page") || undefined),
+          { tone: "ghost", size: "1" }
+        ).children(area)
+      )
+    )
+
+const Header = (h: H, model: AppModel, current: Page | undefined) =>
   LayoutHeader(h.header).children(
     HStack(h.div, { gap: "2", align: "center" }).children(
       LayoutSlot(h.div, { show: "narrow" }).children(
@@ -67,10 +84,8 @@ const Header = (h: H, model: AppModel) =>
       ),
       ButtonLink(h.a.attr("href", AppRoute.print(AppRoute.Home({ search: model.route.search }))), {
         tone: "ghost"
-      }).children(
-        Text(h.span, { mono: true, weight: "semibold", tone: "accent" }).children("+rule"),
-        Text(h.span, { weight: "semibold" }).children("docs")
-      )
+      }).children(Logo(h, 20), Text(h.span, { weight: "semibold" }).children("reed")),
+      LayoutSlot(h.div, { show: "wide" }).children(AreaTabs(h, model, current))
     ),
     HStack(h.div, { gap: "2", align: "center", justify: "end" }).children(
       Button(h, {
@@ -127,10 +142,10 @@ export const view = (def: typeof AppDef) =>
   def.view((h, model) => {
     const page = findPage(model.route)
     return Layout(h.div)
-      .attr("data-theme", "rule")
+      .attr("data-theme", "reed")
       .attr("data-mode", model.route.search.mode)
       .children(
-        Header(h, model),
+        Header(h, model, page),
         LayoutPanel(h.nav, { side: "start", flush: true, drawer: true, collapse: !model.menu })
           .attr("aria-label", "Pages")
           .children(ScrollArea(h, { key: "sidebar", bare: true, label: "Pages", children: [Sidebar(h, model, page)] })),

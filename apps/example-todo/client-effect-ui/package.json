@@ -1,5 +1,5 @@
 {
-  "name": "@rule/example-todo-client-effect-ui",
+  "name": "@reed/example-todo-client-effect-ui",
   "version": "0.0.0",
   "private": true,
   "description": "The todo example's effect-ui client.",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@effect/ui": "https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4",
-    "@rule/example-todo-server-effect": "workspace:*",
+    "@reed/example-todo-server-effect": "workspace:*",
     "effect": "4.1.7"
   },
   "devDependencies": {

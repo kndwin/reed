@@ -1,14 +1,14 @@
 {
   "extends": "./tsconfig.base.json",
   "include": [
-    "packages/rule/src",
-    "packages/rule/test",
-    "packages/rule/bin",
-    "packages/rule/registry",
-    "+rule",
-    "apps/*/+rule",
+    "packages/reed/src",
+    "packages/reed/test",
+    "packages/reed/bin",
+    "packages/reed/registry",
+    "+reed",
+    "apps/*/+reed",
     "apps/*/*/src",
-    "rule.config.ts",
+    "reed.config.ts",
     "oxlint.config.ts"
   ]
 }

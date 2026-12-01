@@ -1,5 +1,5 @@
 {
-  "name": "@rule/example-todo-server-effect",
+  "name": "@reed/example-todo-server-effect",
   "version": "0.0.0",
   "private": true,
   "description": "The todo example's server: an Effect HttpApi over an in-memory store. Also exports the API contract the client uses.",

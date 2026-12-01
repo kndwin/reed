@@ -1,5 +1,5 @@
 import { Match } from "effect"
-import type { TodoSchema } from "@rule/example-todo-server-effect/todo-schema"
+import type { TodoSchema } from "@reed/example-todo-server-effect/todo-schema"
 import type { TodoFilterSchema } from "./todo-list.schema.ts"
 
 type Todos = ReadonlyArray<typeof TodoSchema.Type>

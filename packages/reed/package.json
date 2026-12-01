@@ -1,0 +1,43 @@
+{
+  "name": "@kndwin/reed",
+  "version": "0.0.0",
+  "description": "Conventions as code: +reed/ folders whose rules lint, test and document themselves.",
+  "license": "MIT",
+  "bin": {
+    "reed": "./bin/reed.ts"
+  },
+  "type": "module",
+  "exports": {
+    "./Rule": "./src/platform/rule/rule.make.ts",
+    "./ReedConfig": "./src/platform/config/reed-config.make.ts",
+    "./RuleDescription": "./src/platform/rule/rule-description.make.ts",
+    "./RuleExample": "./src/platform/rule/rule-example.make.ts",
+    "./RuleFileKind": "./src/platform/rule/rule-file-kind.make.ts",
+    "./RuleLint": "./src/platform/rule/rule-lint.make.ts",
+    "./ReedOxlint": "./src/feature/oxlint/reed-oxlint.build.ts",
+    "./ReedVite": "./src/feature/dev/reed-vite.build.ts",
+    "./ReedVitest": "./src/feature/vitest/reed-vitest.build.ts",
+    "./plugin": "./src/feature/oxlint/plugin.build.ts"
+  },
+  "scripts": {
+    "test": "bun --bun x vitest run"
+  },
+  "dependencies": {
+    "@ast-grep/napi": "0.51.3",
+    "@effect/platform-node": "4.1.7",
+    "effect": "4.1.7",
+    "oxc-parser": "0.161.0",
+    "picomatch": "^4.0.3",
+    "vite": "8.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/picomatch": "^4.0.2",
+    "oxlint": "^1.96.0",
+    "vitest": "5.1.2"
+  },
+  "peerDependencies": {
+    "oxlint": "^1.96.0",
+    "vitest": "^5.1.2"
+  }
+}

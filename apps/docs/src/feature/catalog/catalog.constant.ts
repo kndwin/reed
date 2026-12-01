@@ -3,15 +3,15 @@ import { getRulePage, getRules, getSourceFiles } from "./catalog.pure.ts"
 
 export const ruleModules: Record<string, Record<string, unknown>> = import.meta.glob(
   [
-    "../../../../../packages/rule/registry/*/*.rule.ts",
-    "../../../../../+rule/*/*.rule.ts",
-    "../../../../../apps/*/+rule/*/*.rule.ts"
+    "../../../../../packages/reed/registry/*/*.rule.ts",
+    "../../../../../+reed/*/*.rule.ts",
+    "../../../../../apps/*/+reed/*/*.rule.ts"
   ],
   { eager: true }
 )
 
 export const ruleSources: Record<string, string> = import.meta.glob(
-  ["../../../../../packages/rule/registry/*/*.ts", "../../../../../+rule/*/*.ts", "../../../../../apps/*/+rule/*/*.ts"],
+  ["../../../../../packages/reed/registry/*/*.ts", "../../../../../+reed/*/*.ts", "../../../../../apps/*/+reed/*/*.ts"],
   { eager: true, query: "?raw", import: "default" }
 )
 

@@ -1,8 +1,8 @@
-import * as Rule from "@kndwin/rule/Rule"
-import * as RuleDescription from "@kndwin/rule/RuleDescription"
-import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-import * as RuleLint from "@kndwin/rule/RuleLint"
+import * as Rule from "@kndwin/reed/Rule"
+import * as RuleDescription from "@kndwin/reed/RuleDescription"
+import * as RuleExample from "@kndwin/reed/RuleExample"
+import * as RuleFileKind from "@kndwin/reed/RuleFileKind"
+import * as RuleLint from "@kndwin/reed/RuleLint"
 import { describe, expect, it } from "vitest"
 import { getOrigin, getRulePage, getRules, getSourceFiles } from "./catalog.pure.ts"
 
@@ -27,9 +27,9 @@ describe("getOrigin", () => {
   it("tells registry, repo and app rules apart", () => {
     // Arrange
     const paths = [
-      "../../packages/rule/registry/no-ternary/no-ternary.rule.ts",
-      "../../+rule/client-files/client-files.rule.ts",
-      "../../apps/docs/+rule/weft-files/weft-files.rule.ts"
+      "../../packages/reed/registry/no-ternary/no-ternary.rule.ts",
+      "../../+reed/client-files/client-files.rule.ts",
+      "../../apps/docs/+reed/weft-files/weft-files.rule.ts"
     ]
 
     // Act
@@ -37,9 +37,9 @@ describe("getOrigin", () => {
 
     // Assert
     expect(origins).toEqual([
-      { folder: "packages/rule/registry/no-ternary", group: "Registry", addable: true },
-      { folder: "+rule/client-files", group: "This repo", addable: false },
-      { folder: "apps/docs/+rule/weft-files", group: "apps/docs", addable: false }
+      { folder: "packages/reed/registry/no-ternary", group: "Registry", addable: true },
+      { folder: "+reed/client-files", group: "This repo", addable: false },
+      { folder: "apps/docs/+reed/weft-files", group: "apps/docs", addable: false }
     ])
   })
 })
@@ -48,8 +48,8 @@ describe("getRules", () => {
   it("keeps the registry copy of a rule that was also added to the repo", () => {
     // Arrange
     const modules = {
-      "../../+rule/no-ternary/no-ternary.rule.ts": { NoTernaryRule: rule },
-      "../../packages/rule/registry/no-ternary/no-ternary.rule.ts": { NoTernaryRule: rule, other: 1 }
+      "../../+reed/no-ternary/no-ternary.rule.ts": { NoTernaryRule: rule },
+      "../../packages/reed/registry/no-ternary/no-ternary.rule.ts": { NoTernaryRule: rule, other: 1 }
     }
 
     // Act
@@ -64,14 +64,14 @@ describe("getSourceFiles", () => {
   it("lists a rule folder's files with the rule first, then kinds, then lints", () => {
     // Arrange
     const sources = {
-      "../../+rule/x/a.rule-lint.ts": "lint",
-      "../../+rule/x/b.rule-file-kind.ts": "kind",
-      "../../+rule/x/x.rule.ts": "rule",
-      "../../+rule/y/y.rule.ts": "other"
+      "../../+reed/x/a.rule-lint.ts": "lint",
+      "../../+reed/x/b.rule-file-kind.ts": "kind",
+      "../../+reed/x/x.rule.ts": "rule",
+      "../../+reed/y/y.rule.ts": "other"
     }
 
     // Act
-    const files = getSourceFiles({ sources, folder: "+rule/x" })
+    const files = getSourceFiles({ sources, folder: "+reed/x" })
 
     // Assert
     expect(files.map((file) => file.code)).toEqual(["rule", "kind", "lint"])
@@ -81,7 +81,7 @@ describe("getSourceFiles", () => {
 describe("getRulePage", () => {
   it("builds a page from the rule itself", () => {
     // Arrange
-    const origin = getOrigin({ path: "../../packages/rule/registry/no-ternary/no-ternary.rule.ts" })
+    const origin = getOrigin({ path: "../../packages/reed/registry/no-ternary/no-ternary.rule.ts" })
 
     // Act
     const page = getRulePage({ rule, origin, files: [] })

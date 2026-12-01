@@ -4,33 +4,37 @@ const root = "../../../../../"
 
 const sources: Record<string, string> = import.meta.glob(
   [
-    "../../../../../rule.config.ts",
+    "../../../../../reed.config.ts",
     "../../../../../oxlint.config.ts",
-    "../../../../../packages/rule/test/rules.test.ts",
-    "../../../../../packages/rule/registry/*/*.ts"
+    "../../../../../packages/reed/test/rules.test.ts",
+    "../../../../../packages/reed/registry/*/*.ts"
   ],
   { eager: true, query: "?raw", import: "default" }
 )
 
-const ruleConfigSource = sources[`${root}rule.config.ts`] ?? ""
+const ruleConfigSource = sources[`${root}reed.config.ts`] ?? ""
 const oxlintConfigSource = sources[`${root}oxlint.config.ts`] ?? ""
-const ruleTestsSource = sources[`${root}packages/rule/test/rules.test.ts`] ?? ""
-const noTernaryRuleSource = sources[`${root}packages/rule/registry/no-ternary/no-ternary.rule.ts`] ?? ""
-const useMatchLintSource = sources[`${root}packages/rule/registry/no-ternary/use-match.rule-lint.ts`] ?? ""
-const anyCommentLintSource = sources[`${root}packages/rule/registry/no-comments/any-comment.rule-lint.ts`] ?? ""
-const prefixLintSource = sources[`${root}packages/rule/registry/function-names/prefix.rule-lint.ts`] ?? ""
-const colocatedTestLintSource = sources[`${root}packages/rule/registry/pure-files/colocated-test.rule-lint.ts`] ?? ""
-const pureKindSource = sources[`${root}packages/rule/registry/pure-files/pure.rule-file-kind.ts`] ?? ""
+const ruleTestsSource = sources[`${root}packages/reed/test/rules.test.ts`] ?? ""
+const noTernaryRuleSource = sources[`${root}packages/reed/registry/no-ternary/no-ternary.rule.ts`] ?? ""
+const useMatchLintSource = sources[`${root}packages/reed/registry/no-ternary/use-match.rule-lint.ts`] ?? ""
+const anyCommentLintSource = sources[`${root}packages/reed/registry/no-comments/any-comment.rule-lint.ts`] ?? ""
+const prefixLintSource = sources[`${root}packages/reed/registry/function-names/prefix.rule-lint.ts`] ?? ""
+const colocatedTestLintSource = sources[`${root}packages/reed/registry/pure-files/colocated-test.rule-lint.ts`] ?? ""
+const pureKindSource = sources[`${root}packages/reed/registry/pure-files/pure.rule-file-kind.ts`] ?? ""
 
 const overview: Page = {
   id: "overview",
   group: "Guide",
   title: "Conventions as code",
-  lead: "rule turns a codebase's conventions into code. Each convention is a `+rule/<id>/` folder that says what it is, which files it governs and how it's checked, with good and bad examples that run as tests.",
+  lead: "reed turns a codebase's conventions into code. Each convention is a `+reed/<id>/` folder that says what it is, which files it governs and how it's checked, with good and bad examples that run as tests.",
   intro: [
     {
+      _tag: "Notice",
+      text: "A reed is the comb on a loom that keeps the warp threads evenly spaced and presses every pass of the weft into place. It sits beside Weft and Warp, and does that job for a codebase."
+    },
+    {
       _tag: "Text",
-      text: "Conventions usually live in a README nobody reads, or in lint config nobody can explain. rule keeps the explanation, the check and the proof in one place, next to the code they govern, and the same values feed the CLI, your editor, your tests and these docs."
+      text: "Conventions usually live in a README nobody reads, or in lint config nobody can explain. reed keeps the explanation, the check and the proof in one place, next to the code they govern, and the same values feed the CLI, your editor, your tests and these docs."
     },
     {
       _tag: "Diagram",
@@ -39,15 +43,15 @@ const overview: Page = {
       width: 100,
       height: 62,
       nodes: [
-        { id: "folder", label: "+rule/<id>/", caption: "One folder per convention", x: 50, y: 8 },
+        { id: "folder", label: "+reed/<id>/", caption: "One folder per convention", x: 50, y: 8 },
         { id: "description", label: "RuleDescription", caption: "What and why", x: 14, y: 28 },
         { id: "kinds", label: "RuleFileKind", caption: "Which files", x: 38, y: 28 },
         { id: "lints", label: "RuleLint", caption: "How it's checked", x: 62, y: 28 },
         { id: "examples", label: "RuleExample", caption: "Good and bad code", x: 86, y: 28 },
-        { id: "check", label: "rule check", caption: "CI", x: 14, y: 54 },
+        { id: "check", label: "reed check", caption: "CI", x: 14, y: 54 },
         { id: "oxlint", label: "oxlint", caption: "Your editor", x: 38, y: 54 },
         { id: "vitest", label: "vitest", caption: "Examples as tests", x: 62, y: 54 },
-        { id: "docs", label: "rule dev, docs", caption: "Pages like this one", x: 86, y: 54 }
+        { id: "docs", label: "reed dev, docs", caption: "Pages like this one", x: 86, y: 54 }
       ],
       edges: [
         { from: "folder", to: "description", shape: "elbow" },
@@ -61,7 +65,7 @@ const overview: Page = {
       ],
       steps: [
         {
-          caption: "A convention is a folder under +rule/. It applies to the part of the repo it sits in.",
+          caption: "A convention is a folder under +reed/. It applies to the part of the repo it sits in.",
           nodes: ["folder"],
           edges: []
         },
@@ -87,7 +91,7 @@ const overview: Page = {
           edges: ["folder->examples"]
         },
         {
-          caption: "rule check runs every lint over the workspace, and oxlint runs the same lints in your editor.",
+          caption: "reed check runs every lint over the workspace, and oxlint runs the same lints in your editor.",
           nodes: ["lints", "check", "oxlint"],
           edges: ["lints->check", "lints->oxlint"]
         },
@@ -128,9 +132,9 @@ const overview: Page = {
           _tag: "Table",
           head: ["path", "what it is"],
           rows: [
-            ["`packages/rule`", "the primitives, the engine, the CLI and the oxlint, vitest and Vite hooks"],
-            ["`packages/rule/registry`", "rules you can copy in with `rule add`"],
-            ["`+rule/`", "the rules this repo follows: the registry's, plus its own"],
+            ["`packages/reed`", "the primitives, the engine, the CLI and the oxlint, vitest and Vite hooks"],
+            ["`packages/reed/registry`", "rules you can copy in with `reed add`"],
+            ["`+reed/`", "the rules this repo follows: the registry's, plus its own"],
             ["`apps/example-todo`", "an Effect server and an effect-ui client: the playground the rules run on"],
             ["`apps/docs`", "this site, built with Weft, and checked by the same rules"]
           ]
@@ -193,9 +197,9 @@ const primitives: Page = {
               code: anyCommentLintSource
             },
             {
-              title: "RuleConfig.make",
-              text: "The workspace's high-level assumptions, in rule.config.ts. It never lists rules: those are found in +rule/ folders.",
-              code: `RuleConfig.make({
+              title: "ReedConfig.make",
+              text: "The workspace's high-level assumptions, in reed.config.ts. It never lists rules: those are found in +reed/ folders.",
+              code: `ReedConfig.make({
   workspace: { roots: ["packages/*", "apps/*"] },
   layout: { features: { isolated: true } }
 })`
@@ -210,8 +214,8 @@ const primitives: Page = {
 const folders: Page = {
   id: "folders",
   group: "Guide",
-  title: "+rule folders",
-  lead: "Rules are found, never listed. A `+rule/` folder holds one flat folder per rule, and the rule governs the part of the repo the folder sits in.",
+  title: "+reed folders",
+  lead: "Rules are found, never listed. A `+reed/` folder holds one flat folder per rule, and the rule governs the part of the repo the folder sits in.",
   intro: [],
   sections: [
     {
@@ -220,7 +224,7 @@ const folders: Page = {
         {
           _tag: "Code",
           language: "plain",
-          title: "+rule/pure-files/",
+          title: "+reed/pure-files/",
           code: `pure-files.rule.ts             exports PureFilesRule
 pure.rule-file-kind.ts         exports PureFileKind          (*.pure.ts)
 pure-map.rule-file-kind.ts     exports PureMapFileKind       (*.pure.map.ts)
@@ -240,7 +244,7 @@ colocated-test.rule-lint.ts`
         },
         {
           _tag: "Notice",
-          text: "Breaking any of these is reported as `config/rule-files` by `rule check`, with the fix in the message."
+          text: "Breaking any of these is reported as `config/rule-files` by `reed check`, with the fix in the message."
         }
       ]
     },
@@ -250,14 +254,14 @@ colocated-test.rule-lint.ts`
         {
           _tag: "Code",
           language: "plain",
-          code: `+rule/                          the whole repo
-apps/docs/+rule/weft-files/     only apps/docs
-apps/example-todo/+rule/        only the todo example`
+          code: `+reed/                          the whole repo
+apps/docs/+reed/weft-files/     only apps/docs
+apps/example-todo/+reed/        only the todo example`
         },
         {
           _tag: "List",
           items: [
-            "A rule applies to every file under the folder that holds its `+rule/`.",
+            "A rule applies to every file under the folder that holds its `+reed/`.",
             "When a nested rule declares a kind a parent also declares, the nested one wins.",
             "A rule with lints checks every file in scope. A rule with only kinds applies to files of those kinds."
           ]
@@ -269,12 +273,12 @@ apps/example-todo/+rule/        only the todo example`
       blocks: [
         {
           _tag: "Text",
-          text: "`rule add` copies a rule's folder from the registry into your `+rule/`. From then on it's your code: change the description, add an example, tighten a lint."
+          text: "`reed add` copies a rule's folder from the registry into your `+reed/`. From then on it's your code: change the description, add an example, tighten a lint."
         },
         {
           _tag: "Code",
           language: "shell",
-          code: "pnpm rule add no-ternary pure-files\npnpm rule add weft-files --to apps/docs"
+          code: "pnpm reed add no-ternary pure-files\npnpm reed add weft-files --to apps/docs"
         }
       ]
     }
@@ -284,9 +288,9 @@ apps/example-todo/+rule/        only the todo example`
 const config: Page = {
   id: "config",
   group: "Guide",
-  title: "rule.config.ts",
-  lead: "The workspace's assumptions, made with `RuleConfig.make`: where source lives, how `src/` is laid out, and how strict file kinds are.",
-  intro: [{ _tag: "Code", language: "ts", title: "rule.config.ts", code: ruleConfigSource }],
+  title: "reed.config.ts",
+  lead: "The workspace's assumptions, made with `ReedConfig.make`: where source lives, how `src/` is laid out, and how strict file kinds are.",
+  intro: [{ _tag: "Code", language: "ts", title: "reed.config.ts", code: ruleConfigSource }],
   sections: [
     {
       heading: "Options",
@@ -324,7 +328,7 @@ const engines: Page = {
   id: "engines",
   group: "Guide",
   title: "How a check runs",
-  lead: "`rule check` finds every rule, works out which files each one governs, and runs each lint with the engine it was written for, all in one process.",
+  lead: "`reed check` finds every rule, works out which files each one governs, and runs each lint with the engine it was written for, all in one process.",
   intro: [
     {
       _tag: "Diagram",
@@ -333,8 +337,8 @@ const engines: Page = {
       width: 100,
       height: 62,
       nodes: [
-        { id: "config", label: "rule.config.ts", caption: "Roots and layout", x: 18, y: 8 },
-        { id: "rules", label: "+rule/ folders", caption: "Found, not listed", x: 82, y: 8 },
+        { id: "config", label: "reed.config.ts", caption: "Roots and layout", x: 18, y: 8 },
+        { id: "rules", label: "+reed/ folders", caption: "Found, not listed", x: 82, y: 8 },
         { id: "scope", label: "Scope", caption: "Files, kinds, rules", x: 50, y: 26 },
         { id: "builtin", label: "builtin", caption: "oxlint", x: 11, y: 46 },
         { id: "pattern", label: "pattern", caption: "ast-grep", x: 37, y: 46 },
@@ -356,12 +360,12 @@ const engines: Page = {
       ],
       steps: [
         {
-          caption: "rule.config.ts says which roots to scan, and becomes the config rule.",
+          caption: "reed.config.ts says which roots to scan, and becomes the config rule.",
           nodes: ["config"],
           edges: []
         },
         {
-          caption: "Every +rule/ folder is loaded, and its flat layout is checked as it loads.",
+          caption: "Every +reed/ folder is loaded, and its flat layout is checked as it loads.",
           nodes: ["rules"],
           edges: []
         },
@@ -417,7 +421,7 @@ const tools: Page = {
   id: "tools",
   group: "Guide",
   title: "Hooks into your tools",
-  lead: "rule doesn't replace your linter or test runner. It feeds them: one line each in the config files you already have.",
+  lead: "reed doesn't replace your linter or test runner. It feeds them: one line each in the config files you already have.",
   intro: [],
   sections: [
     {
@@ -425,7 +429,7 @@ const tools: Page = {
       blocks: [
         {
           _tag: "Text",
-          text: "`RuleOxlint.make` adds a JS plugin with every check lint, and turns on each builtin lint only for the files its rule governs. Your editor's oxlint extension shows rule findings as you type."
+          text: "`ReedOxlint.make` adds a JS plugin with every check lint, and turns on each builtin lint only for the files its rule governs. Your editor's oxlint extension shows rule findings as you type."
         },
         { _tag: "Code", language: "ts", title: "oxlint.config.ts", code: oxlintConfigSource }
       ]
@@ -437,7 +441,7 @@ const tools: Page = {
           _tag: "Text",
           text: "`runRuleTests` makes one test per example: a good example must pass every lint, a bad one must be flagged by the lint it names. With `every-lint-flagged`, a lint without a bad example fails too."
         },
-        { _tag: "Code", language: "ts", title: "packages/rule/test/rules.test.ts", code: ruleTestsSource }
+        { _tag: "Code", language: "ts", title: "packages/reed/test/rules.test.ts", code: ruleTestsSource }
       ]
     },
     {
@@ -445,14 +449,14 @@ const tools: Page = {
       blocks: [
         {
           _tag: "Text",
-          text: "`RuleVite.make` is a Vite plugin that serves the explorer: every rule, the files it governs, and what it finds, live as you edit. `rule dev` starts it on its own."
+          text: "`ReedVite.make` is a Vite plugin that serves the explorer: every rule, the files it governs, and what it finds, live as you edit. `reed dev` starts it on its own."
         },
         {
           _tag: "Code",
           language: "ts",
-          code: `import * as RuleVite from "@kndwin/rule/RuleVite"
+          code: `import * as ReedVite from "@kndwin/reed/ReedVite"
 
-export default defineConfig({ plugins: [RuleVite.make({ root: "../..", base: "/__rule" })] })`
+export default defineConfig({ plugins: [ReedVite.make({ root: "../..", base: "/__rule" })] })`
         }
       ]
     }
@@ -463,19 +467,19 @@ const cli: Page = {
   id: "cli",
   group: "Guide",
   title: "The CLI",
-  lead: "`rule` is an Effect CLI with four commands. `rule --help` lists them, and each takes `--help` too.",
+  lead: "`reed` is an Effect CLI with four commands. `reed --help` lists them, and each takes `--help` too.",
   intro: [
     {
       _tag: "Table",
       head: ["command", "does"],
       rows: [
         [
-          "`rule add [rules…] [--to dir] [--force]`",
+          "`reed add [rules…] [--to dir] [--force]`",
           "copies rules from the registry, or lists them when you name none"
         ],
-        ["`rule check`", "runs every rule over the workspace, and exits 1 on findings"],
-        ["`rule dev [--port 5199]`", "serves the explorer"],
-        ["`rule state`", "prints the explorer's state as JSON"]
+        ["`reed check`", "runs every rule over the workspace, and exits 1 on findings"],
+        ["`reed dev [--port 5199]`", "serves the explorer"],
+        ["`reed state`", "prints the explorer's state as JSON"]
       ]
     }
   ],
@@ -486,14 +490,14 @@ const cli: Page = {
         {
           _tag: "Code",
           language: "shell",
-          code: `pnpm rule add
+          code: `pnpm reed add
 pnpm lint
 pnpm dev
 pnpm run ci`
         },
         {
           _tag: "Text",
-          text: "`pnpm lint` is `rule check`, and `pnpm run ci` runs format, types, `rule check` and every test, the rule examples included."
+          text: "`pnpm lint` is `reed check`, and `pnpm run ci` runs format, types, `reed check` and every test, the rule examples included."
         }
       ]
     }

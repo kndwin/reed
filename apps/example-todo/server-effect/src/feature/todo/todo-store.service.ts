@@ -12,7 +12,7 @@ export class TodoStore extends Context.Service<
     readonly update: (id: string, patch: typeof TodoPatchSchema.Type) => Effect.Effect<Todo, TodoNotFoundError>
     readonly remove: (id: string) => Effect.Effect<void, TodoNotFoundError>
   }
->()("@rule/example-todo-server-effect/TodoStore") {
+>()("@reed/example-todo-server-effect/TodoStore") {
   static readonly layer = (seed: ReadonlyArray<Todo>) =>
     Layer.effect(
       TodoStore,
