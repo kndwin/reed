@@ -27,90 +27,181 @@ const overview: Page = {
   id: "overview",
   area: "Guide",
   section: "Start",
-  title: "Conventions as code",
-  lead: "reed turns a codebase's conventions into code. Each convention is a `+reed/<id>/` folder that says what it is, which files it governs and how it's checked, with good and bad examples that run as tests.",
-  intro: [
+  title: "Introduction",
+  lead: "reed turns a codebase's conventions into code: `+reed/<id>/` folders whose rules lint and test themselves.",
+  hero: {
+    name: "reed",
+    tagline: "Conventions as code.",
+    pitch:
+      "Write each convention once, as a rule next to the code it governs: what it says, which files it applies to, how it's checked, and the good and bad code that proves it. Your linter, your tests and these docs all read the same rule.",
+    actions: [
+      { label: "Get started", area: "Guide", id: "get-started", primary: true },
+      { label: "Browse the rules", area: "Rules", id: "all", primary: false }
+    ]
+  },
+  intro: [],
+  sections: [
     {
-      _tag: "Notice",
-      text: "A reed is the comb on a loom that keeps the warp threads evenly spaced and presses every pass of the weft into place. It sits beside Weft and Warp, and does that job for a codebase."
-    },
-    {
-      _tag: "Text",
-      text: "Conventions usually live in a README nobody reads, or in lint config nobody can explain. reed keeps the explanation, the check and the proof in one place, next to the code they govern, and the same values feed the CLI, your editor, your tests and these docs."
-    },
-    {
-      _tag: "Diagram",
-      title: "Where a rule goes",
-      idle: "A rule is a folder of plain values.",
-      width: 100,
-      height: 62,
-      nodes: [
-        { id: "folder", label: "+reed/<id>/", caption: "One folder per convention", x: 50, y: 8 },
-        { id: "description", label: "RuleDescription", caption: "What and why", x: 14, y: 28 },
-        { id: "kinds", label: "RuleFileKind", caption: "Which files", x: 38, y: 28 },
-        { id: "lints", label: "RuleLint", caption: "How it's checked", x: 62, y: 28 },
-        { id: "examples", label: "RuleExample", caption: "Good and bad code", x: 86, y: 28 },
-        { id: "check", label: "reed check", caption: "CI", x: 14, y: 54 },
-        { id: "oxlint", label: "oxlint", caption: "Your editor", x: 38, y: 54 },
-        { id: "vitest", label: "vitest", caption: "Examples as tests", x: 62, y: 54 },
-        { id: "docs", label: "reed dev, docs", caption: "Pages like this one", x: 86, y: 54 }
-      ],
-      edges: [
-        { from: "folder", to: "description", shape: "elbow" },
-        { from: "folder", to: "kinds", shape: "elbow" },
-        { from: "folder", to: "lints", shape: "elbow" },
-        { from: "folder", to: "examples", shape: "elbow" },
-        { from: "lints", to: "check", shape: "elbow" },
-        { from: "lints", to: "oxlint", shape: "elbow" },
-        { from: "examples", to: "vitest", shape: "elbow" },
-        { from: "description", to: "docs", shape: "elbow", dashed: true }
-      ],
-      steps: [
+      heading: "Three things you write",
+      blocks: [
         {
-          caption: "A convention is a folder under +reed/. It applies to the part of the repo it sits in.",
-          nodes: ["folder"],
-          edges: []
+          _tag: "Cards",
+          cards: [
+            {
+              label: "RuleFileKind.make",
+              title: "A file kind",
+              text: "A kind of file, by suffix: whether it's pure, whether it needs a test beside it, and how its exports are named."
+            },
+            {
+              label: "RuleLint.make",
+              title: "A lint",
+              text: "One check with a message. It runs on oxlint, ast-grep, an AST visitor or the file tree, depending on the key you pass."
+            },
+            {
+              label: "Rule.make",
+              title: "A rule",
+              text: "The convention itself: a description written as data, its kinds and lints, and examples that run as tests."
+            }
+          ]
         },
         {
-          caption: "The rule describes itself as data: a title, a summary, points and a table.",
-          nodes: ["folder", "description"],
-          edges: ["folder->description"]
-        },
-        {
-          caption: "It can declare file kinds, like *.pure.ts, that say what a file may hold.",
-          nodes: ["folder", "kinds"],
-          edges: ["folder->kinds"]
-        },
-        {
-          caption:
-            "Its lints check the code: an oxlint builtin, an ast-grep pattern, an AST visitor or a check over the file tree.",
-          nodes: ["folder", "lints"],
-          edges: ["folder->lints"]
-        },
-        {
-          caption: "Its examples show good and bad code. A bad example names the lint that must flag it.",
-          nodes: ["folder", "examples"],
-          edges: ["folder->examples"]
-        },
-        {
-          caption: "reed check runs every lint over the workspace, and oxlint runs the same lints in your editor.",
-          nodes: ["lints", "check", "oxlint"],
-          edges: ["lints->check", "lints->oxlint"]
-        },
-        {
-          caption: "vitest runs every example, so a rule that stops catching what it claims to fails its own test.",
-          nodes: ["examples", "vitest"],
-          edges: ["examples->vitest"]
-        },
-        {
-          caption: "And because the description is data, the explorer and these docs render it straight from the rule.",
-          nodes: ["description", "docs"],
-          edges: ["description->docs"]
+          _tag: "Files",
+          files: [
+            { name: "pure.rule-file-kind.ts", code: pureKindSource, language: "ts" },
+            { name: "no-ambient.rule-lint.ts", code: noAmbientLintSource, language: "ts" },
+            { name: "pure-files.rule.ts", code: pureFilesRuleSource, language: "ts" }
+          ]
         }
       ]
-    }
-  ],
-  sections: [
+    },
+    {
+      heading: "Where a rule goes",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "One rule feeds every tool that cares about it. Nothing is written twice, so the explanation and the check can't drift apart."
+        },
+        {
+          _tag: "Diagram",
+          title: "Where a rule goes",
+          idle: "A rule is a folder of plain values.",
+          width: 100,
+          height: 62,
+          nodes: [
+            { id: "folder", label: "+reed/<id>/", caption: "One folder per convention", x: 50, y: 8 },
+            { id: "description", label: "RuleDescription", caption: "What and why", x: 14, y: 28 },
+            { id: "kinds", label: "RuleFileKind", caption: "Which files", x: 38, y: 28 },
+            { id: "lints", label: "RuleLint", caption: "How it's checked", x: 62, y: 28 },
+            { id: "examples", label: "RuleExample", caption: "Good and bad code", x: 86, y: 28 },
+            { id: "check", label: "reed check", caption: "CI", x: 14, y: 54 },
+            { id: "oxlint", label: "oxlint", caption: "Your editor", x: 38, y: 54 },
+            { id: "vitest", label: "vitest", caption: "Examples as tests", x: 62, y: 54 },
+            { id: "docs", label: "reed dev, docs", caption: "Pages like this one", x: 86, y: 54 }
+          ],
+          edges: [
+            { from: "folder", to: "description", shape: "elbow" },
+            { from: "folder", to: "kinds", shape: "elbow" },
+            { from: "folder", to: "lints", shape: "elbow" },
+            { from: "folder", to: "examples", shape: "elbow" },
+            { from: "lints", to: "check", shape: "elbow" },
+            { from: "lints", to: "oxlint", shape: "elbow" },
+            { from: "examples", to: "vitest", shape: "elbow" },
+            { from: "description", to: "docs", shape: "elbow", dashed: true }
+          ],
+          steps: [
+            {
+              caption: "A convention is a folder under +reed/. It applies to the part of the repo it sits in.",
+              nodes: ["folder"],
+              edges: []
+            },
+            {
+              caption: "The rule describes itself as data: a title, a summary, points and a table.",
+              nodes: ["folder", "description"],
+              edges: ["folder->description"]
+            },
+            {
+              caption: "It can declare file kinds, like *.pure.ts, that say what a file may hold.",
+              nodes: ["folder", "kinds"],
+              edges: ["folder->kinds"]
+            },
+            {
+              caption:
+                "Its lints check the code: an oxlint builtin, an ast-grep pattern, an AST visitor or a check over the file tree.",
+              nodes: ["folder", "lints"],
+              edges: ["folder->lints"]
+            },
+            {
+              caption: "Its examples show good and bad code. A bad example names the lint that must flag it.",
+              nodes: ["folder", "examples"],
+              edges: ["folder->examples"]
+            },
+            {
+              caption: "reed check runs every lint over the workspace, and oxlint runs the same lints in your editor.",
+              nodes: ["lints", "check", "oxlint"],
+              edges: ["lints->check", "lints->oxlint"]
+            },
+            {
+              caption: "vitest runs every example, so a rule that stops catching what it claims to fails its own test.",
+              nodes: ["examples", "vitest"],
+              edges: ["examples->vitest"]
+            },
+            {
+              caption:
+                "And because the description is data, the explorer and these docs render it straight from the rule.",
+              nodes: ["description", "docs"],
+              edges: ["description->docs"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      heading: "Why it's built this way",
+      blocks: [
+        {
+          _tag: "Table",
+          head: ["choice", "what you get"],
+          rows: [
+            [
+              "Rules are code, not config",
+              "Types, imports and reuse. A lint lives in its own file, so another rule can share it with a plain import."
+            ],
+            [
+              "Examples are tests",
+              "A bad example names the lint that must flag it. A rule that stops catching what it claims fails CI."
+            ],
+            [
+              "Found, not listed",
+              "Drop a folder in `+reed/` and it applies to everything under that folder. `reed.config.ts` never lists rules."
+            ],
+            [
+              "Copied, not installed",
+              "`reed add` copies a rule's source into your repo, like shadcn. Change the wording, tighten a lint, it's yours."
+            ],
+            [
+              "Your tools, not new ones",
+              "Findings show up in oxlint and vitest through one line in each config. `reed check` is the same run, for CI."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      heading: "Where findings show up",
+      blocks: [
+        {
+          _tag: "Table",
+          head: ["where", "how", "when"],
+          rows: [
+            ["your editor", "`ReedOxlint.make` in `oxlint.config.ts`", "as you type"],
+            ["your tests", "`ReedVitest.runRuleTests()`", "every test run"],
+            ["CI", "`reed check`", "every push, exits 1 on findings"],
+            ["the explorer", "`reed dev`, or `ReedVite` in your dev server", "live, as files change"],
+            ["these docs", "a page built from each `Rule` value", "every deploy"]
+          ]
+        }
+      ]
+    },
     {
       heading: "What's in this repo",
       blocks: [
@@ -124,6 +215,15 @@ const overview: Page = {
             ["`apps/example-todo`", "an Effect server and an effect-ui client: the playground the rules run on"],
             ["`apps/docs`", "this site, built with Weft, and checked by the same rules"]
           ]
+        }
+      ]
+    },
+    {
+      heading: "The name",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "A reed is the comb on a loom that keeps the warp threads evenly spaced and presses every pass of the weft into place. It sits beside Weft and Warp, and does that job for a codebase."
         }
       ]
     }

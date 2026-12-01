@@ -7,7 +7,7 @@ import { Section } from "../../components/ui/section.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Text } from "../../components/ui/text.ts"
 import { getAreaPages, getNeighbours, getSections } from "../content/content.pure.ts"
-import { type Area, AreaSchema, type Page } from "../content/content.schema.ts"
+import { type Area, AreaSchema, type Hero, type Page } from "../content/content.schema.ts"
 import { Logo } from "../logo/logo.fragment.ts"
 import { Blocks, Inline } from "../ui/blocks.fragment.ts"
 import type { AppDef } from "./app.component.ts"
@@ -41,11 +41,11 @@ const getHref = (model: AppModel, page: Page): string => {
   )
 }
 
-const PageLink = (h: H, model: AppModel, page: Page, label: string, current: boolean) =>
+const PageLink = (h: H, model: AppModel, page: Page, label: string, current: boolean, fill = true) =>
   ButtonLink(h.a.attr("href", getHref(model, page)).attr("aria-current", (current && "page") || undefined), {
     tone: "ghost",
     size: "1",
-    fill: true
+    fill
   }).children(label)
 
 const getArea = (page: Page | undefined): Area => page?.area ?? "Guide"
@@ -112,10 +112,36 @@ const Header = (h: H, model: AppModel, current: Page | undefined) =>
 const Pager = (h: H, model: AppModel, page: Page) => {
   const { previous, next } = getNeighbours({ pages: getAreaPages({ pages, area: page.area }), id: page.id })
   return HStack(h.nav, { justify: "between", gap: "3" }).children(
-    (previous !== undefined && PageLink(h, model, previous, `← ${previous.title}`, false)) || h.span,
-    (next !== undefined && PageLink(h, model, next, `${next.title} →`, false)) || h.span
+    (previous !== undefined && PageLink(h, model, previous, `← ${previous.title}`, false, false)) || h.span,
+    (next !== undefined && PageLink(h, model, next, `${next.title} →`, false, false)) || h.span
   )
 }
+
+const PageHeader = (h: H, page: Page) =>
+  VStack(h.header, { gap: "2" }).children(
+    Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(`${page.area} · ${page.section}`),
+    Text(h.h1, { size: "6", weight: "semibold" }).children(page.title),
+    Text(h.p, { size: "4", tone: "muted" }).children(...Inline(h, page.lead))
+  )
+
+const HeroHeader = (h: H, model: AppModel, hero: Hero) =>
+  VStack(h.header, { gap: "4", align: "center" })
+    .attr("style", "padding:48px 0 8px;text-align:center")
+    .children(
+      Logo(h, 72),
+      Text(h.h1, { size: "6", weight: "semibold" }).attr("style", "font-size:3rem;line-height:1").children(hero.name),
+      Text(h.p, { size: "5", weight: "medium" }).children(hero.tagline),
+      Text(h.p, { size: "3", tone: "muted" })
+        .attr("style", "max-width:40rem;line-height:1.6")
+        .children(...Inline(h, hero.pitch)),
+      HStack(h.div, { gap: "2", justify: "center", wrap: true }).children(
+        ...hero.actions.map((action) =>
+          ButtonLink(h.a.attr("href", getHref(model, inArea(action.area, action.id) ?? pages[0]!)), {
+            tone: (action.primary && "primary") || "neutral"
+          }).children(action.label)
+        )
+      )
+    )
 
 const Content = (h: H, model: AppModel, page: Page | undefined) =>
   Match.value(page).pipe(
@@ -130,10 +156,9 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
       VStack(h.article, { gap: "8" })
         .attr("style", "max-width:52rem")
         .children(
-          VStack(h.header, { gap: "2" }).children(
-            Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(`${found.area} · ${found.section}`),
-            Text(h.h1, { size: "6", weight: "semibold" }).children(found.title),
-            Text(h.p, { size: "4", tone: "muted" }).children(...Inline(h, found.lead))
+          Match.value(found.hero).pipe(
+            Match.when(undefined, () => PageHeader(h, found)),
+            Match.orElse((hero) => HeroHeader(h, model, hero))
           ),
           ...Blocks(h, `${found.id}-intro`, found.intro),
           ...found.sections.map((section, index) =>
