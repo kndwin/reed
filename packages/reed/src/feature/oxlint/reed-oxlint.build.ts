@@ -7,10 +7,12 @@ import { makeLoadedConfigRule } from "../../platform/run/run.build.ts"
 
 const pluginPath = join(import.meta.dirname, "plugin.build.ts")
 
-const getSourceGlobs = (config: ReedConfig, scope: string): ReadonlyArray<string> =>
-  config.workspace.roots.flatMap((root) =>
+const getSourceGlobs = (config: ReedConfig, scope: string): ReadonlyArray<string> => [
+  ...config.workspace.roots.flatMap((root) =>
     config.workspace.sourceDirs.map((dir) => [scope, root, dir, "**", "*.{ts,tsx}"].filter((s) => s !== "").join("/"))
-  )
+  ),
+  ...config.workspace.include.filter((glob) => scope === "" || glob.startsWith(`${scope}/`))
+]
 
 export const make = async (config: ReedConfig, base: OxlintConfig = {}): Promise<OxlintConfig> => {
   const { ruleSet } = await loadWorkspace(process.cwd())

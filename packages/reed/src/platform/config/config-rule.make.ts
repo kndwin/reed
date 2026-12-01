@@ -100,6 +100,10 @@ export const make = (config: ReedConfig): Rule.Rule =>
       summary: "The structural assumptions in `reed.config.ts`, checked across the whole workspace.",
       points: [
         `Source lives in ${config.workspace.sourceDirs.map((d) => `\`${d}/\``).join(" and ")} of each workspace root: ${config.workspace.roots.map((r) => `\`${r}\``).join(", ")}.`,
+        ...((config.workspace.include.length > 0 && [
+          `Also governed: ${config.workspace.include.map((g) => `\`${g}\``).join(", ")}. Layout and naming checks apply to source dirs only.`
+        ]) ||
+          []),
         `\`src/\` holds only ${config.layout.src.map((p) => `\`${p}\``).join(", ")}.`,
         `Names are ${config.layout.naming}.`,
         `${(config.fileKinds.strict && "Every source file must be a declared file kind.") || "Files of unknown kinds are allowed."}`,

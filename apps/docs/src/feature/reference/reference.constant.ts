@@ -330,6 +330,10 @@ const config: Page = {
           rows: [
             ["`workspace.roots`", "globs for the packages and apps to check"],
             ["`workspace.sourceDirs`", "the folders inside each root that hold source"],
+            [
+              "`workspace.include`",
+              "globs for other files the rules check too, like `**/*.config.ts`; they need a declared kind, but layout and naming checks skip them"
+            ],
             ["`workspace.ignore`", "files no rule looks at, like components `weft add` copied in"],
             ["`layout.src`", "what `src/` may hold, e.g. `feature/<name>/**`"],
             ["`layout.features.isolated`", "a feature never imports another feature"],

@@ -1,6 +1,6 @@
 import { relative, sep } from "node:path"
 import type { AstNode, CheckLint, Comment } from "../../platform/rule/rule-lint.make.ts"
-import { getKind, getRulesForFile, getSourceLocation } from "../../platform/scope/scope.pure.ts"
+import { getGovernedFiles, getKind, getRulesForFile } from "../../platform/scope/scope.pure.ts"
 import { loadWorkspace } from "../../platform/workspace/workspace.build.ts"
 import { makeLoadedConfigRule } from "../../platform/run/run.build.ts"
 
@@ -38,7 +38,7 @@ const entries = [configRule, ...ruleSet.rules].flatMap((loaded) =>
             meta: { type: "problem", docs: { description: lint.message } },
             create: (context: OxlintContext) => {
               const file = relative(ruleSet.root, context.filename).split(sep).join("/")
-              const governed = getSourceLocation({ config: ruleSet.config, file }) !== undefined
+              const governed = getGovernedFiles({ config: ruleSet.config, files: [file] }).length > 0
               const applies = loaded === configRule || getRulesForFile({ ruleSet, file }).includes(loaded)
               if (!governed || !applies) {
                 return {}

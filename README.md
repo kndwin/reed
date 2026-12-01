@@ -84,6 +84,9 @@ export default ReedConfig.make({
 })
 ```
 
+`workspace.include` adds files outside the source dirs, such as `["**/*.config.ts"]`. They need a declared kind like
+any source file, and every rule that applies runs on them; the layout and naming checks skip them.
+
 The config only states assumptions. It never lists rules: rules are files in `+reed/`, found where they are.
 The assumptions run as the built-in `config` rule (`config/layout`, `config/naming`, `config/file-kind`,
 `config/feature-isolation`).

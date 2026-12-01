@@ -1,6 +1,7 @@
 export interface ReedConfigWorkspace {
   readonly roots: ReadonlyArray<string>
   readonly sourceDirs: ReadonlyArray<string>
+  readonly include: ReadonlyArray<string>
   readonly ignore: ReadonlyArray<string>
 }
 
@@ -44,6 +45,7 @@ export const make = (input: Input = {}): ReedConfig => ({
   workspace: {
     roots: input.workspace?.roots ?? ["packages/*", "apps/*", "tools/*"],
     sourceDirs: input.workspace?.sourceDirs ?? ["src", "test"],
+    include: input.workspace?.include ?? [],
     ignore: input.workspace?.ignore ?? []
   },
   layout: {

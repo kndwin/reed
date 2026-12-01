@@ -3,7 +3,7 @@ import type { ReedConfig } from "../config/reed-config.make.ts"
 import type { RuleFileKind } from "../rule/rule-file-kind.make.ts"
 import * as RuleFileKindModule from "../rule/rule-file-kind.make.ts"
 import type { LoadedRule, RuleSet } from "./scope.make.ts"
-import { isIgnored, isInScope, isKindMatch, isRuleFor } from "./scope.pure.predicate.ts"
+import { isIgnored, isIncluded, isInScope, isKindMatch, isRuleFor } from "./scope.pure.predicate.ts"
 import type { SourceLocationSchema } from "./scope.schema.ts"
 
 const sourceExtension = /\.tsx?$/
@@ -81,7 +81,8 @@ export const getGovernedFiles = ({
 }: {
   readonly config: ReedConfig
   readonly files: ReadonlyArray<string>
-}): ReadonlyArray<string> => files.filter((file) => getSourceLocation({ config, file }) !== undefined)
+}): ReadonlyArray<string> =>
+  files.filter((file) => getSourceLocation({ config, file }) !== undefined || isIncluded({ config, file }))
 
 export const getLine = ({ text, offset }: { readonly text: string; readonly offset: number }): number =>
   text.slice(0, offset).split("\n").length
