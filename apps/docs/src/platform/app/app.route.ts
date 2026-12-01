@@ -14,10 +14,16 @@ export const RuleRoute = Route.make("/rules/:id", {
   search: AppSearchSchema.fields
 })
 
+export const ReferenceRoute = Route.make("/reference/:id", {
+  params: { id: Schema.String },
+  search: AppSearchSchema.fields
+})
+
 export const AppRoute = Route.union({
   Home: HomeRoute,
   Guide: GuideRoute,
   Rule: RuleRoute,
+  Reference: ReferenceRoute,
   NotFound: Route.make("/*", { search: AppSearchSchema.fields })
 })
 export type AppRoute = typeof AppRoute.Type

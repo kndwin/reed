@@ -47,7 +47,7 @@ const getHtml = (base: string) => `<!doctype html>
 const isRelevant = (file: string) => /\.(ts|tsx)$/.test(file) && !file.includes("/node_modules/")
 
 export const make = (options: Options = {}): Plugin => {
-  const base = options.base ?? "/__rule/"
+  const base = options.base ?? "/__reed/"
   return {
     name: "reed-dev",
     configureServer: (server: ViteDevServer) => {
@@ -55,7 +55,7 @@ export const make = (options: Options = {}): Plugin => {
       server.watcher.add(root)
       server.watcher.on("all", (_event, file) => {
         if (isRelevant(file)) {
-          server.ws.send({ type: "custom", event: "rule:update", data: { file } })
+          server.ws.send({ type: "custom", event: "reed:update", data: { file } })
         }
       })
       server.middlewares.use((req, res, next) => {

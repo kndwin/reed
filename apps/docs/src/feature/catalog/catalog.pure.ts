@@ -4,10 +4,25 @@ import type { RuleFileKind } from "@kndwin/reed/RuleFileKind"
 import type { Block, Example, Page, PageSection } from "../../platform/content/content.schema.ts"
 import type { RuleOrigin, SourceFile } from "./catalog.schema.ts"
 
-const getRepoPath = ({ path }: { readonly path: string }): string => path.replace(/^(\.\.\/)+/, "")
+export const getRepoPath = ({
+  path,
+  base,
+  root
+}: {
+  readonly path: string
+  readonly base: string
+  readonly root: string
+}): string =>
+  (path.startsWith("/") && `${root}${path}`) ||
+  path
+    .split("/")
+    .reduce<ReadonlyArray<string>>(
+      (parts, segment) => (segment === ".." && parts.slice(0, -1)) || (segment === "." && parts) || [...parts, segment],
+      base.split("/")
+    )
+    .join("/")
 
-const getFolder = ({ path }: { readonly path: string }): string =>
-  getRepoPath({ path }).split("/").slice(0, -1).join("/")
+const getFolder = ({ path }: { readonly path: string }): string => path.split("/").slice(0, -1).join("/")
 
 const getGroupOrder = (group: string): number => ["Registry", "This repo"].indexOf(group) + 1 || 3
 
@@ -49,7 +64,7 @@ export const getSourceFiles = ({
   readonly folder: string
 }): ReadonlyArray<SourceFile> => {
   const files = Object.entries(sources)
-    .map(([path, code]) => ({ path: getRepoPath({ path }), code }))
+    .map(([path, code]) => ({ path, code }))
     .filter((file) => getFolder({ path: file.path }) === folder)
   return files.toSorted((a, b) => getFileRank(a.path) - getFileRank(b.path) || a.path.localeCompare(b.path))
 }
@@ -86,7 +101,8 @@ export const getRulePage = ({
   const examples = rule.description.examples.map(getExample)
   return {
     id: rule.id,
-    group: origin.group,
+    area: "Rules",
+    section: origin.group,
     title: text.title,
     lead: text.summary,
     intro: [
@@ -156,3 +172,33 @@ export const getRulePage = ({
     ]
   }
 }
+
+export const getCatalogPage = ({
+  rules
+}: {
+  readonly rules: ReadonlyArray<{ readonly rule: Rule; readonly origin: RuleOrigin }>
+}): Page => ({
+  id: "all",
+  area: "Rules",
+  section: "Catalog",
+  title: "All rules",
+  lead: "Every rule reed can find: the registry you copy from, this repo's own rules, and the rules each app adds for itself.",
+  intro: [
+    {
+      _tag: "Table",
+      head: ["rule", "says", "from", "lints", "reed add"],
+      rows: rules.map(({ rule, origin }) => [
+        `\`${rule.id}\``,
+        rule.description.text.title,
+        origin.group,
+        String(rule.linting.length),
+        (origin.addable && "yes") || "no"
+      ])
+    },
+    {
+      _tag: "Notice",
+      text: "This repo also follows the registry's rules, through copies in its root `+reed/`. Each one is listed once, under Registry, where `reed add` copies it from."
+    }
+  ],
+  sections: []
+})

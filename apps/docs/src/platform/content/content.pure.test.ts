@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { getGroups, getInlineParts, getNeighbours } from "./content.pure.ts"
-import type { Page } from "./content.schema.ts"
+import { getAreaPages, getInlineParts, getNeighbours, getSections } from "./content.pure.ts"
+import type { Area, Page } from "./content.schema.ts"
 
-const page = (id: string, group: string): Page => ({ id, group, title: id, lead: "", intro: [], sections: [] })
+const page = (id: string, area: Area, section: string): Page => ({
+  id,
+  area,
+  section,
+  title: id,
+  lead: "",
+  intro: [],
+  sections: []
+})
 
 describe("getInlineParts", () => {
   it("splits text on backticks into prose and code", () => {
@@ -23,30 +31,45 @@ describe("getInlineParts", () => {
   })
 })
 
-describe("getGroups", () => {
-  it("lists each group once, in page order", () => {
+describe("getAreaPages", () => {
+  it("keeps only the pages in one area, in order", () => {
     // Arrange
-    const pages = [page("a", "Guide"), page("b", "Rules"), page("c", "Guide")]
+    const pages = [page("a", "Guide", "Start"), page("b", "Rules", "Registry"), page("c", "Guide", "Concepts")]
 
     // Act
-    const groups = getGroups({ pages })
+    const guide = getAreaPages({ pages, area: "Guide" })
 
     // Assert
-    expect(groups).toEqual(["Guide", "Rules"])
+    expect(guide.map((found) => found.id)).toEqual(["a", "c"])
+  })
+})
+
+describe("getSections", () => {
+  it("lists each section once, in page order", () => {
+    // Arrange
+    const pages = [page("a", "Guide", "Start"), page("b", "Guide", "Concepts"), page("c", "Guide", "Start")]
+
+    // Act
+    const sections = getSections({ pages })
+
+    // Assert
+    expect(sections).toEqual(["Start", "Concepts"])
   })
 })
 
 describe("getNeighbours", () => {
   it("finds the pages before and after one", () => {
     // Arrange
-    const pages = [page("a", "Guide"), page("b", "Guide"), page("c", "Guide")]
+    const pages = [page("a", "Guide", "Start"), page("b", "Guide", "Start"), page("c", "Guide", "Start")]
 
     // Act
     const first = getNeighbours({ pages, id: "a" })
     const middle = getNeighbours({ pages, id: "b" })
+    const last = getNeighbours({ pages, id: "c" })
 
     // Assert
     expect([first.previous?.id, first.next?.id]).toEqual([undefined, "b"])
     expect([middle.previous?.id, middle.next?.id]).toEqual(["a", "c"])
+    expect([last.previous?.id, last.next?.id]).toEqual(["b", undefined])
   })
 })

@@ -4,7 +4,7 @@ import * as RuleExample from "@kndwin/reed/RuleExample"
 import * as RuleFileKind from "@kndwin/reed/RuleFileKind"
 import * as RuleLint from "@kndwin/reed/RuleLint"
 import { describe, expect, it } from "vitest"
-import { getOrigin, getRulePage, getRules, getSourceFiles } from "./catalog.pure.ts"
+import { getCatalogPage, getOrigin, getRepoPath, getRulePage, getRules, getSourceFiles } from "./catalog.pure.ts"
 
 const lint = RuleLint.make({ id: "use-match", message: "No ternaries.", builtin: "no-ternary" })
 
@@ -23,13 +23,34 @@ const rule = Rule.make({
   linting: [lint]
 })
 
+describe("getRepoPath", () => {
+  it("resolves a glob key against the importing file's folder, or the Vite root", () => {
+    // Arrange
+    const location = { base: "apps/docs/src/feature/catalog", root: "apps/docs" }
+
+    // Act
+    const paths = [
+      getRepoPath({ path: "../../../../../+reed/x/x.rule.ts", ...location }),
+      getRepoPath({ path: "../../../+reed/weft-files/weft-files.rule.ts", ...location }),
+      getRepoPath({ path: "/+reed/weft-files/weft-files.rule.ts", ...location })
+    ]
+
+    // Assert
+    expect(paths).toEqual([
+      "+reed/x/x.rule.ts",
+      "apps/docs/+reed/weft-files/weft-files.rule.ts",
+      "apps/docs/+reed/weft-files/weft-files.rule.ts"
+    ])
+  })
+})
+
 describe("getOrigin", () => {
   it("tells registry, repo and app rules apart", () => {
     // Arrange
     const paths = [
-      "../../packages/reed/registry/no-ternary/no-ternary.rule.ts",
-      "../../+reed/client-files/client-files.rule.ts",
-      "../../apps/docs/+reed/weft-files/weft-files.rule.ts"
+      "packages/reed/registry/no-ternary/no-ternary.rule.ts",
+      "+reed/client-files/client-files.rule.ts",
+      "apps/docs/+reed/weft-files/weft-files.rule.ts"
     ]
 
     // Act
@@ -48,8 +69,8 @@ describe("getRules", () => {
   it("keeps the registry copy of a rule that was also added to the repo", () => {
     // Arrange
     const modules = {
-      "../../+reed/no-ternary/no-ternary.rule.ts": { NoTernaryRule: rule },
-      "../../packages/reed/registry/no-ternary/no-ternary.rule.ts": { NoTernaryRule: rule, other: 1 }
+      "+reed/no-ternary/no-ternary.rule.ts": { NoTernaryRule: rule },
+      "packages/reed/registry/no-ternary/no-ternary.rule.ts": { NoTernaryRule: rule, other: 1 }
     }
 
     // Act
@@ -64,10 +85,10 @@ describe("getSourceFiles", () => {
   it("lists a rule folder's files with the rule first, then kinds, then lints", () => {
     // Arrange
     const sources = {
-      "../../+reed/x/a.rule-lint.ts": "lint",
-      "../../+reed/x/b.rule-file-kind.ts": "kind",
-      "../../+reed/x/x.rule.ts": "rule",
-      "../../+reed/y/y.rule.ts": "other"
+      "+reed/x/a.rule-lint.ts": "lint",
+      "+reed/x/b.rule-file-kind.ts": "kind",
+      "+reed/x/x.rule.ts": "rule",
+      "+reed/y/y.rule.ts": "other"
     }
 
     // Act
@@ -81,7 +102,7 @@ describe("getSourceFiles", () => {
 describe("getRulePage", () => {
   it("builds a page from the rule itself", () => {
     // Arrange
-    const origin = getOrigin({ path: "../../packages/reed/registry/no-ternary/no-ternary.rule.ts" })
+    const origin = getOrigin({ path: "packages/reed/registry/no-ternary/no-ternary.rule.ts" })
 
     // Act
     const page = getRulePage({ rule, origin, files: [] })
@@ -101,6 +122,23 @@ describe("getRulePage", () => {
         { title: "follows the rule", code: "const a = 1" },
         { title: "flagged", code: "const a = b ? 1 : 2", flags: "use-match" }
       ]
+    })
+  })
+})
+
+describe("getCatalogPage", () => {
+  it("lists every rule with where it comes from and whether reed add copies it", () => {
+    // Arrange
+    const origin = getOrigin({ path: "packages/reed/registry/no-ternary/no-ternary.rule.ts" })
+
+    // Act
+    const page = getCatalogPage({ rules: [{ rule, origin }] })
+
+    // Assert
+    expect(page.intro[0]).toEqual({
+      _tag: "Table",
+      head: ["rule", "says", "from", "lints", "reed add"],
+      rows: [["`no-ternary`", "No ternaries", "Registry", "1", "yes"]]
     })
   })
 })

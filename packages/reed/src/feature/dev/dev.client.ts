@@ -69,7 +69,7 @@ interface State {
 }
 
 const app = document.getElementById("app") as HTMLElement
-const base = app.dataset["base"] ?? "/__rule/"
+const base = app.dataset["base"] ?? "/__reed/"
 let state: State | undefined
 let error: string | undefined
 let filter = ""
@@ -323,7 +323,7 @@ document.head.append(style)
 
 window.addEventListener("hashchange", render)
 const hot = (import.meta as unknown as { readonly hot?: { readonly on: (event: string, cb: () => void) => void } }).hot
-hot?.on("rule:update", () => {
+hot?.on("reed:update", () => {
   void refresh()
 })
 render()

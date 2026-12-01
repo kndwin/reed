@@ -111,7 +111,7 @@ export default defineConfig(await ReedOxlint.make(config, { plugins: ["typescrip
 // test/rules.test.ts: every example, and every lint covered by a bad example
 await ReedVitest.runRuleTests()
 
-// vite.config.ts: the explorer inside an app's dev server, at /__rule/
+// vite.config.ts: the explorer inside an app's dev server, at /__reed/
 plugins: [ReedVite.make()]
 ```
 

@@ -34,6 +34,7 @@ export const App = AppDef.make({
         Home: () => "reed · conventions as code",
         Guide: ({ params }) => getTitle(params.id),
         Rule: ({ params }) => getTitle(params.id),
+        Reference: ({ params }) => getTitle(params.id),
         NotFound: () => "Not found · reed"
       })
     )

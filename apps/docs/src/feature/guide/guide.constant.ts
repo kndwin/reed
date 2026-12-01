@@ -12,7 +12,6 @@ const sources: Record<string, string> = import.meta.glob(
   { eager: true, query: "?raw", import: "default" }
 )
 
-const ruleConfigSource = sources[`${root}reed.config.ts`] ?? ""
 const oxlintConfigSource = sources[`${root}oxlint.config.ts`] ?? ""
 const ruleTestsSource = sources[`${root}packages/reed/test/rules.test.ts`] ?? ""
 const noTernaryRuleSource = sources[`${root}packages/reed/registry/no-ternary/no-ternary.rule.ts`] ?? ""
@@ -21,10 +20,13 @@ const anyCommentLintSource = sources[`${root}packages/reed/registry/no-comments/
 const prefixLintSource = sources[`${root}packages/reed/registry/function-names/prefix.rule-lint.ts`] ?? ""
 const colocatedTestLintSource = sources[`${root}packages/reed/registry/pure-files/colocated-test.rule-lint.ts`] ?? ""
 const pureKindSource = sources[`${root}packages/reed/registry/pure-files/pure.rule-file-kind.ts`] ?? ""
+const pureFilesRuleSource = sources[`${root}packages/reed/registry/pure-files/pure-files.rule.ts`] ?? ""
+const noAmbientLintSource = sources[`${root}packages/reed/registry/pure-files/no-ambient.rule-lint.ts`] ?? ""
 
 const overview: Page = {
   id: "overview",
-  group: "Guide",
+  area: "Guide",
+  section: "Start",
   title: "Conventions as code",
   lead: "reed turns a codebase's conventions into code. Each convention is a `+reed/<id>/` folder that says what it is, which files it governs and how it's checked, with good and bad examples that run as tests.",
   intro: [
@@ -110,22 +112,6 @@ const overview: Page = {
   ],
   sections: [
     {
-      heading: "A whole rule",
-      blocks: [
-        {
-          _tag: "Text",
-          text: "This is `no-ternary` from the registry, all of it. The rule imports its one lint from its own file, and its second example is the code that lint must flag."
-        },
-        {
-          _tag: "Files",
-          files: [
-            { name: "no-ternary.rule.ts", code: noTernaryRuleSource, language: "ts" },
-            { name: "use-match.rule-lint.ts", code: useMatchLintSource, language: "ts" }
-          ]
-        }
-      ]
-    },
-    {
       heading: "What's in this repo",
       blocks: [
         {
@@ -144,76 +130,10 @@ const overview: Page = {
   ]
 }
 
-const primitives: Page = {
-  id: "primitives",
-  group: "Guide",
-  title: "The pieces",
-  lead: "Five constructors make a rule, and a sixth makes the workspace config. Every one returns a plain, tagged value, so the CLI, the hooks and these docs can all read them.",
-  intro: [],
-  sections: [
-    {
-      heading: "Constructors",
-      blocks: [
-        {
-          _tag: "Entries",
-          entries: [
-            {
-              title: "Rule.make",
-              text: "A convention: its id, description, the file kinds it declares, the kinds it applies to, and its lints. A rule with no lints only declares kinds.",
-              code: `Rule.make({
-  id: "pure-files",
-  description: RuleDescription.make({ … }),
-  fileKinds: [PureFileKind, PureMapFileKind],
-  linting: [NoAmbientLint, OnlyFunctionsLint, ColocatedTestLint]
-})`
-            },
-            {
-              title: "RuleDescription.make",
-              text: "What the rule says, as data: a title, a summary, points, an optional table and sections. It's validated with Effect Schema when the rule loads.",
-              code: `RuleDescription.make({
-  title: "No ternaries",
-  summary: "Every branch that produces a value goes through \`Match\`.",
-  points: ["Type-level conditionals are allowed."],
-  examples: [RuleExample.make({ code: "…" })]
-})`
-            },
-            {
-              title: "RuleExample.make",
-              text: "A snippet, or a file tree for tree lints. With `flags`, it's bad code, and the named lint must flag it. Without, it must pass every lint.",
-              code: `RuleExample.make({
-  title: "a ternary",
-  code: \`export const label = (done: boolean) => (done ? "Done" : "Todo")\`,
-  flags: NoTernaryLint
-})`
-            },
-            {
-              title: "RuleFileKind.make",
-              text: "A kind of file, by suffix or exact name: whether it's pure, whether it needs a colocated test, and how its exports are named.",
-              code: pureKindSource
-            },
-            {
-              title: "RuleLint.make",
-              text: "One check, with an id and a message. Which key you pass picks the engine: builtin, pattern, check or tree.",
-              code: anyCommentLintSource
-            },
-            {
-              title: "ReedConfig.make",
-              text: "The workspace's high-level assumptions, in reed.config.ts. It never lists rules: those are found in +reed/ folders.",
-              code: `ReedConfig.make({
-  workspace: { roots: ["packages/*", "apps/*"] },
-  layout: { features: { isolated: true } }
-})`
-            }
-          ]
-        }
-      ]
-    }
-  ]
-}
-
 const folders: Page = {
   id: "folders",
-  group: "Guide",
+  area: "Guide",
+  section: "Concepts",
   title: "+reed folders",
   lead: "Rules are found, never listed. A `+reed/` folder holds one flat folder per rule, and the rule governs the part of the repo the folder sits in.",
   intro: [],
@@ -285,48 +205,10 @@ apps/example-todo/+reed/        only the todo example`
   ]
 }
 
-const config: Page = {
-  id: "config",
-  group: "Guide",
-  title: "reed.config.ts",
-  lead: "The workspace's assumptions, made with `ReedConfig.make`: where source lives, how `src/` is laid out, and how strict file kinds are.",
-  intro: [{ _tag: "Code", language: "ts", title: "reed.config.ts", code: ruleConfigSource }],
-  sections: [
-    {
-      heading: "Options",
-      blocks: [
-        {
-          _tag: "Table",
-          head: ["option", "means"],
-          rows: [
-            ["`workspace.roots`", "globs for the packages and apps to check"],
-            ["`workspace.sourceDirs`", "the folders inside each root that hold source"],
-            ["`workspace.ignore`", "files no rule looks at, like components `weft add` copied in"],
-            ["`layout.src`", "what `src/` may hold, e.g. `feature/<name>/**`"],
-            ["`layout.features.isolated`", "a feature never imports another feature"],
-            ["`layout.naming`", "kebab-case file and folder names"],
-            ["`fileKinds.strict`", "every source file must be a declared kind"],
-            ["`fileKinds.conflicts`", "`nested-wins` lets a nested rule redefine a kind"],
-            ["`rules.examples`", "`every-lint-flagged` makes every lint prove itself with a bad example"]
-          ]
-        }
-      ]
-    },
-    {
-      heading: "It's a rule too",
-      blocks: [
-        {
-          _tag: "Text",
-          text: "The config compiles into a rule named `config`, with the lints `layout`, `naming`, `file-kind` and `feature-isolation`. Its findings look and travel exactly like any other rule's."
-        }
-      ]
-    }
-  ]
-}
-
 const engines: Page = {
   id: "engines",
-  group: "Guide",
+  area: "Guide",
+  section: "Concepts",
   title: "How a check runs",
   lead: "`reed check` finds every rule, works out which files each one governs, and runs each lint with the engine it was written for, all in one process.",
   intro: [
@@ -419,7 +301,8 @@ const engines: Page = {
 
 const tools: Page = {
   id: "tools",
-  group: "Guide",
+  area: "Guide",
+  section: "Tooling",
   title: "Hooks into your tools",
   lead: "reed doesn't replace your linter or test runner. It feeds them: one line each in the config files you already have.",
   intro: [],
@@ -456,52 +339,261 @@ const tools: Page = {
           language: "ts",
           code: `import * as ReedVite from "@kndwin/reed/ReedVite"
 
-export default defineConfig({ plugins: [ReedVite.make({ root: "../..", base: "/__rule" })] })`
+export default defineConfig({ plugins: [ReedVite.make({ root: "../..", base: "/__reed" })] })`
         }
       ]
     }
   ]
 }
 
-const cli: Page = {
-  id: "cli",
-  group: "Guide",
-  title: "The CLI",
-  lead: "`reed` is an Effect CLI with four commands. `reed --help` lists them, and each takes `--help` too.",
+const getStarted: Page = {
+  id: "get-started",
+  area: "Guide",
+  section: "Start",
+  title: "Get started",
+  lead: "Copy in a few rules, say what your workspace looks like, and point your linter and tests at them.",
+  intro: [
+    {
+      _tag: "Notice",
+      text: "reed isn't on npm yet. Everything here runs in this repo, where `pnpm reed` is the CLI."
+    }
+  ],
+  sections: [
+    {
+      heading: "1. Add rules",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "`reed add` with no names lists the registry. Name some, and their folders are copied into `+reed/`. They're your code from then on."
+        },
+        {
+          _tag: "Code",
+          language: "shell",
+          code: "pnpm install\npnpm reed add\npnpm reed add no-ternary pure-files test-files"
+        }
+      ]
+    },
+    {
+      heading: "2. Say what the workspace looks like",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "`reed.config.ts` at the root names the packages and apps to check and how their `src/` is laid out. Every option has a default."
+        },
+        {
+          _tag: "Code",
+          language: "ts",
+          title: "reed.config.ts",
+          code: `import * as ReedConfig from "@kndwin/reed/ReedConfig"
+
+export default ReedConfig.make({
+  workspace: { roots: ["packages/*", "apps/*"] }
+})`
+        }
+      ]
+    },
+    {
+      heading: "3. Check",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "`reed check` runs every rule over the workspace and exits 1 if anything is found. Each finding names the rule's file, so the fix is one click away."
+        },
+        { _tag: "Code", language: "shell", code: "pnpm reed check" }
+      ]
+    },
+    {
+      heading: "4. Hook in your tools",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "One line in oxlint's config puts findings in your editor. One test file runs every rule's examples, so a rule that stops catching what it claims fails CI."
+        },
+        {
+          _tag: "Code",
+          language: "ts",
+          code: `// oxlint.config.ts
+export default defineConfig(await ReedOxlint.make(config, { plugins: ["typescript"] }))
+
+// test/rules.test.ts
+await ReedVitest.runRuleTests()`
+        }
+      ]
+    }
+  ]
+}
+
+const playground: Page = {
+  id: "playground",
+  area: "Guide",
+  section: "Start",
+  title: "The playground",
+  lead: "`apps/example-todo` is a small app the rules run over, so you can watch them work on real code.",
   intro: [
     {
       _tag: "Table",
-      head: ["command", "does"],
+      head: ["part", "what it is"],
       rows: [
+        ["`server-effect`", "an Effect `HttpApi` over an in-memory store, exporting the API contract"],
         [
-          "`reed add [rules…] [--to dir] [--force]`",
-          "copies rules from the registry, or lists them when you name none"
+          "`client-effect-ui`",
+          "an `@effect/ui` component split into parts, calling the server through `HttpApiClient`"
         ],
-        ["`reed check`", "runs every rule over the workspace, and exits 1 on findings"],
-        ["`reed dev [--port 5199]`", "serves the explorer"],
-        ["`reed state`", "prints the explorer's state as JSON"]
+        ["`apps/example-todo/+reed/`", "the rules only this app needs: `http-api-files` and `service-files`"]
       ]
     }
   ],
   sections: [
     {
-      heading: "In this repo",
+      heading: "Run it",
       blocks: [
         {
           _tag: "Code",
           language: "shell",
-          code: `pnpm reed add
-pnpm lint
-pnpm dev
-pnpm run ci`
+          code: `pnpm todo:server     # http://localhost:3000
+pnpm todo:client     # http://localhost:5173, proxies /api to the server
+pnpm dev             # the explorer, http://localhost:5199`
+        }
+      ]
+    },
+    {
+      heading: "Break it",
+      blocks: [
+        {
+          _tag: "List",
+          items: [
+            "A ternary in `todo-list.view.ts`: `no-ternary/use-match`.",
+            "A value import of the component in `todo-list.update.ts`: `component-parts/type-only-definition`.",
+            "A file named `todoList.ts`: `config/naming`.",
+            "`window` in a `*.pure.ts`: `pure-files/no-ambient`."
+          ]
         },
         {
           _tag: "Text",
-          text: "`pnpm lint` is `reed check`, and `pnpm run ci` runs format, types, `reed check` and every test, the rule examples included."
+          text: "The explorer updates as you save, and shows which rule caught it and where that rule lives."
         }
       ]
     }
   ]
 }
 
-export const guidePages: ReadonlyArray<Page> = [overview, primitives, folders, config, engines, tools, cli]
+const writingRule: Page = {
+  id: "writing-a-rule",
+  area: "Guide",
+  section: "Concepts",
+  title: "Writing a rule",
+  lead: "A rule is a folder of small files: the rule, one file per kind it declares, and one file per lint. Its examples are its tests.",
+  intro: [],
+  sections: [
+    {
+      heading: "A whole rule",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "This is `no-ternary` from the registry, all of it. The rule imports its one lint from its own file, and its second example is the code that lint must flag."
+        },
+        {
+          _tag: "Files",
+          files: [
+            { name: "no-ternary.rule.ts", code: noTernaryRuleSource, language: "ts" },
+            { name: "use-match.rule-lint.ts", code: useMatchLintSource, language: "ts" }
+          ]
+        }
+      ]
+    },
+    {
+      heading: "Step by step",
+      blocks: [
+        {
+          _tag: "List",
+          items: [
+            "Make `+reed/<id>/`. Put it next to the code it governs: the repo root, or inside one app.",
+            "If the rule introduces a kind of file, write `<stem>.rule-file-kind.ts` with one `RuleFileKind.make`.",
+            "Write each check as `<lint-id>.rule-lint.ts` with one `RuleLint.make`. Pick the engine by the key you pass.",
+            "Write `<id>.rule.ts`: one `Rule.make` with a `RuleDescription`, the kinds and the lints.",
+            "Give it a good example, and one bad example per lint, with `flags` naming that lint.",
+            "Run `pnpm reed check` and `pnpm test`. The examples run as tests."
+          ]
+        }
+      ]
+    },
+    {
+      heading: "A rule with kinds",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "`pure-files` declares three kinds and three lints. The `no-ambient` lint reads the file's kind from its context, so it only fires in files whose kind is pure."
+        },
+        {
+          _tag: "Files",
+          files: [
+            { name: "pure-files.rule.ts", code: pureFilesRuleSource, language: "ts" },
+            { name: "pure.rule-file-kind.ts", code: pureKindSource, language: "ts" },
+            { name: "no-ambient.rule-lint.ts", code: noAmbientLintSource, language: "ts" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+
+const explorer: Page = {
+  id: "explorer",
+  area: "Guide",
+  section: "Tooling",
+  title: "The explorer",
+  lead: "A page in your browser that shows every rule, the files it governs, and what it finds, live as you edit.",
+  intro: [
+    {
+      _tag: "Code",
+      language: "shell",
+      code: `pnpm reed dev                # http://localhost:5199
+pnpm reed dev --port 4000
+pnpm reed state > state.json # the same data, as JSON`
+    }
+  ],
+  sections: [
+    {
+      heading: "What it shows",
+      blocks: [
+        {
+          _tag: "List",
+          items: [
+            "Every rule, grouped by the `+reed/` folder it lives in, with how many files it governs.",
+            "Each rule's description, the kinds and lints it adds, and whether each example passes.",
+            "Every governed file, with its kind, the rules that apply to it, and its findings.",
+            "Counts of findings and failing examples in the header, so a glance says whether the repo is clean."
+          ]
+        }
+      ]
+    },
+    {
+      heading: "Inside your app's dev server",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "`ReedVite.make` serves the same page from a Vite dev server you already run, at `/__reed/` by default."
+        },
+        {
+          _tag: "Code",
+          language: "ts",
+          title: "vite.config.ts",
+          code: `import * as ReedVite from "@kndwin/reed/ReedVite"
+
+export default defineConfig({ plugins: [ReedVite.make({ root: "../.." })] })`
+        }
+      ]
+    }
+  ]
+}
+
+export const guidePages: ReadonlyArray<Page> = [
+  overview,
+  getStarted,
+  playground,
+  folders,
+  engines,
+  writingRule,
+  tools,
+  explorer
+]

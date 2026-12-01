@@ -6,8 +6,8 @@ import { ScrollArea } from "../../components/ui/scroll-area.ts"
 import { Section } from "../../components/ui/section.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Text } from "../../components/ui/text.ts"
-import { getGroups, getNeighbours } from "../content/content.pure.ts"
-import type { Page } from "../content/content.schema.ts"
+import { getAreaPages, getNeighbours, getSections } from "../content/content.pure.ts"
+import { type Area, AreaSchema, type Page } from "../content/content.schema.ts"
 import { Logo } from "../logo/logo.fragment.ts"
 import { Blocks, Inline } from "../ui/blocks.fragment.ts"
 import type { AppDef } from "./app.component.ts"
@@ -17,20 +17,26 @@ import { type AppModel, AppMessageSchema as Msg } from "./app.schema.ts"
 
 type H = Html.H<typeof Msg.Type>
 
+const inArea = (area: Area, id: string): Page | undefined => pages.find((page) => page.area === area && page.id === id)
+
 const findPage = (route: AppRoute): Page | undefined =>
   AppRoute.match(route, {
     Home: () => pages[0],
-    Guide: ({ params }) => pages.find((page) => page.group === "Guide" && page.id === params.id),
-    Rule: ({ params }) => pages.find((page) => page.group !== "Guide" && page.id === params.id),
+    Guide: ({ params }) => inArea("Guide", params.id),
+    Rule: ({ params }) => inArea("Rules", params.id),
+    Reference: ({ params }) => inArea("Reference", params.id),
     NotFound: () => undefined
   })
 
 const getHref = (model: AppModel, page: Page): string => {
   const search = model.route.search
+  const params = { id: page.id }
   return AppRoute.print(
-    Match.value(page.group).pipe(
-      Match.when("Guide", () => AppRoute.Guide({ params: { id: page.id }, search })),
-      Match.orElse(() => AppRoute.Rule({ params: { id: page.id }, search }))
+    Match.value(page.area).pipe(
+      Match.when("Guide", () => AppRoute.Guide({ params, search })),
+      Match.when("Rules", () => AppRoute.Rule({ params, search })),
+      Match.when("Reference", () => AppRoute.Reference({ params, search })),
+      Match.exhaustive
     )
   )
 }
@@ -42,33 +48,36 @@ const PageLink = (h: H, model: AppModel, page: Page, label: string, current: boo
     fill: true
   }).children(label)
 
-const Sidebar = (h: H, model: AppModel, current: Page | undefined) =>
-  Section(h.div, { gap: "6", pad: "6" }).children(
-    ...getGroups({ pages }).map((group) =>
-      VStack(h.div, { gap: "1" }).children(
-        Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children(group),
-        ...pages
-          .filter((page) => page.group === group)
-          .map((page) => PageLink(h, model, page, page.title, page === current))
-      )
-    )
-  )
-
-const getArea = (page: Page | undefined): string => (page?.group === "Guide" && "Guide") || "Rules"
+const getArea = (page: Page | undefined): Area => page?.area ?? "Guide"
 
 const AreaTabs = (h: H, model: AppModel, current: Page | undefined) =>
-  HStack(h.nav, { gap: "1" })
+  HStack(h.nav, { gap: "1", wrap: true })
     .attr("aria-label", "Areas")
     .children(
-      ...["Guide", "Rules"].map((area) =>
+      ...AreaSchema.literals.map((area) =>
         ButtonLink(
           h.a
-            .attr("href", getHref(model, pages.find((page) => getArea(page) === area) ?? pages[0]!))
+            .attr("href", getHref(model, getAreaPages({ pages, area })[0] ?? pages[0]!))
             .attr("aria-current", (getArea(current) === area && "page") || undefined),
           { tone: "ghost", size: "1" }
         ).children(area)
       )
     )
+
+const Sidebar = (h: H, model: AppModel, current: Page | undefined) => {
+  const areaPages = getAreaPages({ pages, area: getArea(current) })
+  return Section(h.div, { gap: "6", pad: "6" }).children(
+    LayoutSlot(h.div, { show: "narrow" }).children(AreaTabs(h, model, current)),
+    ...getSections({ pages: areaPages }).map((section) =>
+      VStack(h.div, { gap: "1" }).children(
+        Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children(section),
+        ...areaPages
+          .filter((page) => page.section === section)
+          .map((page) => PageLink(h, model, page, page.title, page === current))
+      )
+    )
+  )
+}
 
 const Header = (h: H, model: AppModel, current: Page | undefined) =>
   LayoutHeader(h.header).children(
@@ -101,7 +110,7 @@ const Header = (h: H, model: AppModel, current: Page | undefined) =>
   )
 
 const Pager = (h: H, model: AppModel, page: Page) => {
-  const { previous, next } = getNeighbours({ pages, id: page.id })
+  const { previous, next } = getNeighbours({ pages: getAreaPages({ pages, area: page.area }), id: page.id })
   return HStack(h.nav, { justify: "between", gap: "3" }).children(
     (previous !== undefined && PageLink(h, model, previous, `← ${previous.title}`, false)) || h.span,
     (next !== undefined && PageLink(h, model, next, `${next.title} →`, false)) || h.span
@@ -122,7 +131,7 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
         .attr("style", "max-width:52rem")
         .children(
           VStack(h.header, { gap: "2" }).children(
-            Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(found.group),
+            Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(`${found.area} · ${found.section}`),
             Text(h.h1, { size: "6", weight: "semibold" }).children(found.title),
             Text(h.p, { size: "4", tone: "muted" }).children(...Inline(h, found.lead))
           ),

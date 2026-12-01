@@ -66,9 +66,13 @@ export type Block = typeof BlockSchema.Type
 export const PageSectionSchema = Schema.Struct({ heading: Schema.String, blocks: Schema.Array(BlockSchema) })
 export type PageSection = typeof PageSectionSchema.Type
 
+export const AreaSchema = Schema.Literals(["Guide", "Rules", "Reference"])
+export type Area = typeof AreaSchema.Type
+
 export const PageSchema = Schema.Struct({
   id: Schema.String,
-  group: Schema.String,
+  area: AreaSchema,
+  section: Schema.String,
   title: Schema.String,
   lead: Schema.String,
   intro: Schema.Array(BlockSchema),
