@@ -1,11 +1,13 @@
-import type { RuleFileKind } from "../../platform/rule/rule-file-kind.make.ts"
-import type { RuleLint } from "../../platform/rule/rule-lint.make.ts"
-import type { LoadedRule } from "../../platform/scope/scope.make.ts"
-import { getGovernedFiles, getKind, getRulesForFile } from "../../platform/scope/scope.pure.ts"
-import { isInScope } from "../../platform/scope/scope.pure.predicate.ts"
-import { loadWorkspace } from "../../platform/workspace/workspace.build.ts"
-import { runCoverage, runExamples } from "../../platform/examples/examples.build.ts"
-import { makeLoadedConfigRule, runWorkspace } from "../../platform/run/run.build.ts"
+import { spawn } from "node:child_process"
+import { join } from "node:path"
+import type { RuleFileKind } from "../rule/rule-file-kind.make.ts"
+import type { RuleLint } from "../rule/rule-lint.make.ts"
+import type { LoadedRule } from "../scope/scope.make.ts"
+import { getGovernedFiles, getKind, getRulesForFile } from "../scope/scope.pure.ts"
+import { isInScope } from "../scope/scope.pure.predicate.ts"
+import { loadWorkspace } from "../workspace/workspace.build.ts"
+import { runCoverage, runExamples } from "../examples/examples.build.ts"
+import { makeLoadedConfigRule, runWorkspace } from "../run/run.build.ts"
 
 const toKind = (kind: RuleFileKind | undefined) => {
   if (kind === undefined) {
@@ -28,7 +30,7 @@ const toLint = (lint: RuleLint) => ({
   pattern: (lint.engine === "pattern" && lint.pattern) || null
 })
 
-export const loadDevState = async (cwd: string) => {
+export const loadState = async (cwd: string) => {
   const workspace = await loadWorkspace(cwd)
   const { ruleSet, files, problems } = workspace
   const governed = getGovernedFiles({ config: ruleSet.config, files })
@@ -81,3 +83,24 @@ export const loadDevState = async (cwd: string) => {
     findings
   }
 }
+
+export type State = Awaited<ReturnType<typeof loadState>>
+
+export const packageDir = join(import.meta.dirname, "..", "..", "..")
+const binPath = join(packageDir, "bin", "reed.ts")
+
+export const runStateProcess = (cwd: string): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [binPath, "state"], { cwd })
+    let out = ""
+    let err = ""
+    child.stdout.on("data", (d) => (out += d))
+    child.stderr.on("data", (d) => (err += d))
+    child.on("close", (code) => {
+      if (code === 0) {
+        resolve(out)
+      } else {
+        reject(new Error(err || `reed state exited with ${code}`))
+      }
+    })
+  })

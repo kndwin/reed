@@ -96,6 +96,7 @@ reed add                          # list the registry
 reed add pure-files no-ternary    # copy rule folders into +reed/ (--to apps/web, --force to replace)
 reed check                        # run every rule over the workspace
 reed dev [--port 5199]            # the explorer: every rule, where it applies, what it finds
+reed docs [--port 5200]           # your rules as a handbook (--out site writes static HTML)
 reed --help
 ```
 
