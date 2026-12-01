@@ -28,15 +28,3 @@ export const AppMessageSchema = UiSchema.TaggedEnum({
 export const RouteInputSchema = Schema.Struct({ route: AppRoute })
 
 export const PageRouteInputSchema = Schema.Struct({ page: PageSchema, search: AppSearchSchema })
-
-export const AllPagesInputSchema = Schema.Struct({ all: Schema.Array(PageSchema) })
-
-export const ShellInputSchema = Schema.Struct({ shell: Schema.String })
-
-export const PageShellInputSchema = Schema.Struct({ page: PageSchema, shell: Schema.String })
-
-export const ShellFilesInputSchema = Schema.Struct({ all: Schema.Array(PageSchema), shell: Schema.String })
-
-export const RedirectsInputSchema = Schema.Struct({
-  redirects: Schema.Array(Schema.Struct({ from: Schema.String, to: Schema.String }))
-})

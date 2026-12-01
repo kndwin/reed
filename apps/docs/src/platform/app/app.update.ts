@@ -2,7 +2,8 @@ import { Command, Router } from "@effect/ui"
 import { Match } from "effect"
 import { ClearCopiedPageCommand, CopyPageCommand } from "./app.command.ts"
 import type { AppDef } from "./app.component.ts"
-import { getMode, getOtherMode, getPageMarkdown } from "./app.pure.ts"
+import { getMode, getOtherMode } from "./app.pure.ts"
+import { getPageMarkdown } from "../markdown/markdown.pure.ts"
 import { AppRoute } from "./app.route.ts"
 
 export const update = (def: typeof AppDef) =>
