@@ -12,6 +12,7 @@ const rule = Rule.make({
   id: "no-ternary",
   description: RuleDescription.make({
     title: "No ternaries",
+    category: "Code style",
     summary: "Branch with `Match`.",
     points: ["Types may use conditionals."],
     examples: [
@@ -22,6 +23,12 @@ const rule = Rule.make({
   fileKinds: [RuleFileKind.make({ suffix: ".pure.ts", pure: true, tested: "colocated" })],
   linting: [lint]
 })
+
+const makeRule = (id: string, title: string, category?: string) =>
+  Rule.make({
+    id,
+    description: RuleDescription.make({ title, summary: "s", ...(category !== undefined && { category }) })
+  })
 
 describe("getRepoPath", () => {
   it("resolves a glob key against the importing file's folder, or the Vite root", () => {
@@ -81,6 +88,24 @@ describe("getRules", () => {
   })
 })
 
+describe("getRules by category", () => {
+  it("orders rules by category, then title, with uncategorised rules last", () => {
+    // Arrange
+    const modules = {
+      "+reed/a/a.rule.ts": { rule: makeRule("a", "Zeta", "Server · Effect") },
+      "+reed/b/b.rule.ts": { rule: makeRule("b", "Alpha") },
+      "+reed/c/c.rule.ts": { rule: makeRule("c", "Mid", "Code style") },
+      "+reed/d/d.rule.ts": { rule: makeRule("d", "Beta", "Server · Effect") }
+    }
+
+    // Act
+    const rules = getRules({ modules })
+
+    // Assert
+    expect(rules.map((entry) => entry.rule.id)).toEqual(["c", "d", "a", "b"])
+  })
+})
+
 describe("getSourceFiles", () => {
   it("lists a rule folder's files with the rule first, then kinds, then lints", () => {
     // Arrange
@@ -109,6 +134,7 @@ describe("getRulePage", () => {
 
     // Assert
     expect(page.title).toBe("No ternaries")
+    expect(page.section).toBe("Code style")
     expect(page.sections.map((section) => section.heading)).toEqual([
       "File kinds",
       "Lints",
@@ -137,8 +163,8 @@ describe("getCatalogPage", () => {
     // Assert
     expect(page.intro[0]).toEqual({
       _tag: "Table",
-      head: ["rule", "says", "from", "lints", "reed add"],
-      rows: [["`no-ternary`", "No ternaries", "Registry", "1", "yes"]]
+      head: ["rule", "says", "group", "from", "reed add"],
+      rows: [["`no-ternary`", "No ternaries", "Code style", "Registry", "yes"]]
     })
   })
 })

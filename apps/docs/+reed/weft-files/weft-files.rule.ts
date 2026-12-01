@@ -9,6 +9,7 @@ export const WeftFilesRule = Rule.make({
   id: "weft-files",
   description: RuleDescription.make({
     title: "Weft files",
+    category: "Client · effect-ui",
     summary:
       "The docs app is built with Weft, so it has three file kinds the rest of the repo doesn't: a theme, its routes, and view fragments shared by several views.",
     table: {
@@ -26,9 +27,11 @@ export const WeftFilesRule = Rule.make({
     examples: [
       RuleExample.make({
         file: "apps/docs/src/platform/app/app.route.ts",
-        code: `import { Route } from "@effect/ui"
+        code: `
+          import { Route } from "@effect/ui"
 
-export const HomeRoute = Route.make("/")`
+          export const HomeRoute = Route.make("/")
+        `
       })
     ]
   }),

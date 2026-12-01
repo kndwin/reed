@@ -7,6 +7,7 @@ export const NoTernaryRule = Rule.make({
   id: "no-ternary",
   description: RuleDescription.make({
     title: "No ternaries",
+    category: "Code style",
     summary: "Code never uses `a ? b : c`. Every branch that produces a value goes through `Match` from `effect`.",
     table: {
       head: ["instead of", "write"],
@@ -25,14 +26,16 @@ export const NoTernaryRule = Rule.make({
     ],
     examples: [
       RuleExample.make({
-        code: `import { Match } from "effect"
+        code: `
+          import { Match } from "effect"
 
-export const label = (done: boolean) =>
-  Match.value(done).pipe(
-    Match.when(true, () => "Done"),
-    Match.orElse(() => "Todo")
-  )
-export type Label<T> = T extends true ? "Done" : "Todo"`
+          export const label = (done: boolean) =>
+            Match.value(done).pipe(
+              Match.when(true, () => "Done"),
+              Match.orElse(() => "Todo")
+            )
+          export type Label<T> = T extends true ? "Done" : "Todo"
+        `
       }),
       RuleExample.make({
         title: "a ternary",

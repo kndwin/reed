@@ -96,6 +96,10 @@ const ruleDescription: Page = {
           rows: [
             ["`title`", "the rule's name for people"],
             ["`summary`", "one or two sentences: the convention itself"],
+            [
+              "`category`",
+              "optional: the group the rule is listed under, such as `Code style` or `Client · effect-ui`"
+            ],
             ["`points`", "the details, one per line"],
             ["`table`", "an optional `head` and `rows`, for kinds or before-and-after"],
             ["`sections`", "longer prose, as a `heading` and `paragraphs`"],
@@ -157,7 +161,10 @@ RuleExample.make({
           head: ["field", "means"],
           rows: [
             ["`title`", "what the example shows"],
-            ["`code`", "a snippet, checked as one file"],
+            [
+              "`code`",
+              "a snippet, checked as one file. Start it with a newline and indent it with the code around it: the common indent is removed"
+            ],
             ["`file`", "the path the snippet pretends to have, so kinds and scope apply"],
             ["`files`", "instead of `code`: a list of paths, for tree lints"],
             ["`flags`", "the lint that must report this example"]

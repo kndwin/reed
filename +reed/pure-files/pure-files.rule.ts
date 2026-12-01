@@ -12,6 +12,7 @@ export const PureFilesRule = Rule.make({
   id: "pure-files",
   description: RuleDescription.make({
     title: "Pure files",
+    category: "File kinds",
     summary:
       "`*.pure.ts`, `*.pure.map.ts` and `*.pure.predicate.ts` hold plain functions: no effects, no globals, no state.",
     table: {

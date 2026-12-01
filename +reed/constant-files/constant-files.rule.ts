@@ -7,6 +7,7 @@ export const ConstantFilesRule = Rule.make({
   id: "constant-files",
   description: RuleDescription.make({
     title: "Constant files",
+    category: "File kinds",
     summary: "A `*.constant.ts` holds values that never change: tables, defaults, copy. No functions with logic.",
     examples: [
       RuleExample.make({

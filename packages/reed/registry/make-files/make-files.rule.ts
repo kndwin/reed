@@ -8,6 +8,7 @@ export const MakeFilesRule = Rule.make({
   id: "make-files",
   description: RuleDescription.make({
     title: "Make files",
+    category: "File kinds",
     summary: "A `*.make.ts` constructs one thing: it exports `make`, and its types, so callers write `Thing.make(…)`.",
     points: [
       'Import it as a namespace: `import * as Thing from "./thing.make.ts"`.',
@@ -15,11 +16,13 @@ export const MakeFilesRule = Rule.make({
     ],
     examples: [
       RuleExample.make({
-        code: `export interface Thing {
-  readonly name: string
-}
+        code: `
+          export interface Thing {
+            readonly name: string
+          }
 
-export const make = (name: string): Thing => ({ name })`
+          export const make = (name: string): Thing => ({ name })
+        `
       }),
       RuleExample.make({
         title: "no make",

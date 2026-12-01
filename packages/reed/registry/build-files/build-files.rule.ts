@@ -7,6 +7,7 @@ export const BuildFilesRule = Rule.make({
   id: "build-files",
   description: RuleDescription.make({
     title: "Build files",
+    category: "File kinds",
     summary: "A `*.build.ts` is where side effects live: the file system, child processes, the network, the CLI.",
     points: [
       "Its exported functions say what kind of effect they have: `load…`, `scan…`, `run…`, `make…`, `compile…`, `watch…`.",
@@ -15,9 +16,11 @@ export const BuildFilesRule = Rule.make({
     examples: [
       RuleExample.make({
         file: "packages/x/src/feature/config/config.build.ts",
-        code: `import { readFileSync } from "node:fs"
+        code: `
+          import { readFileSync } from "node:fs"
 
-export const loadConfig = (path: string) => JSON.parse(readFileSync(path, "utf8"))`
+          export const loadConfig = (path: string) => JSON.parse(readFileSync(path, "utf8"))
+        `
       })
     ]
   }),

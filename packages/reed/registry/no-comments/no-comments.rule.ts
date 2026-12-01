@@ -7,6 +7,7 @@ export const NoCommentsRule = Rule.make({
   id: "no-comments",
   description: RuleDescription.make({
     title: "No comments",
+    category: "Code style",
     summary: "Source has no comments. A name says what code does; a rule says why the codebase is shaped this way.",
     points: [
       "Rename until the comment is redundant, or extract a well-named function.",
@@ -19,8 +20,10 @@ export const NoCommentsRule = Rule.make({
       }),
       RuleExample.make({
         title: "explains the code",
-        code: `// sum the prices
-export const getTotal = (prices: ReadonlyArray<number>) => prices.reduce((a, b) => a + b, 0)`,
+        code: `
+          // sum the prices
+          export const getTotal = (prices: ReadonlyArray<number>) => prices.reduce((a, b) => a + b, 0)
+        `,
         flags: AnyCommentLint
       })
     ]
