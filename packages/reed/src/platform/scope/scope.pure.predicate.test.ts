@@ -3,7 +3,7 @@ import * as ReedConfig from "../config/reed-config.make.ts"
 import * as RuleFileKind from "../rule/rule-file-kind.make.ts"
 import * as Rule from "../rule/rule.make.ts"
 import * as RuleDescription from "../rule/rule-description.make.ts"
-import { isIgnored, isInScope, isKindMatch, isRuleForKind } from "./scope.pure.predicate.ts"
+import { isIgnored, isIncluded, isInScope, isKindMatch, isRuleForKind } from "./scope.pure.predicate.ts"
 
 describe("isInScope", () => {
   it("puts every file in the root scope, and only nested files in a nested scope", () => {
@@ -46,6 +46,21 @@ describe("isIgnored", () => {
     const ignored = ["a/src/q.generated.ts", "a/src/q.ts"].map((file) => isIgnored({ config, file }))
     // Assert
     expect(ignored).toEqual([true, false])
+  })
+})
+
+describe("isIncluded", () => {
+  it("includes TypeScript files matching the include globs, unless they're ignored", () => {
+    // Arrange
+    const config = ReedConfig.make({
+      workspace: { include: ["*.config.ts", "packages/*/*.config.ts"], ignore: ["packages/old/**"] }
+    })
+    // Act
+    const included = ["vite.config.ts", "packages/a/vite.config.ts", "packages/old/vite.config.ts", "README.md"].map(
+      (file) => isIncluded({ config, file })
+    )
+    // Assert
+    expect(included).toEqual([true, true, false, false])
   })
 })
 

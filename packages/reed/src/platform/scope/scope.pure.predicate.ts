@@ -9,6 +9,12 @@ export const isInScope = ({ scope, file }: { readonly scope: string; readonly fi
 export const isIgnored = ({ config, file }: { readonly config: ReedConfig; readonly file: string }): boolean =>
   config.workspace.ignore.length > 0 && picomatch.isMatch(file, [...config.workspace.ignore], { dot: true })
 
+export const isIncluded = ({ config, file }: { readonly config: ReedConfig; readonly file: string }): boolean =>
+  config.workspace.include.length > 0 &&
+  /\.tsx?$/.test(file) &&
+  !isIgnored({ config, file }) &&
+  picomatch.isMatch(file, [...config.workspace.include], { dot: true })
+
 export const isKindMatch = ({ kind, file }: { readonly kind: RuleFileKind; readonly file: string }): boolean => {
   const name = file.split("/").at(-1) ?? ""
   if (kind.name !== undefined) {
