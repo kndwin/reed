@@ -7,3 +7,13 @@ export const pages: ReadonlyArray<Page> = [...guidePages, ...rulePages, ...refer
 
 export const repoUrl = "https://github.com/kndwin/reed"
 export const siteUrl = "https://reed.kndwin.dev"
+
+export const siteTitle = "reed · conventions as code"
+
+export const siteDescription =
+  "Conventions as code: +reed/ folders whose rules lint and test themselves, and run through oxlint, ast-grep, Vitest and a dev-server explorer."
+
+export const relatedSites = [
+  { name: "weft", href: "https://weft.kndwin.dev" },
+  { name: "warp", href: "https://warp.kndwin.dev" }
+]

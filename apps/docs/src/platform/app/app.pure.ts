@@ -1,9 +1,9 @@
 import { Match } from "effect"
 import { mapPageToMarkdown } from "../content/content.pure.map.ts"
 import type { Area, Page } from "../content/content.schema.ts"
-import { pages, siteUrl } from "./app.constant.ts"
+import { pages, siteDescription, siteTitle, siteUrl } from "./app.constant.ts"
 import { AppRoute } from "./app.route.ts"
-import type { Mode } from "./app-search.schema.ts"
+import type { AppSearch, Mode } from "./app-search.schema.ts"
 
 const getAreaPage = (area: Area, id: string): Page | undefined =>
   pages.find((page) => page.area === area && page.id === id)
@@ -17,8 +17,16 @@ export const getRoutePage = ({ route }: { readonly route: AppRoute }): Page | un
     NotFound: () => undefined
   })
 
-export const getPageRoute = ({ page, mode }: { readonly page: Page; readonly mode: Mode }): AppRoute => {
-  const search = { mode }
+export const getMode = ({ chosen, system }: { readonly chosen: Mode | undefined; readonly system: Mode }): Mode =>
+  chosen ?? system
+
+export const getOtherMode = ({ mode }: { readonly mode: Mode }): Mode =>
+  Match.value(mode).pipe(
+    Match.when("light", () => "dark" as const),
+    Match.orElse(() => "light" as const)
+  )
+
+export const getPageRoute = ({ page, search }: { readonly page: Page; readonly search: AppSearch }): AppRoute => {
   const params = { id: page.id }
   return Match.value(page.area).pipe(
     Match.when("Guide", () =>
@@ -33,8 +41,11 @@ export const getPageRoute = ({ page, mode }: { readonly page: Page; readonly mod
   )
 }
 
+export const getPagePath = ({ page }: { readonly page: Page }): string =>
+  AppRoute.printPath(getPageRoute({ page, search: {} }))
+
 export const getMarkdownPath = ({ page }: { readonly page: Page }): string =>
-  Match.value(AppRoute.printPath(getPageRoute({ page, mode: "light" }))).pipe(
+  Match.value(getPagePath({ page })).pipe(
     Match.when("/", () => "/index.md"),
     Match.orElse((path) => `${path}.md`)
   )
@@ -71,4 +82,54 @@ export const getMarkdownFiles = ({
   { path: "/llms.txt", content: getLlmsIndex({ all }) },
   { path: "/llms-full.txt", content: getLlmsFull({ all }) },
   ...all.map((page) => ({ path: getMarkdownPath({ page }), content: mapPageToMarkdown({ page }) }))
+]
+
+export const getPageTitle = ({ page }: { readonly page: Page }): string =>
+  Match.value(page === pages[0]).pipe(
+    Match.when(true, () => siteTitle),
+    Match.orElse(() => `${page.title} · reed`)
+  )
+
+const getAttribute = (text: string) =>
+  text
+    .replaceAll("`", "")
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+
+export const getPageShell = ({ page, shell }: { readonly page: Page; readonly shell: string }): string => {
+  const title = getAttribute(getPageTitle({ page }))
+  return shell
+    .replace(
+      `<title>${siteTitle}</title>`,
+      `<title>${title}</title>\n    <link rel="canonical" href="${siteUrl}${getPagePath({ page })}" />`
+    )
+    .replaceAll(`content="${getAttribute(siteDescription)}"`, `content="${getAttribute(page.lead)}"`)
+    .replace(`<meta property="og:title" content="${siteTitle}" />`, `<meta property="og:title" content="${title}" />`)
+}
+
+export const getSitemap = ({ all }: { readonly all: ReadonlyArray<Page> }): string =>
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...all.map((page) => `  <url><loc>${siteUrl}${getPagePath({ page })}</loc></url>`),
+    "</urlset>"
+  ].join("\n") + "\n"
+
+export const getShellFiles = ({
+  all,
+  shell
+}: {
+  readonly all: ReadonlyArray<Page>
+  readonly shell: string
+}): ReadonlyArray<{ readonly path: string; readonly content: string }> => [
+  { path: "/sitemap.xml", content: getSitemap({ all }) },
+  ...all.map((page) => ({
+    path: Match.value(getPagePath({ page })).pipe(
+      Match.when("/", () => "/index.html"),
+      Match.orElse((path) => `${path}.html`)
+    ),
+    content: getPageShell({ page, shell })
+  }))
 ]

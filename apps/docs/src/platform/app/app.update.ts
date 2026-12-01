@@ -2,7 +2,7 @@ import { Command, Router } from "@effect/ui"
 import { Match } from "effect"
 import { ClearCopiedPageCommand, CopyPageCommand } from "./app.command.ts"
 import type { AppDef } from "./app.component.ts"
-import { getPageMarkdown } from "./app.pure.ts"
+import { getMode, getOtherMode, getPageMarkdown } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
 
 export const update = (def: typeof AppDef) =>
@@ -17,13 +17,16 @@ export const update = (def: typeof AppDef) =>
     CopiedPage: ($) => $.evolve({ copied: true }).run(ClearCopiedPageCommand.make({})),
     CopyPageFailed: ($) => $.model,
     ClearedCopiedPage: ($) => $.evolve({ copied: false }),
-    PressedMode: ($) =>
-      $.run(
+    ChangedSystemMode: ($, { mode }) => $.evolve({ system: mode }),
+    PressedMode: ($) => {
+      const next = getOtherMode({ mode: getMode({ chosen: $.model.route.search.mode, system: $.model.system }) })
+      return $.run(
         Router.patchSearch(AppRoute, $.model.route, {
-          mode: Match.value($.model.route.search.mode).pipe(
-            Match.when("light", () => "dark" as const),
-            Match.orElse(() => "light" as const)
+          mode: Match.value(next === $.model.system).pipe(
+            Match.when(true, () => undefined),
+            Match.orElse(() => next)
           )
         }).pipe(Command.asNoop)
       )
+    }
   })
