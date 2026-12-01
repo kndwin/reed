@@ -144,12 +144,32 @@ describe("getShellFiles", () => {
     const files = getShellFiles({ all: [pages[0]!, page], shell })
 
     // Assert
-    expect(files.map((file) => file.path)).toEqual(["/sitemap.xml", "/index.html", "/reference/cli.html"])
+    expect(files.map((file) => file.path)).toEqual([
+      "/sitemap.xml",
+      "/404.html",
+      "/_redirects",
+      "/index.html",
+      "/reference/cli.html"
+    ])
     expect(files[0]?.content).toContain("<loc>https://reed.kndwin.dev/reference/cli</loc>")
-    expect(files[2]?.content).toContain(
+    expect(files[4]?.content).toContain(
       '<title>CLI · reed</title>\n    <link rel="canonical" href="https://reed.kndwin.dev/reference/cli" />'
     )
-    expect(files[2]?.content).toContain('<meta property="og:title" content="CLI · reed" />')
-    expect(files[2]?.content).not.toContain("Conventions as code")
+    expect(files[4]?.content).toContain('<meta property="og:title" content="CLI · reed" />')
+    expect(files[4]?.content).not.toContain("Conventions as code")
+  })
+
+  it("writes a 404 page that search engines skip, and a 301 for each old address", () => {
+    // Arrange
+    const shell =
+      '<title>reed · conventions as code</title><meta name="description" content="Conventions as code: +reed/ folders whose rules lint and test themselves, and run through oxlint, ast-grep, Vitest and a dev-server explorer." /><meta property="og:title" content="reed · conventions as code" />'
+
+    // Act
+    const files = getShellFiles({ all: [pages[0]!], shell })
+
+    // Assert
+    expect(files[1]?.content).toContain('<title>Not found · reed</title>\n    <meta name="robots" content="noindex" />')
+    expect(files[1]?.content).toContain(`content="There's no page at this address."`)
+    expect(files[2]?.content).toBe("/guide/overview / 301\n/guide/introduction / 301\n")
   })
 })

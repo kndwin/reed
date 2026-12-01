@@ -13,8 +13,7 @@
 </p>
 
 A reed is the comb on a loom that keeps the warp threads evenly spaced and presses every pass of the weft into
-place. It sits beside [Weft](https://github.com/kndwin/weft) and [Warp](https://github.com/kndwin/warp), and does
-that job for a codebase.
+place, and Reed does that job for a codebase.
 
 A convention is one `*.rule.ts` file in a `+reed/` folder: it describes itself, declares the
 file kinds it introduces, and lists the lints that enforce it. The same object drives oxlint, ast-grep, vitest and a
@@ -58,6 +57,9 @@ The layout is checked (`config/rule-files`): each `*.rule-file-kind.ts` and `*.r
 value, named after its file (`pure-map` for `.pure.map.ts`, the lint's `id` for a lint), and a rule may only use
 kinds and lints declared in those files. Since kinds and lints are plain imports, another rule can reuse them.
 
+Reed sits beside [Weft](https://github.com/kndwin/weft), a themeable design system, and
+[Warp](https://github.com/kndwin/warp), an Effect-native sync engine.
+
 ## Install
 
 Reed isn't on npm yet. Each `v*` release is published to [pkg.pr.new](https://pkg.pr.new), addressed by the release's commit:
@@ -67,16 +69,18 @@ pnpm add -D https://pkg.pr.new/kndwin/reed/@kndwin/reed@<commit>
 pnpm reed add pure-files no-ternary
 ```
 
-## Pieces
+Each [GitHub release](https://github.com/kndwin/reed/releases) lists the command for that version.
 
-| module             | what it makes                                                                          |
-| :----------------- | :------------------------------------------------------------------------------------- |
-| `ReedConfig`       | `reed.config.ts`: the workspace's structural assumptions (roots, layout, naming, …)    |
-| `Rule`             | one convention: `id`, `description`, `fileKinds`, `appliesTo`, `linting`              |
-| `RuleDescription`  | the rule's description as data: `title`, `summary`, `points`, `table`, `sections`     |
-| `RuleExample`      | a `code` sample (or a `files` tree); `flags: SomeLint` makes it a bad example          |
-| `RuleFileKind`     | a file kind: `suffix` or `name`, `pure`, `test`, `tested`, `exports` naming            |
-| `RuleLint`         | `builtin` (an oxlint rule), `pattern` (ast-grep), `check` (AST visitor), `tree` (files) |
+## Modules
+
+| module            | what it makes                                                                           |
+| :---------------- | :-------------------------------------------------------------------------------------- |
+| `ReedConfig`      | `reed.config.ts`: the workspace's structural assumptions (roots, layout, naming, …)     |
+| `Rule`            | one convention: `id`, `description`, `fileKinds`, `appliesTo`, `linting`                |
+| `RuleDescription` | the rule's description as data: `title`, `summary`, `points`, `table`, `sections`       |
+| `RuleExample`     | a `code` sample (or a `files` tree); `flags: SomeLint` makes it a bad example           |
+| `RuleFileKind`    | a file kind: `suffix` or `name`, `pure`, `test`, `tested`, `exports` naming             |
+| `RuleLint`        | `builtin` (an oxlint rule), `pattern` (ast-grep), `check` (AST visitor), `tree` (files) |
 
 A file kind is declared once, by the rule that introduces it. Generic rules read it: `function-names` checks names
 against `kind.exports`, `pure-files/no-ambient` runs on any `pure: true` kind, and `config/file-kind` rejects files
@@ -87,7 +91,11 @@ of no declared kind. A `+reed/` folder applies to its own subtree, and a nested 
 ```ts
 export default ReedConfig.make({
   workspace: { roots: ["packages/*", "apps/*"], sourceDirs: ["src", "test"], ignore: ["**/*.generated.ts"] },
-  layout: { src: ["main.ts", "feature/<name>/**", "platform/<name>/**"], features: { isolated: true }, naming: "kebab-case" },
+  layout: {
+    src: ["main.ts", "feature/<name>/**", "platform/<name>/**"],
+    features: { isolated: true },
+    naming: "kebab-case"
+  },
   fileKinds: { strict: true, conflicts: "nested-wins" },
   rules: { examples: "every-lint-flagged" }
 })
@@ -128,58 +136,54 @@ await ReedVitest.runRuleTests()
 plugins: [ReedVite.make()]
 ```
 
-## The playground: apps/example-todo
+## Apps
 
-A todo app the rules run over, so you can watch them work on real code:
+| app                                  | what it is                                                                                                            |
+| :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `apps/docs`                          | the docs at [reed.kndwin.dev](https://reed.kndwin.dev): effect-ui, styled with [weft](https://github.com/kndwin/weft) |
+| `apps/example-todo/server-effect`    | an Effect `HttpApi` over an in-memory store; it exports the API contract (`todo.http-api.ts`)                         |
+| `apps/example-todo/client-effect-ui` | an `@effect/ui` component split into parts, calling the server through `HttpApiClient`                                |
 
-- `server-effect`: an Effect `HttpApi` over an in-memory store. It exports the API contract (`todo.http-api.ts`).
-- `client-effect-ui`: an `@effect/ui` component split into parts (`.component`, `.update`, `.view`, `.command`,
-  `.query`, `.schema`), calling the server through `HttpApiClient`.
-- `apps/example-todo/+reed/`: rules that only apply here, for the file kinds this app adds: `http-api-files` and
-  `service-files`. Everything else, `component-parts` included, comes from the root `+reed/`.
+The todo app is a playground the rules run over, so you can watch them work on real code. Its own
+`apps/example-todo/+reed/` adds rules for the file kinds it introduces (`http-api-files` and `service-files`);
+everything else, `component-parts` included, comes from the root `+reed/`.
 
 ```bash
 pnpm todo:server     # http://localhost:3000
 pnpm todo:client     # http://localhost:5173, proxies /api to the server
-pnpm dev             # the rule explorer, http://localhost:5199
 ```
 
 Break something in the app (a ternary in `todo-list.view.ts`, a value import of the component in
-`todo-list.update.ts`, a file named `todoList.ts`) and the explorer shows which rule caught it.
+`todo-list.update.ts`, a file named `todoList.ts`) and the explorer (`pnpm reed dev`) shows which rule caught it.
 
-## The docs: apps/docs
-
-A site that explains the architecture, built with [Weft](https://github.com/kndwin/weft) and `@effect/ui`:
-
-- The guide pages are hand-written, but every code sample on them is the real file, imported with `?raw`.
-- Every rule gets a page, built from the `Rule` value itself: its description, file kinds, lints, examples marked
-  pass or flagged, and its source files in tabs. Registry rules also show their `reed add` command.
-- It's checked by the same rules as everything else, plus `apps/docs/+reed/weft-files/` for the `.theme.ts`,
-  `.route.ts` and `.fragment.ts` kinds it adds. The components `weft add` copied into `src/components/ui` are
-  Weft's, so `reed.config.ts` ignores them.
-
-```bash
-pnpm docs            # http://localhost:5173
-pnpm build           # apps/docs/dist
-pnpm --filter @reed/docs deploy   # Cloudflare, at reed.kndwin.dev
-```
-
-The site is laid out like Weft's and Warp's docs: the introduction is `/`, and every other page is at
-`/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
-
-Pushing a `v*` tag runs CI and deploys the docs with Alchemy (`.github/workflows/deploy-docs.yml`). That needs the
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, and the `kndwin.dev` zone in that account.
+The docs' guide pages are hand-written, but every code sample on them is the real file, imported with `?raw`. Every
+rule gets a page built from the `Rule` value itself: its description, file kinds, lints, examples marked pass or
+flagged, and its source files in tabs. The docs are checked by the same rules as everything else, plus
+`apps/docs/+reed/weft-files/` for the kinds Weft adds. The components `weft add` copied into `src/components/ui` are
+Weft's, so `reed.config.ts` ignores them.
 
 ## Develop
 
+Scripts run on Bun, which is installed as a dev dependency.
+
 ```bash
 pnpm install
-pnpm run ci          # format, typecheck, reed check, tests, docs build
+pnpm docs            # the docs, at http://localhost:5173
+pnpm reed dev        # browse the rules, where they apply and what they find
+pnpm run ci          # format, lint, typecheck, tests, rule tests and build
 ```
 
-This repo lints itself, the playground and the docs with the registry's rules plus local ones: `client-files` and
-`component-parts` in the root `+reed/`, and the `+reed/` folders in `apps/example-todo` and `apps/docs`.
-
+- Conventions are Reed rules, and this repo checks itself with them: the registry's rules plus local ones
+  (`client-files` and `component-parts` in the root `+reed/`, and the `+reed/` folders in `apps/example-todo` and
+  `apps/docs`). `pnpm lint` runs the lints through oxlint (`ReedOxlint`) and `reed check`, and `pnpm test:rules`
+  runs every rule's examples (`reed test`).
+- The docs are laid out like Weft's and Warp's: the introduction is `/`, and every other page is at
+  `/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
+- Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push
+  hook and in CI.
+- Pushing a `v*` tag runs CI and deploys the docs to Cloudflare with Alchemy. That needs the `CLOUDFLARE_API_TOKEN`
+  and `CLOUDFLARE_ACCOUNT_ID` secrets, and the `kndwin.dev` zone in that account.
+- Pushing a `v*` tag also publishes `@kndwin/reed` to pkg.pr.new and adds the install command to the GitHub release.
 - [CHANGELOG.md](CHANGELOG.md) lists every release.
 
 ## License
