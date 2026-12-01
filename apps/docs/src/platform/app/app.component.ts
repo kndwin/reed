@@ -1,7 +1,8 @@
-import { Head, Router } from "@effect/ui"
-import { Match } from "effect"
+import { Head, Router, Subscription } from "@effect/ui"
+import { Match, Stream } from "effect"
 import { Html, HtmlHead } from "@effect/ui/html"
 import { pages } from "./app.constant.ts"
+import { getMode } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
 import { AppMessageSchema, AppModelSchema, AppPropsSchema } from "./app.schema.ts"
 import { update } from "./app.update.ts"
@@ -13,6 +14,16 @@ const getTitle = (id: string): string =>
     Match.orElse((page) => `${page.title} · reed`)
   )
 
+const getModeOf = (dark: boolean) =>
+  Match.value(dark).pipe(
+    Match.when(true, () => "dark" as const),
+    Match.orElse(() => "light" as const)
+  )
+
+const systemModes = Stream.suspend(() =>
+  Stream.fromEventListener<MediaQueryListEvent>(globalThis.matchMedia("(prefers-color-scheme: dark)"), "change")
+).pipe(Stream.map((event) => AppMessageSchema.ChangedSystemMode({ mode: getModeOf(event.matches) })))
+
 export const AppDef = Html.component({
   name: "App",
   props: AppPropsSchema,
@@ -21,13 +32,17 @@ export const AppDef = Html.component({
 })
 
 export const App = AppDef.make({
-  init: ($) => ({ route: $.props.route, menu: false, copied: false }),
+  init: ($) => ({ route: $.props.route, menu: false, copied: false, system: $.props.initialSystem }),
   update: update(AppDef),
   subscriptions: AppDef.subscriptions(({ model }) => [
-    Router.subscription(AppRoute, model.route, (route) => AppMessageSchema.ChangedRoute({ route }))
+    Router.subscription(AppRoute, model.route, (route) => AppMessageSchema.ChangedRoute({ route })),
+    Subscription.make("system-mode", systemModes)
   ]),
   head: ({ model }) => [
-    HtmlHead.meta({ name: "color-scheme", content: model.route.search.mode }),
+    HtmlHead.meta({
+      name: "color-scheme",
+      content: getMode({ chosen: model.route.search.mode, system: model.system })
+    }),
     HtmlHead.htmlData("data-menu", (model.menu && "open") || "closed"),
     Head.title(
       AppRoute.match(model.route, {

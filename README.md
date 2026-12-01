@@ -58,6 +58,15 @@ The layout is checked (`config/rule-files`): each `*.rule-file-kind.ts` and `*.r
 value, named after its file (`pure-map` for `.pure.map.ts`, the lint's `id` for a lint), and a rule may only use
 kinds and lints declared in those files. Since kinds and lints are plain imports, another rule can reuse them.
 
+## Install
+
+Reed isn't on npm yet. Each `v*` release is published to [pkg.pr.new](https://pkg.pr.new), addressed by the release's commit:
+
+```bash
+pnpm add -D https://pkg.pr.new/kndwin/reed/@kndwin/reed@<commit>
+pnpm reed add pure-files no-ternary
+```
+
 ## Pieces
 
 | module             | what it makes                                                                          |
@@ -168,6 +177,8 @@ pnpm run ci          # format, typecheck, reed check, tests, docs build
 This repo lints itself, the playground and the docs with the registry's rules plus local ones: `client-files` and
 `component-parts` in the root `+reed/`, and the `+reed/` folders in `apps/example-todo` and `apps/docs`.
 
-## Next
+- [CHANGELOG.md](CHANGELOG.md) lists every release.
 
-- `reed docs`: a dev server that shows the rules of the repo it runs in.
+## License
+
+[MIT](LICENSE)

@@ -24,6 +24,7 @@
     "bun": "1.4.5",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.96.0",
+    "pkg-pr-new": "0.0.94",
     "typescript": "7.0.2"
   },
   "packageManager": "pnpm@10.28.0"

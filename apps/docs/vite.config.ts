@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises"
+import { mkdir, readFile, writeFile } from "node:fs/promises"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { makePlugin } from "@weft/vite"
@@ -10,6 +10,15 @@ const getMarkdownFiles = async (
   const markdown = await server.ssrLoadModule("/src/platform/app/app.pure.ts")
   const content = await server.ssrLoadModule("/src/platform/app/app.constant.ts")
   return markdown.getMarkdownFiles({ all: content.pages })
+}
+
+const getShellFiles = async (
+  server: ViteDevServer,
+  shell: string
+): Promise<ReadonlyArray<{ readonly path: string; readonly content: string }>> => {
+  const app = await server.ssrLoadModule("/src/platform/app/app.pure.ts")
+  const content = await server.ssrLoadModule("/src/platform/app/app.constant.ts")
+  return app.getShellFiles({ all: content.pages, shell })
 }
 
 const alias = { "@": fileURLToPath(new URL("./src", import.meta.url)) }
@@ -55,7 +64,8 @@ const makeMarkdownPlugin = (): Plugin => {
           server: { middlewareMode: true, hmr: false, ws: false }
         })
         try {
-          const files = await getMarkdownFiles(server)
+          const shell = await readFile(join(paths.outDir, "index.html"), "utf8")
+          const files = [...(await getMarkdownFiles(server)), ...(await getShellFiles(server, shell))]
           for (const file of files) {
             const target = join(paths.outDir, file.path)
             await mkdir(dirname(target), { recursive: true })

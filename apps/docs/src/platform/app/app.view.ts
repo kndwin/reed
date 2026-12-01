@@ -11,15 +11,17 @@ import { type Area, AreaSchema, type Hero, type Page } from "../content/content.
 import { Logo } from "../logo/logo.fragment.ts"
 import { Blocks, Inline } from "../ui/blocks.fragment.ts"
 import type { AppDef } from "./app.component.ts"
-import { pages, repoUrl } from "./app.constant.ts"
-import { getMarkdownPath, getPageRoute, getRoutePage } from "./app.pure.ts"
+import { pages, relatedSites, repoUrl } from "./app.constant.ts"
+import { getMarkdownPath, getMode, getPageRoute, getRoutePage } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
 import { type AppModel, AppMessageSchema as Msg } from "./app.schema.ts"
 
 type H = Html.H<typeof Msg.Type>
 
+const getModelMode = (model: AppModel) => getMode({ chosen: model.route.search.mode, system: model.system })
+
 const getHref = (model: AppModel, page: Page): string =>
-  AppRoute.print(getPageRoute({ page, mode: model.route.search.mode }))
+  AppRoute.print(getPageRoute({ page, search: model.route.search }))
 
 const PageLink = (h: H, model: AppModel, page: Page, label: string, current: boolean, fill = true) =>
   ButtonLink(h.a.attr("href", getHref(model, page)).attr("aria-current", (current && "page") || undefined), {
@@ -55,6 +57,12 @@ const Sidebar = (h: H, model: AppModel, current: Page | undefined) => {
           .filter((page) => page.section === section)
           .map((page) => PageLink(h, model, page, page.title, page === current))
       )
+    ),
+    VStack(h.div, { gap: "1" }).children(
+      Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children("Related"),
+      ...relatedSites.map((site) =>
+        ButtonLink(h.a.attr("href", site.href), { tone: "ghost", size: "1", fill: true }).children(site.name)
+      )
     )
   )
 }
@@ -80,8 +88,8 @@ const Header = (h: H, model: AppModel, current: Page | undefined) =>
       Button(h, {
         size: "1",
         onPress: Msg.PressedMode(),
-        label: (model.route.search.mode === "light" && "Dark mode") || "Light mode",
-        children: (model.route.search.mode === "light" && "☾") || "☀"
+        label: (getModelMode(model) === "light" && "Dark mode") || "Light mode",
+        children: (getModelMode(model) === "light" && "☾") || "☀"
       }),
       LayoutSlot(h.div, { show: "wide" }).children(
         Text(h.a, { size: "2", tone: "muted" }).attr("href", repoUrl).attr("target", "_blank").children("GitHub")
@@ -174,7 +182,7 @@ export const view = (def: typeof AppDef) =>
     const page = getRoutePage({ route: model.route })
     return Layout(h.div)
       .attr("data-theme", "reed")
-      .attr("data-mode", model.route.search.mode)
+      .attr("data-mode", getModelMode(model))
       .children(
         Header(h, model, page),
         LayoutPanel(h.nav, { side: "start", flush: true, drawer: true, collapse: !model.menu })
