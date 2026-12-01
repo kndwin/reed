@@ -5,4 +5,4 @@ import type { Page } from "../content/content.schema.ts"
 
 export const pages: ReadonlyArray<Page> = [...guidePages, ...rulePages, ...referencePages]
 
-export const repoUrl = "https://github.com/kndwin/rule"
+export const repoUrl = "https://github.com/kndwin/reed"
