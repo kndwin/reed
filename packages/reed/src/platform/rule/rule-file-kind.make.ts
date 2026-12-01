@@ -1,27 +1,10 @@
-export interface RuleFileKindExports {
-  readonly functions?: RegExp | undefined
-  readonly all?: RegExp | undefined
-  readonly expected: string
-}
+import type { RuleFileKindExportsSchema, RuleFileKindInputSchema, RuleFileKindSchema } from "./rule-file-kind.schema.ts"
 
-export interface RuleFileKind {
-  readonly _tag: "RuleFileKind"
-  readonly suffix?: string | undefined
-  readonly name?: string | undefined
-  readonly pure: boolean
-  readonly test: boolean
-  readonly tested?: "colocated" | undefined
-  readonly exports?: RuleFileKindExports | undefined
-}
+export type RuleFileKindExports = typeof RuleFileKindExportsSchema.Type
 
-export interface Input {
-  readonly suffix?: string
-  readonly name?: string
-  readonly pure?: boolean
-  readonly test?: boolean
-  readonly tested?: "colocated"
-  readonly exports?: RuleFileKindExports
-}
+export type RuleFileKind = typeof RuleFileKindSchema.Type
+
+export type Input = typeof RuleFileKindInputSchema.Type
 
 export const make = (input: Input): RuleFileKind => ({
   _tag: "RuleFileKind",

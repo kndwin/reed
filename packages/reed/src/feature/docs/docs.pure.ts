@@ -1,51 +1,12 @@
-export interface DocsKind {
-  readonly label: string
-  readonly pure: boolean
-  readonly test: boolean
-  readonly tested: string | null
-  readonly exports: string | null
-}
+import type { DocsInputSchema, DocsKindSchema, DocsPageSchema, DocsRuleSchema, SlugInputSchema } from "./docs.schema.ts"
 
-export interface DocsRule {
-  readonly id: string
-  readonly scope: string
-  readonly file: string
-  readonly description: {
-    readonly title: string
-    readonly summary: string
-    readonly category?: string
-    readonly points: ReadonlyArray<string>
-    readonly table?: { readonly head: ReadonlyArray<string>; readonly rows: ReadonlyArray<ReadonlyArray<string>> }
-    readonly sections: ReadonlyArray<{ readonly heading: string; readonly paragraphs: ReadonlyArray<string> }>
-  }
-  readonly fileKinds: ReadonlyArray<DocsKind | undefined>
-  readonly appliesTo: ReadonlyArray<DocsKind | undefined> | null
-  readonly lints: ReadonlyArray<{
-    readonly id: string
-    readonly engine: string
-    readonly message: string
-    readonly builtin: string | null
-  }>
-  readonly examples: ReadonlyArray<{
-    readonly title: string | null
-    readonly file: string
-    readonly code: string | null
-    readonly files: ReadonlyArray<string> | null
-    readonly expected: string | null
-  }>
-  readonly files: ReadonlyArray<string>
-}
+export type DocsKind = typeof DocsKindSchema.Type
 
-export interface DocsInput {
-  readonly name: string
-  readonly rules: ReadonlyArray<DocsRule>
-  readonly live: boolean
-}
+export type DocsRule = typeof DocsRuleSchema.Type
 
-export interface DocsPage {
-  readonly path: string
-  readonly html: string
-}
+export type DocsInput = typeof DocsInputSchema.Type
+
+export type DocsPage = typeof DocsPageSchema.Type
 
 const getEscaped = (s: string) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
@@ -61,7 +22,7 @@ const getGroups = (rules: ReadonlyArray<DocsRule>) => [...new Set(rules.map(getG
 const getGroupRules = (rules: ReadonlyArray<DocsRule>, group: string) =>
   rules.filter((r) => getGroup(r) === group).toSorted((a, b) => a.description.title.localeCompare(b.description.title))
 
-export const getSlug = (rule: DocsRule, rules: ReadonlyArray<DocsRule>) => {
+export const getSlug = ({ rule, rules }: typeof SlugInputSchema.Type) => {
   const shared = rules.filter((r) => r.id === rule.id).length > 1
   const name = (shared && rule.scope !== "" && `${rule.scope}-${rule.id}`) || rule.id
   return name.replace(/[^a-zA-Z0-9-]+/g, "-").toLowerCase()
@@ -145,7 +106,7 @@ const getIndexHtml = (input: DocsInput) =>
         `<h2>${getEscaped(group)}</h2><ul class="cards">${getGroupRules(input.rules, group)
           .map(
             (r) =>
-              `<li><a href="./${getSlug(r, input.rules)}.html"><strong>${getEscaped(r.description.title)}</strong><span class="muted">${getEscaped(r.id)}</span><span>${getInline(r.description.summary)}</span></a></li>`
+              `<li><a href="./${getSlug({ rule: r, rules: input.rules })}.html"><strong>${getEscaped(r.description.title)}</strong><span class="muted">${getEscaped(r.id)}</span><span>${getInline(r.description.summary)}</span></a></li>`
           )
           .join("")}</ul>`
     )
@@ -158,7 +119,7 @@ const getNavHtml = (input: DocsInput, current: string) =>
       (group) =>
         `<div class="group"><div class="group-title">${getEscaped(group)}</div>${getGroupRules(input.rules, group)
           .map((r) => {
-            const slug = getSlug(r, input.rules)
+            const slug = getSlug({ rule: r, rules: input.rules })
             return `<a href="./${slug}.html"${(slug === current && ` aria-current="page"`) || ""}>${getEscaped(r.description.title)}</a>`
           })
           .join("")}</div>`
@@ -244,20 +205,23 @@ ${(input.live && reload) || ""}
 </html>
 `
 
-export const getDocsPages = (input: DocsInput): ReadonlyArray<DocsPage> => [
-  {
-    path: "index.html",
-    html: getShellHtml(input, { title: `${input.name} conventions`, slug: "", body: getIndexHtml(input) })
-  },
-  ...input.rules.map((rule) => {
-    const slug = getSlug(rule, input.rules)
-    return {
-      path: `${slug}.html`,
-      html: getShellHtml(input, {
-        title: `${rule.description.title} · ${input.name}`,
-        slug,
-        body: getRuleHtml(rule)
-      })
-    }
-  })
-]
+export const getDocsPages = ({ name, rules, live }: typeof DocsInputSchema.Type): ReadonlyArray<DocsPage> => {
+  const input = { name, rules, live }
+  return [
+    {
+      path: "index.html",
+      html: getShellHtml(input, { title: `${input.name} conventions`, slug: "", body: getIndexHtml(input) })
+    },
+    ...input.rules.map((rule) => {
+      const slug = getSlug({ rule, rules: input.rules })
+      return {
+        path: `${slug}.html`,
+        html: getShellHtml(input, {
+          title: `${rule.description.title} · ${input.name}`,
+          slug,
+          body: getRuleHtml(rule)
+        })
+      }
+    })
+  ]
+}

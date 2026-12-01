@@ -1,70 +1,44 @@
-import type { RuleFileKind } from "./rule-file-kind.make.ts"
+import type {
+  AstNode as AstNodeType,
+  BuiltinLint as BuiltinLintType,
+  BuiltinOptions as BuiltinOptionsType,
+  CheckContext as CheckContextType,
+  CheckLint as CheckLintType,
+  CommentSchema,
+  PatternLint as PatternLintType,
+  PatternRule as PatternRuleType,
+  RuleLint as RuleLintType,
+  TreeContext as TreeContextType,
+  TreeFindingSchema,
+  TreeLint as TreeLintType,
+  Visitors as VisitorsType
+} from "./rule-lint.schema.ts"
 
-export interface AstNode {
-  readonly type: string
-  readonly start: number
-  readonly end: number
-  readonly parent?: AstNode | undefined
-  readonly [key: string]: any
-}
+export type AstNode = AstNodeType
 
-export interface Comment {
-  readonly value: string
-  readonly start: number
-  readonly end: number
-}
+export type Comment = typeof CommentSchema.Type
 
-export interface CheckContext {
-  readonly filename: string
-  readonly kind: RuleFileKind | undefined
-  readonly comments: () => ReadonlyArray<Comment>
-  readonly report: (node: AstNode, message?: string) => void
-}
+export type CheckContext = CheckContextType
 
-export type Visitors = Readonly<Record<string, (node: any) => void>>
+export type Visitors = VisitorsType
 
-export interface TreeContext {
-  readonly files: ReadonlyArray<string>
-  readonly kindOf: (file: string) => RuleFileKind | undefined
-}
+export type TreeContext = TreeContextType
 
-export interface TreeFinding {
-  readonly file: string
-  readonly message?: string | undefined
-}
+export type TreeFinding = typeof TreeFindingSchema.Type
 
-export type PatternRule = Readonly<Record<string, unknown>>
+export type PatternRule = PatternRuleType
 
-export type BuiltinOptions = string | readonly [string, ...ReadonlyArray<unknown>]
+export type BuiltinOptions = BuiltinOptionsType
 
-interface Base {
-  readonly _tag: "RuleLint"
-  readonly id: string
-  readonly message: string
-}
+export type BuiltinLint = BuiltinLintType
 
-export interface BuiltinLint extends Base {
-  readonly engine: "builtin"
-  readonly builtin: string
-  readonly options: BuiltinOptions
-}
+export type PatternLint = PatternLintType
 
-export interface PatternLint extends Base {
-  readonly engine: "pattern"
-  readonly pattern: PatternRule
-}
+export type CheckLint = CheckLintType
 
-export interface CheckLint extends Base {
-  readonly engine: "check"
-  readonly check: (ctx: CheckContext) => Visitors
-}
+export type TreeLint = TreeLintType
 
-export interface TreeLint extends Base {
-  readonly engine: "tree"
-  readonly tree: (ctx: TreeContext) => ReadonlyArray<string | TreeFinding>
-}
-
-export type RuleLint = BuiltinLint | PatternLint | CheckLint | TreeLint
+export type RuleLint = RuleLintType
 
 export type Input =
   | { readonly id: string; readonly message: string; readonly builtin: string; readonly options?: BuiltinOptions }

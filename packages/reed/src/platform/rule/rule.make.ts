@@ -1,23 +1,8 @@
-import type { RuleDescription } from "./rule-description.make.ts"
-import type { RuleFileKind } from "./rule-file-kind.make.ts"
-import type { RuleLint } from "./rule-lint.make.ts"
+import type { RuleInputSchema, RuleSchema } from "./rule.schema.ts"
 
-export interface Rule {
-  readonly _tag: "Rule"
-  readonly id: string
-  readonly description: RuleDescription
-  readonly fileKinds: ReadonlyArray<RuleFileKind>
-  readonly appliesTo: ReadonlyArray<RuleFileKind> | undefined
-  readonly linting: ReadonlyArray<RuleLint>
-}
+export type Rule = typeof RuleSchema.Type
 
-export interface Input {
-  readonly id: string
-  readonly description: RuleDescription
-  readonly fileKinds?: ReadonlyArray<RuleFileKind>
-  readonly appliesTo?: ReadonlyArray<RuleFileKind>
-  readonly linting?: ReadonlyArray<RuleLint>
-}
+export type Input = typeof RuleInputSchema.Type
 
 export const make = (input: Input): Rule => ({
   _tag: "Rule",

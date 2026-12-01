@@ -8,10 +8,12 @@ export const BuildFilesRule = Rule.make({
   description: RuleDescription.make({
     title: "Build files",
     category: "File kinds",
-    summary: "A `*.build.ts` is where side effects live: the file system, child processes, the network, the CLI.",
+    summary:
+      "A `*.build.ts` is where side effects live: the file system, child processes, the network, a CLI, a dev-server plugin.",
     points: [
-      "Its exported functions say what kind of effect they have: `load…`, `scan…`, `run…`, `make…`, `compile…`, `watch…`.",
-      "Logic that doesn't need effects moves into a `*.pure.ts`, where it is tested without a disk."
+      "It may use `node:*`, the file system, child processes and the network.",
+      "Its exported functions say what kind of effect they have: `make…`, `load…`, `run…`, `compile…`, `watch…` or `scan…` (`function-names`).",
+      "Logic that can be pure moves into a `*.pure.ts` with its test, where it runs without a disk. The `.build.ts` files only load inputs, run programs and report."
     ],
     examples: [
       RuleExample.make({

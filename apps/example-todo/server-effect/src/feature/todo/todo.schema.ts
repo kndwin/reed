@@ -20,3 +20,13 @@ export class TodoNotFoundError extends Schema.TaggedError<TodoNotFoundError>()("
 export class TodoRejectedError extends Schema.TaggedError<TodoRejectedError>()("TodoRejected", {
   reason: Schema.String
 }) {}
+
+export const TrimmedTitleInputSchema = Schema.Struct({ title: Schema.String })
+
+export const PatchedTodosInputSchema = Schema.Struct({
+  todos: Schema.Array(TodoSchema),
+  id: Schema.String,
+  patch: TodoPatchSchema
+})
+
+export const RemovedTodosInputSchema = Schema.Struct({ todos: Schema.Array(TodoSchema), id: Schema.String })

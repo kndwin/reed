@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "@effect/vitest"
 import * as ReedConfig from "../config/reed-config.make.ts"
 import * as RuleFileKind from "../rule/rule-file-kind.make.ts"
 import * as Rule from "../rule/rule.make.ts"

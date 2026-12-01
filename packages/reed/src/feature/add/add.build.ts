@@ -1,4 +1,5 @@
 import { Console, Data, Effect, FileSystem, Path } from "effect"
+import type { AddOptionsSchema } from "./add.schema.ts"
 
 export class UnknownRuleError extends Data.TaggedError("UnknownRuleError")<{
   readonly ids: ReadonlyArray<string>
@@ -9,12 +10,7 @@ export class UnknownRuleError extends Data.TaggedError("UnknownRuleError")<{
   }
 }
 
-export interface AddOptions {
-  readonly root: string
-  readonly ids: ReadonlyArray<string>
-  readonly to: string
-  readonly force: boolean
-}
+export type AddOptions = typeof AddOptionsSchema.Type
 
 export const loadRegistryDir = Effect.fn("reed/add/loadRegistryDir")(function* () {
   const path = yield* Path.Path

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest"
-import { pages } from "./app.constant.ts"
+import { describe, expect, it } from "@effect/vitest"
+import type { Page } from "../content/content.schema.ts"
 import {
   getLlmsIndex,
   getMarkdownFiles,
@@ -12,6 +12,22 @@ import {
   getShellFiles
 } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
+
+const makePage = (id: string, area: Page["area"], section: string, title: string): Page => ({
+  id,
+  area,
+  section,
+  title,
+  lead: `About ${title}.`,
+  intro: [],
+  sections: []
+})
+
+const introduction = makePage("introduction", "Guide", "Start", "Introduction")
+const getStarted = makePage("get-started", "Guide", "Start", "Get started")
+const allRules = makePage("all", "Rules", "Overview", "All rules")
+const cli = makePage("cli", "Reference", "Tooling", "CLI")
+const pages = [introduction, getStarted, allRules, cli]
 
 describe("getPageRoute", () => {
   it("links the introduction to the home page, and every other page under its area", () => {
@@ -123,7 +139,7 @@ describe("getOtherMode", () => {
 describe("getPageTitle", () => {
   it("names the site on the home page, and the page elsewhere", () => {
     // Arrange
-    const all = [pages[0]!, pages.find((page) => page.id === "cli")!]
+    const all = [introduction, cli]
 
     // Act
     const titles = all.map((page) => getPageTitle({ page }))
@@ -136,12 +152,12 @@ describe("getPageTitle", () => {
 describe("getShellFiles", () => {
   it("writes a sitemap, and a shell per page with its own title, description and canonical address", () => {
     // Arrange
-    const page = pages.find((entry) => entry.id === "cli")!
+    const page = cli
     const shell =
       '<title>reed · conventions as code</title><meta name="description" content="Conventions as code: +reed/ folders whose rules lint and test themselves, and run through oxlint, ast-grep, Vitest and a dev-server explorer." /><meta property="og:title" content="reed · conventions as code" />'
 
     // Act
-    const files = getShellFiles({ all: [pages[0]!, page], shell })
+    const files = getShellFiles({ all: [introduction, page], shell })
 
     // Assert
     expect(files.map((file) => file.path)).toEqual([
@@ -165,7 +181,7 @@ describe("getShellFiles", () => {
       '<title>reed · conventions as code</title><meta name="description" content="Conventions as code: +reed/ folders whose rules lint and test themselves, and run through oxlint, ast-grep, Vitest and a dev-server explorer." /><meta property="og:title" content="reed · conventions as code" />'
 
     // Act
-    const files = getShellFiles({ all: [pages[0]!], shell })
+    const files = getShellFiles({ all: [introduction], shell })
 
     // Assert
     expect(files[1]?.content).toContain('<title>Not found · reed</title>\n    <meta name="robots" content="noindex" />')

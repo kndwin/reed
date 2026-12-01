@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "@effect/vitest"
 import { getRemainingLabel, getVisibleTodos } from "./todo-list.pure.ts"
 
 const todos = [

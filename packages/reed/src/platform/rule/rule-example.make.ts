@@ -1,13 +1,7 @@
+import type { RuleExampleSchema } from "./rule-example.schema.ts"
 import type { RuleLint } from "./rule-lint.make.ts"
 
-export interface RuleExample {
-  readonly _tag: "RuleExample"
-  readonly title: string | undefined
-  readonly file: string | undefined
-  readonly code: string | undefined
-  readonly files: ReadonlyArray<string> | undefined
-  readonly flags: RuleLint | undefined
-}
+export type RuleExample = typeof RuleExampleSchema.Type
 
 export type Input =
   | {
