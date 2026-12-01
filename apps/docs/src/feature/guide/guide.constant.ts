@@ -24,7 +24,7 @@ const pureFilesRuleSource = sources[`${root}packages/reed/registry/pure-files/pu
 const noAmbientLintSource = sources[`${root}packages/reed/registry/pure-files/no-ambient.rule-lint.ts`] ?? ""
 
 const overview: Page = {
-  id: "overview",
+  id: "introduction",
   area: "Guide",
   section: "Start",
   title: "Introduction",

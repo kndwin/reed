@@ -8,7 +8,7 @@
   Conventions as code: <code>+reed/</code> folders whose rules lint and test themselves.
   <br />
   <a href="https://reed.kndwin.dev"><strong>Docs</strong></a> ·
-  <a href="https://reed.kndwin.dev/guide/folders">+reed folders</a> ·
+  <a href="https://reed.kndwin.dev/guide/get-started">Get started</a> ·
   <a href="https://reed.kndwin.dev/guide/engines">How a check runs</a>
 </p>
 
@@ -16,8 +16,7 @@ A reed is the comb on a loom that keeps the warp threads evenly spaced and press
 place. It sits beside [Weft](https://github.com/kndwin/weft) and [Warp](https://github.com/kndwin/warp), and does
 that job for a codebase.
 
-
-Conventions as code. A convention is one `*.rule.ts` file in a `+reed/` folder: it describes itself, declares the
+A convention is one `*.rule.ts` file in a `+reed/` folder: it describes itself, declares the
 file kinds it introduces, and lists the lints that enforce it. The same object drives oxlint, ast-grep, vitest and a
 dev-server explorer.
 
@@ -151,10 +150,13 @@ pnpm build           # apps/docs/dist
 pnpm --filter @reed/docs deploy   # Cloudflare, at reed.kndwin.dev
 ```
 
+The site is laid out like Weft's and Warp's docs: the introduction is `/`, and every other page is at
+`/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
+
 Pushing a `v*` tag runs CI and deploys the docs with Alchemy (`.github/workflows/deploy-docs.yml`). That needs the
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets, and the `kndwin.dev` zone in that account.
 
-## Try it
+## Develop
 
 ```bash
 pnpm install
