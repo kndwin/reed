@@ -12,39 +12,14 @@ import { Logo } from "../logo/logo.fragment.ts"
 import { Blocks, Inline } from "../ui/blocks.fragment.ts"
 import type { AppDef } from "./app.component.ts"
 import { pages, repoUrl } from "./app.constant.ts"
+import { getMarkdownPath, getPageRoute, getRoutePage } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
 import { type AppModel, AppMessageSchema as Msg } from "./app.schema.ts"
 
 type H = Html.H<typeof Msg.Type>
 
-const inArea = (area: Area, id: string): Page | undefined => pages.find((page) => page.area === area && page.id === id)
-
-const findPage = (route: AppRoute): Page | undefined =>
-  AppRoute.match(route, {
-    Home: () => pages[0],
-    Guide: ({ params }) => inArea("Guide", params.id),
-    Rule: ({ params }) => inArea("Rules", params.id),
-    Reference: ({ params }) => inArea("Reference", params.id),
-    NotFound: () => undefined
-  })
-
-const getHref = (model: AppModel, page: Page): string => {
-  const search = model.route.search
-  const params = { id: page.id }
-  return AppRoute.print(
-    Match.value(page.area).pipe(
-      Match.when("Guide", () =>
-        Match.value(page === pages[0]).pipe(
-          Match.when(true, () => AppRoute.Home({ search })),
-          Match.orElse(() => AppRoute.Guide({ params, search }))
-        )
-      ),
-      Match.when("Rules", () => AppRoute.Rule({ params, search })),
-      Match.when("Reference", () => AppRoute.Reference({ params, search })),
-      Match.exhaustive
-    )
-  )
-}
+const getHref = (model: AppModel, page: Page): string =>
+  AppRoute.print(getPageRoute({ page, mode: model.route.search.mode }))
 
 const PageLink = (h: H, model: AppModel, page: Page, label: string, current: boolean, fill = true) =>
   ButtonLink(h.a.attr("href", getHref(model, page)).attr("aria-current", (current && "page") || undefined), {
@@ -122,9 +97,23 @@ const Pager = (h: H, model: AppModel, page: Page) => {
   )
 }
 
-const PageHeader = (h: H, page: Page) =>
+const PageHeader = (h: H, model: AppModel, page: Page) =>
   VStack(h.header, { gap: "2" }).children(
-    Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(page.section),
+    HStack(h.div, { justify: "between", align: "center", gap: "2", wrap: true }).children(
+      Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(page.section),
+      HStack(h.div, { gap: "2", align: "center" }).children(
+        Button(h, {
+          size: "1",
+          onPress: Msg.PressedCopyPage(),
+          label: "Copy this page as Markdown",
+          children: (model.copied && "Copied") || "Copy page"
+        }),
+        ButtonLink(h.a.attr("href", getMarkdownPath({ page })).attr("target", "_top"), {
+          tone: "ghost",
+          size: "1"
+        }).children("Markdown")
+      )
+    ),
     Text(h.h1, { size: "6", weight: "semibold" }).children(page.title),
     Text(h.p, { size: "4", tone: "muted" }).children(...Inline(h, page.lead))
   )
@@ -138,9 +127,15 @@ const HeroHeader = (h: H, model: AppModel, hero: Hero) =>
       Text(h.p, { size: "5", weight: "medium" }).children(hero.tagline),
       HStack(h.div, { gap: "2", justify: "center", wrap: true }).children(
         ...hero.actions.map((action) =>
-          ButtonLink(h.a.attr("href", getHref(model, inArea(action.area, action.id) ?? pages[0]!)), {
-            tone: (action.primary && "primary") || "neutral"
-          }).children(action.label)
+          ButtonLink(
+            h.a.attr(
+              "href",
+              getHref(model, pages.find((page) => page.area === action.area && page.id === action.id) ?? pages[0]!)
+            ),
+            {
+              tone: (action.primary && "primary") || "neutral"
+            }
+          ).children(action.label)
         )
       )
     )
@@ -159,7 +154,7 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
         .attr("style", "max-width:52rem")
         .children(
           Match.value(found.hero).pipe(
-            Match.when(undefined, () => PageHeader(h, found)),
+            Match.when(undefined, () => PageHeader(h, model, found)),
             Match.orElse((hero) => HeroHeader(h, model, hero))
           ),
           ...Blocks(h, `${found.id}-intro`, found.intro),
@@ -176,7 +171,7 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
 
 export const view = (def: typeof AppDef) =>
   def.view((h, model) => {
-    const page = findPage(model.route)
+    const page = getRoutePage({ route: model.route })
     return Layout(h.div)
       .attr("data-theme", "reed")
       .attr("data-mode", model.route.search.mode)
