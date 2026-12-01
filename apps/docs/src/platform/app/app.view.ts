@@ -33,7 +33,12 @@ const getHref = (model: AppModel, page: Page): string => {
   const params = { id: page.id }
   return AppRoute.print(
     Match.value(page.area).pipe(
-      Match.when("Guide", () => AppRoute.Guide({ params, search })),
+      Match.when("Guide", () =>
+        Match.value(page === pages[0]).pipe(
+          Match.when(true, () => AppRoute.Home({ search })),
+          Match.orElse(() => AppRoute.Guide({ params, search }))
+        )
+      ),
       Match.when("Rules", () => AppRoute.Rule({ params, search })),
       Match.when("Reference", () => AppRoute.Reference({ params, search })),
       Match.exhaustive
@@ -119,7 +124,7 @@ const Pager = (h: H, model: AppModel, page: Page) => {
 
 const PageHeader = (h: H, page: Page) =>
   VStack(h.header, { gap: "2" }).children(
-    Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(`${page.area} · ${page.section}`),
+    Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(page.section),
     Text(h.h1, { size: "6", weight: "semibold" }).children(page.title),
     Text(h.p, { size: "4", tone: "muted" }).children(...Inline(h, page.lead))
   )
@@ -146,7 +151,7 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
       VStack(h.div, { gap: "4" }).children(
         Text(h.h1, { size: "6", weight: "semibold" }).children("Not found"),
         Text(h.p, { size: "4", tone: "muted" }).children("There's no page at this address."),
-        PageLink(h, model, pages[0]!, "Back to the start", false)
+        PageLink(h, model, pages[0]!, "Back to the introduction", false)
       )
     ),
     Match.orElse((found) =>
