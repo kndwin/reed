@@ -1,35 +1,8 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-import * as RuleLint from "@kndwin/rule/RuleLint"
-
-export const TestFileKind = RuleFileKind.make({ suffix: ".test.ts", test: true })
-
-const order = ["Arrange", "Act", "Assert"]
-
-const isTestCall = (callee: any): boolean =>
-  (callee?.type === "Identifier" && (callee.name === "it" || callee.name === "test")) ||
-  (callee?.type === "MemberExpression" && callee.object?.name === "it" && callee.property?.name === "effect")
-
-export const ArrangeActAssertLint = RuleLint.make({
-  id: "arrange-act-assert",
-  message: "A test is three steps: // Arrange, // Act, // Assert, in that order.",
-  check: ({ comments, report }) => ({
-    CallExpression: (node) => {
-      const body = node.arguments?.at(-1)
-      if (!isTestCall(node.callee) || !/Function/.test(body?.type ?? "")) {
-        return
-      }
-      const marks = comments()
-        .filter((c) => c.start >= body.start && c.end <= body.end)
-        .map((c) => c.value.trim())
-      if (marks.join(",") !== order.join(",")) {
-        report(node)
-      }
-    }
-  })
-})
+import { TestFileKind } from "./test.rule-file-kind.ts"
+import { ArrangeActAssertLint } from "./arrange-act-assert.rule-lint.ts"
 
 export const TestFilesRule = Rule.make({
   id: "test-files",

@@ -103,7 +103,7 @@ export const make = (config: RuleConfig): Rule.Rule =>
         `Names are ${config.layout.naming}.`,
         `${(config.fileKinds.strict && "Every source file must be a declared file kind.") || "Files of unknown kinds are allowed."}`,
         `${(config.layout.features.isolated && "A feature never imports another feature.") || "Features may import each other."}`,
-        "Rules live at `+rule/<id>/<id>.rule.ts` and export exactly one `Rule.make(…)`."
+        "A rule lives in a flat `+rule/<id>/` folder: `<id>.rule.ts` exports one `Rule.make(…)`, and each file kind and lint it uses has its own `<kind>.rule-file-kind.ts` or `<lint>.rule-lint.ts`."
       ]
     }),
     linting: [

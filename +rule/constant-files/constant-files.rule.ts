@@ -1,9 +1,7 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-
-export const ConstantFileKind = RuleFileKind.make({ suffix: ".constant.ts", pure: true })
+import { ConstantFileKind } from "./constant.rule-file-kind.ts"
 
 export const ConstantFilesRule = Rule.make({
   id: "constant-files",

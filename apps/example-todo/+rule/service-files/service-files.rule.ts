@@ -1,12 +1,7 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-
-export const ServiceFileKind = RuleFileKind.make({
-  suffix: ".service.ts",
-  exports: { all: /^[A-Z]\w*$/, expected: "a PascalCase service" }
-})
+import { ServiceFileKind } from "./service.rule-file-kind.ts"
 
 export const ServiceFilesRule = Rule.make({
   id: "service-files",

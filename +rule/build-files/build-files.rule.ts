@@ -1,15 +1,7 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-
-export const BuildFileKind = RuleFileKind.make({
-  suffix: ".build.ts",
-  exports: {
-    functions: /^(make|load|run|compile|watch|scan)([A-Z]\w*)?$/,
-    expected: "make…, load…, run…, compile…, watch… or scan…"
-  }
-})
+import { BuildFileKind } from "./build.rule-file-kind.ts"
 
 export const BuildFilesRule = Rule.make({
   id: "build-files",

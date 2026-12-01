@@ -1,74 +1,13 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-import * as RuleLint from "@kndwin/rule/RuleLint"
-
-export const ComponentFileKind = RuleFileKind.make({
-  suffix: ".component.ts",
-  exports: { all: /^[A-Z]\w*$/, expected: "a PascalCase component or definition" }
-})
-export const UpdateFileKind = RuleFileKind.make({
-  suffix: ".update.ts",
-  pure: true,
-  exports: { all: /^update$/, expected: "update" }
-})
-export const ViewFileKind = RuleFileKind.make({
-  suffix: ".view.ts",
-  pure: true,
-  exports: { all: /^view$/, expected: "view" }
-})
-export const CommandFileKind = RuleFileKind.make({
-  suffix: ".command.ts",
-  exports: { all: /^[A-Z]\w*Command$/, expected: "…Command" }
-})
-export const QueryFileKind = RuleFileKind.make({
-  suffix: ".query.ts",
-  exports: { all: /^[A-Z]\w*(Query|Tag)$/, expected: "…Query, or …Tag for an invalidation tag" }
-})
-
-const partFiles = /\.(update|view|query)\.ts$/
-
-const isTypeOnly = (node: any): boolean =>
-  node.importKind === "type" ||
-  ((node.specifiers ?? []).length > 0 && node.specifiers.every((s: any) => s.importKind === "type"))
-
-const isCommandService = (callee: any): boolean =>
-  callee?.type === "MemberExpression" && callee.object?.name === "Command" && callee.property?.name === "Service"
-
-export const TypeOnlyDefinitionLint = RuleLint.make({
-  id: "type-only-definition",
-  message: "A component part imports its component with `import type` and takes the definition as a parameter.",
-  check: ({ filename, report }) => {
-    if (!partFiles.test(filename)) {
-      return {}
-    }
-    return {
-      ImportDeclaration: (node) => {
-        if (String(node.source?.value ?? "").endsWith(".component.ts") && !isTypeOnly(node)) {
-          report(node, "A value import of the component is a cycle: use `import type` and `(def: typeof XDef) => …`.")
-        }
-      }
-    }
-  }
-})
-
-export const CommandsInCommandFilesLint = RuleLint.make({
-  id: "commands-in-command-files",
-  message: "Commands are declared only in a *.command.ts: that's the one place effects run.",
-  check: ({ filename, report }) => {
-    if (filename.endsWith(".command.ts")) {
-      return {}
-    }
-    return {
-      CallExpression: (node) => {
-        if (isCommandService(node.callee)) {
-          report(node)
-        }
-      }
-    }
-  }
-})
+import { ComponentFileKind } from "./component.rule-file-kind.ts"
+import { UpdateFileKind } from "./update.rule-file-kind.ts"
+import { ViewFileKind } from "./view.rule-file-kind.ts"
+import { CommandFileKind } from "./command.rule-file-kind.ts"
+import { QueryFileKind } from "./query.rule-file-kind.ts"
+import { TypeOnlyDefinitionLint } from "./type-only-definition.rule-lint.ts"
+import { CommandsInCommandFilesLint } from "./commands-in-command-files.rule-lint.ts"
 
 export const ComponentPartsRule = Rule.make({
   id: "component-parts",

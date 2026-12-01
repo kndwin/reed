@@ -1,37 +1,63 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs"
-import { join } from "node:path"
+import { Console, Data, Effect, FileSystem, Path } from "effect"
 
-export const registryDir = join(import.meta.dirname, "..", "..", "..", "registry")
-
-export const scanRegistry = (): ReadonlyArray<string> =>
-  readdirSync(registryDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .toSorted()
-
-export interface AddResult {
-  readonly id: string
-  readonly path: string
-  readonly status: "added" | "exists" | "unknown"
+export class UnknownRuleError extends Data.TaggedError("UnknownRuleError")<{
+  readonly ids: ReadonlyArray<string>
+  readonly available: ReadonlyArray<string>
+}> {
+  override get message() {
+    return `rule: no rule named ${this.ids.join(", ")} in the registry. Available: ${this.available.join(", ")}`
+  }
 }
 
-export const runAdd = (
-  root: string,
-  ids: ReadonlyArray<string>,
-  options: { readonly to?: string; readonly force?: boolean } = {}
-): ReadonlyArray<AddResult> => {
-  const available = scanRegistry()
-  return ids.map((id) => {
-    const path = join(options.to ?? "", "+rule", id, `${id}.rule.ts`)
-    if (!available.includes(id)) {
-      return { id, path, status: "unknown" }
-    }
-    const target = join(root, path)
-    if (existsSync(target) && options.force !== true) {
-      return { id, path, status: "exists" }
-    }
-    mkdirSync(join(root, options.to ?? "", "+rule", id), { recursive: true })
-    copyFileSync(join(registryDir, id, `${id}.rule.ts`), target)
-    return { id, path, status: "added" }
-  })
+export interface AddOptions {
+  readonly root: string
+  readonly ids: ReadonlyArray<string>
+  readonly to: string
+  readonly force: boolean
 }
+
+export const loadRegistryDir = Effect.fn("rule/add/loadRegistryDir")(function* () {
+  const path = yield* Path.Path
+  return path.join(import.meta.dirname, "..", "..", "..", "registry")
+})
+
+export const scanRegistry = Effect.fn("rule/add/scanRegistry")(function* () {
+  const fs = yield* FileSystem.FileSystem
+  const path = yield* Path.Path
+  const dir = yield* loadRegistryDir()
+  const entries = yield* fs.readDirectory(dir)
+  const ids = yield* Effect.filter(entries, (entry) => fs.exists(path.join(dir, entry, `${entry}.rule.ts`)))
+  return ids.toSorted()
+})
+
+export const runAdd = Effect.fn("rule/add/runAdd")(function* (options: AddOptions) {
+  const fs = yield* FileSystem.FileSystem
+  const path = yield* Path.Path
+  const available = yield* scanRegistry()
+  if (options.ids.length === 0) {
+    yield* Console.log(available.join("\n"))
+    return []
+  }
+  const unknown = options.ids.filter((id) => !available.includes(id))
+  if (unknown.length > 0) {
+    return yield* new UnknownRuleError({ ids: unknown, available })
+  }
+  const registry = yield* loadRegistryDir()
+  const added: Array<string> = []
+  for (const id of options.ids) {
+    const target = path.join(options.root, options.to, "+rule", id)
+    const shown = path.relative(options.root, target)
+    if ((yield* fs.exists(target)) && !options.force) {
+      yield* Console.log(`exists   ${shown} (pass --force to replace it)`)
+      continue
+    }
+    yield* fs.remove(target, { recursive: true, force: true })
+    yield* fs.makeDirectory(target, { recursive: true })
+    for (const file of (yield* fs.readDirectory(path.join(registry, id))).toSorted()) {
+      yield* fs.copyFile(path.join(registry, id, file), path.join(target, file))
+    }
+    yield* Console.log(`added    ${shown}`)
+    added.push(shown)
+  }
+  return added
+})

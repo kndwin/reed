@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@ast-grep/napi": "0.51.3",
+    "@effect/platform-node": "4.1.7",
     "effect": "4.1.7",
     "oxc-parser": "0.161.0",
     "picomatch": "^4.0.3",

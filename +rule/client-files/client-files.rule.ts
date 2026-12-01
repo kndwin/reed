@@ -1,9 +1,7 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-
-export const ClientFileKind = RuleFileKind.make({ suffix: ".client.ts" })
+import { ClientFileKind } from "./client.rule-file-kind.ts"
 
 export const ClientFilesRule = Rule.make({
   id: "client-files",

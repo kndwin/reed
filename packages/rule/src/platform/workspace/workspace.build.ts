@@ -3,6 +3,9 @@ import { dirname, join, relative, sep } from "node:path"
 import { pathToFileURL } from "node:url"
 import type { RuleConfig } from "../config/rule-config.make.ts"
 import type { Rule } from "../rule/rule.make.ts"
+import type { RuleFileKind } from "../rule/rule-file-kind.make.ts"
+import type { RuleLint } from "../rule/rule-lint.make.ts"
+import { getKindStem } from "../scope/scope.pure.ts"
 import type { LoadedRule, RuleSet } from "../scope/scope.make.ts"
 import * as RuleSetModule from "../scope/scope.make.ts"
 import type { FindingSchema } from "../scope/scope.schema.ts"
@@ -61,34 +64,90 @@ export interface LoadedRules {
   readonly problems: ReadonlyArray<typeof FindingSchema.Type>
 }
 
+const ruleFolderFile = /(?:^|\/)\+rule\/([^/]+)\/([^/]+)$/
+
+const loadSingleExport = async <T>(
+  root: string,
+  file: string,
+  tag: string,
+  load: ModuleLoader
+): Promise<{ readonly value: T | undefined; readonly count: number }> => {
+  const values = Object.values(await load(join(root, file)))
+  const value = values.find((v): v is T => isTagged<T>(v, tag))
+  return { value: (values.length === 1 && value) || undefined, count: values.length }
+}
+
 export const loadRules = async (
   root: string,
   files: ReadonlyArray<string>,
   load: ModuleLoader = loadModule
 ): Promise<LoadedRules> => {
-  const ruleFiles = files.filter((file) => /(^|\/)\+rule\/[^/]+\/[^/]+\.rule\.ts$/.test(file))
+  const inRuleFolders = files.filter((file) => /(^|\/)\+rule\//.test(file))
   const rules: Array<LoadedRule> = []
   const problems: Array<typeof FindingSchema.Type> = []
   const problem = (file: string, message: string) =>
-    problems.push({ rule: "config", lint: "rule-location", engine: "config", file, message })
-  for (const file of ruleFiles) {
-    const segments = file.split("/")
-    const name = segments.at(-1)?.replace(/\.rule\.ts$/, "")
-    const folder = segments.at(-2)
-    const module = await load(join(root, file))
-    const exported = Object.values(module).filter((value): value is Rule => isTagged<Rule>(value, "Rule"))
-    const rule = exported[0]
-    if (exported.length !== 1 || rule === undefined) {
-      problem(file, `A *.rule.ts exports exactly one Rule.make(…); this one exports ${exported.length}.`)
-    } else if (rule.id !== folder || name !== folder) {
-      problem(file, `Rule "${rule.id}" must live at +rule/${rule.id}/${rule.id}.rule.ts.`)
+    problems.push({ rule: "config", lint: "rule-files", engine: "config", file, message })
+  const kinds = new Set<RuleFileKind>()
+  const lints = new Set<RuleLint>()
+  const ruleFiles: Array<{ readonly file: string; readonly folder: string }> = []
+  for (const file of inRuleFolders) {
+    const match = file.match(ruleFolderFile)
+    const folder = match?.[1] ?? ""
+    const name = match?.[2] ?? ""
+    if (match === null) {
+      problem(file, "A +rule/ folder holds one folder per rule, and each rule folder is flat.")
+    } else if (name === `${folder}.rule.ts`) {
+      ruleFiles.push({ file, folder })
+    } else if (name.endsWith(".rule-file-kind.ts")) {
+      const { value, count } = await loadSingleExport<RuleFileKind>(root, file, "RuleFileKind", load)
+      const stem = name.replace(/\.rule-file-kind\.ts$/, "")
+      if (value === undefined) {
+        problem(
+          file,
+          `A *.rule-file-kind.ts exports exactly one RuleFileKind.make(…); this one exports ${count} value(s).`
+        )
+      } else if (getKindStem({ kind: value }) !== stem) {
+        problem(file, `This kind belongs in ${getKindStem({ kind: value })}.rule-file-kind.ts.`)
+      } else {
+        kinds.add(value)
+      }
+    } else if (name.endsWith(".rule-lint.ts")) {
+      const { value, count } = await loadSingleExport<RuleLint>(root, file, "RuleLint", load)
+      const stem = name.replace(/\.rule-lint\.ts$/, "")
+      if (value === undefined) {
+        problem(file, `A *.rule-lint.ts exports exactly one RuleLint.make(…); this one exports ${count} value(s).`)
+      } else if (value.id !== stem) {
+        problem(file, `Lint "${value.id}" belongs in ${value.id}.rule-lint.ts.`)
+      } else {
+        lints.add(value)
+      }
     } else {
-      rules.push({ rule, file, scope: segments.slice(0, -3).join("/") })
+      problem(file, `A rule folder holds ${folder}.rule.ts, *.rule-file-kind.ts and *.rule-lint.ts files only.`)
     }
   }
-  const strays = files.filter((file) => /(^|\/)\+rule\//.test(file) && !ruleFiles.includes(file))
-  for (const file of strays) {
-    problem(file, "A +rule/ folder only holds <id>/<id>.rule.ts.")
+  for (const { file, folder } of ruleFiles) {
+    const { value: rule, count } = await loadSingleExport<Rule>(root, file, "Rule", load)
+    if (rule === undefined) {
+      problem(file, `A *.rule.ts exports exactly one Rule.make(…); this one exports ${count} value(s).`)
+      continue
+    }
+    if (rule.id !== folder) {
+      problem(file, `Rule "${rule.id}" must live at +rule/${rule.id}/${rule.id}.rule.ts.`)
+      continue
+    }
+    const inline = [
+      ...[...rule.fileKinds, ...(rule.appliesTo ?? [])]
+        .filter((kind) => !kinds.has(kind))
+        .map((kind) => `kind ${kind.name ?? kind.suffix} (move it to ${getKindStem({ kind })}.rule-file-kind.ts)`),
+      ...rule.linting
+        .filter((lint) => !lints.has(lint))
+        .map((lint) => `lint ${lint.id} (move it to ${lint.id}.rule-lint.ts)`)
+    ]
+    if (inline.length > 0) {
+      problem(file, `Declare every kind and lint in its own file: ${inline.join(", ")}.`)
+      continue
+    }
+    rules.push({ rule, file, scope: file.split("/").slice(0, -3).join("/") })
   }
   return { rules, problems }
 }

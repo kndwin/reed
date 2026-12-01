@@ -85,3 +85,9 @@ export const getGovernedFiles = ({
 
 export const getLine = ({ text, offset }: { readonly text: string; readonly offset: number }): number =>
   text.slice(0, offset).split("\n").length
+
+export const getKindStem = ({ kind }: { readonly kind: RuleFileKind }): string =>
+  (kind.name ?? kind.suffix ?? "")
+    .replace(/^\./, "")
+    .replace(/\.tsx?$/, "")
+    .replaceAll(".", "-")

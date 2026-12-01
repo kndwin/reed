@@ -70,6 +70,9 @@ importers:
       '@ast-grep/napi':
         specifier: 0.51.3
         version: 0.51.3
+      '@effect/platform-node':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
       effect:
         specifier: 4.1.7
         version: 4.1.7

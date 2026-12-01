@@ -8,7 +8,7 @@ export interface Options {
   readonly base?: string
 }
 
-const packageDir = join(import.meta.dirname, "..", "..", "..")
+export const packageDir = join(import.meta.dirname, "..", "..", "..")
 const binPath = join(packageDir, "bin", "rule.ts")
 const clientPath = join(import.meta.dirname, "dev.client.ts")
 

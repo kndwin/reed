@@ -1,31 +1,8 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-import * as RuleLint from "@kndwin/rule/RuleLint"
-
-export const MakeFileKind = RuleFileKind.make({
-  suffix: ".make.ts",
-  pure: true,
-  exports: { functions: /^(make([A-Z]\w*)?|Service)$/, expected: "make, make… or Service" }
-})
-
-export const ExportsMakeLint = RuleLint.make({
-  id: "exports-make",
-  message: "A *.make.ts exports a `make`.",
-  pattern: {
-    kind: "program",
-    not: {
-      has: {
-        kind: "export_statement",
-        has: {
-          kind: "lexical_declaration",
-          has: { kind: "variable_declarator", has: { field: "name", regex: "^make$" } }
-        }
-      }
-    }
-  }
-})
+import { MakeFileKind } from "./make.rule-file-kind.ts"
+import { ExportsMakeLint } from "./exports-make.rule-lint.ts"
 
 export const MakeFilesRule = Rule.make({
   id: "make-files",

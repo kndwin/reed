@@ -1,13 +1,7 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleLint from "@kndwin/rule/RuleLint"
-
-export const NoTernaryLint = RuleLint.make({
-  id: "use-match",
-  message: "No ternaries. Branch with Match from effect.",
-  builtin: "no-ternary"
-})
+import { NoTernaryLint } from "./use-match.rule-lint.ts"
 
 export const NoTernaryRule = Rule.make({
   id: "no-ternary",

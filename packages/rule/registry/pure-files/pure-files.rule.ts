@@ -1,97 +1,12 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-import * as RuleLint from "@kndwin/rule/RuleLint"
-
-export const PureFileKind = RuleFileKind.make({
-  suffix: ".pure.ts",
-  pure: true,
-  tested: "colocated",
-  exports: { functions: /^(get|compose)[A-Z]/, expected: "get… or compose…" }
-})
-
-export const PureMapFileKind = RuleFileKind.make({
-  suffix: ".pure.map.ts",
-  pure: true,
-  tested: "colocated",
-  exports: { functions: /^map[A-Z]\w*To[A-Z]\w*$/, expected: "mapXToY" }
-})
-
-export const PurePredicateFileKind = RuleFileKind.make({
-  suffix: ".pure.predicate.ts",
-  pure: true,
-  tested: "colocated",
-  exports: { functions: /^(is|has|should)[A-Z]/, expected: "is…, has… or should…" }
-})
-
-const ambient = new Set([
-  "window",
-  "document",
-  "navigator",
-  "localStorage",
-  "fetch",
-  "console",
-  "process",
-  "globalThis"
-])
-
-const isPropertyName = (node: any): boolean => {
-  const p = node.parent
-  return (
-    (p?.type === "MemberExpression" && p.property === node && !p.computed) ||
-    (p?.type === "Property" && p.key === node && !p.computed) ||
-    p?.type === "TSPropertySignature" ||
-    String(p?.type ?? "").startsWith("Import") ||
-    String(p?.type ?? "").startsWith("Export")
-  )
-}
-
-const isFunction = (node: any) => node?.type === "ArrowFunctionExpression" || node?.type === "FunctionExpression"
-
-export const NoAmbientLint = RuleLint.make({
-  id: "no-ambient",
-  message: "Pure files don't touch globals: take what you need as a parameter.",
-  check: ({ kind, report }) => {
-    if (kind?.pure !== true) {
-      return {}
-    }
-    return {
-      Identifier: (node) => {
-        if (ambient.has(node.name) && !isPropertyName(node)) {
-          report(node, `\`${node.name}\` is ambient state. Take it as a parameter.`)
-        }
-      }
-    }
-  }
-})
-
-export const OnlyFunctionsLint = RuleLint.make({
-  id: "only-functions",
-  message: "A pure file exports only functions: constants go in a *.constant.ts, Schemas in a *.schema.ts.",
-  check: ({ kind, report }) => {
-    if (kind?.tested !== "colocated") {
-      return {}
-    }
-    return {
-      ExportNamedDeclaration: (node) => {
-        const d = node.declaration
-        if (d?.type === "ClassDeclaration") {
-          report(node)
-        } else if (d?.type === "VariableDeclaration" && !d.declarations.every((v: any) => isFunction(v.init))) {
-          report(node)
-        }
-      }
-    }
-  }
-})
-
-export const ColocatedTestLint = RuleLint.make({
-  id: "colocated-test",
-  message: "Add a colocated test next to this file (x.pure.ts → x.pure.test.ts).",
-  tree: ({ files, kindOf }) =>
-    files.filter((file) => kindOf(file)?.tested === "colocated" && !files.includes(file.replace(/\.ts$/, ".test.ts")))
-})
+import { PureFileKind } from "./pure.rule-file-kind.ts"
+import { PureMapFileKind } from "./pure-map.rule-file-kind.ts"
+import { PurePredicateFileKind } from "./pure-predicate.rule-file-kind.ts"
+import { NoAmbientLint } from "./no-ambient.rule-lint.ts"
+import { OnlyFunctionsLint } from "./only-functions.rule-lint.ts"
+import { ColocatedTestLint } from "./colocated-test.rule-lint.ts"
 
 export const PureFilesRule = Rule.make({
   id: "pure-files",

@@ -4,7 +4,7 @@ import * as Rule from "../rule/rule.make.ts"
 import * as RuleDescription from "../rule/rule-description.make.ts"
 import * as RuleFileKind from "../rule/rule-file-kind.make.ts"
 import * as RuleSet from "./scope.make.ts"
-import { getKind, getLine, getRulesForFile, getSourceLocation } from "./scope.pure.ts"
+import { getKind, getKindStem, getLine, getRulesForFile, getSourceLocation } from "./scope.pure.ts"
 
 const description = RuleDescription.make({ title: "t", summary: "s" })
 const rootComponent = RuleFileKind.make({ suffix: ".component.ts" })
@@ -67,5 +67,20 @@ describe("getLine", () => {
     const line = getLine({ text, offset: 5 })
     // Assert
     expect(line).toBe(3)
+  })
+})
+
+describe("getKindStem", () => {
+  it("names a kind's file after its suffix or name", () => {
+    // Arrange
+    const kinds = [
+      RuleFileKind.make({ suffix: ".pure.map.ts" }),
+      RuleFileKind.make({ suffix: ".http-api.ts" }),
+      RuleFileKind.make({ name: "main.ts" })
+    ]
+    // Act
+    const stems = kinds.map((kind) => getKindStem({ kind }))
+    // Assert
+    expect(stems).toEqual(["pure-map", "http-api", "main"])
   })
 })

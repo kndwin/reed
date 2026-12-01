@@ -1,13 +1,7 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleFileKind from "@kndwin/rule/RuleFileKind"
-
-export const HttpApiFileKind = RuleFileKind.make({
-  suffix: ".http-api.ts",
-  pure: true,
-  exports: { all: /^[A-Z]\w*(Group|Api)$/, expected: "…Group or …Api" }
-})
+import { HttpApiFileKind } from "./http-api.rule-file-kind.ts"
 
 export const HttpApiFilesRule = Rule.make({
   id: "http-api-files",

@@ -4,17 +4,24 @@ Conventions as code. A convention is one `*.rule.ts` file in a `+rule/` folder: 
 file kinds it introduces, and lists the lints that enforce it. The same object drives oxlint, ast-grep, vitest and a
 dev-server explorer.
 
-```ts
-// +rule/pure-files/pure-files.rule.ts
-export const PureFileKind = RuleFileKind.make({
-  suffix: ".pure.ts",
-  pure: true,
-  tested: "colocated",
-  exports: { functions: /^(get|compose)[A-Z]/, expected: "get… or compose…" }
-})
+A rule folder is flat: one file for the rule, and one file per file kind and per lint it uses.
 
+```text
++rule/pure-files/
+  pure-files.rule.ts              Rule.make: description, examples, which kinds and lints
+  pure.rule-file-kind.ts          RuleFileKind.make({ suffix: ".pure.ts", … })
+  pure-map.rule-file-kind.ts      RuleFileKind.make({ suffix: ".pure.map.ts", … })
+  no-ambient.rule-lint.ts         RuleLint.make({ id: "no-ambient", check: … })
+  colocated-test.rule-lint.ts     RuleLint.make({ id: "colocated-test", tree: … })
+```
+
+```ts
+// +rule/pure-files/no-ambient.rule-lint.ts
 export const NoAmbientLint = RuleLint.make({ id: "no-ambient", message: "…", check: ({ kind, report }) => ({ … }) })
-export const ColocatedTestLint = RuleLint.make({ id: "colocated-test", message: "…", tree: ({ files, kindOf }) => … })
+
+// +rule/pure-files/pure-files.rule.ts
+import { PureFileKind } from "./pure.rule-file-kind.ts"
+import { NoAmbientLint } from "./no-ambient.rule-lint.ts"
 
 export const PureFilesRule = Rule.make({
   id: "pure-files",
@@ -27,9 +34,13 @@ export const PureFilesRule = Rule.make({
     ]
   }),
   fileKinds: [PureFileKind],
-  linting: [NoAmbientLint, ColocatedTestLint]
+  linting: [NoAmbientLint]
 })
 ```
+
+The layout is checked (`config/rule-files`): each `*.rule-file-kind.ts` and `*.rule-lint.ts` exports exactly one
+value, named after its file (`pure-map` for `.pure.map.ts`, the lint's `id` for a lint), and a rule may only use
+kinds and lints declared in those files. Since kinds and lints are plain imports, another rule can reuse them.
 
 ## Pieces
 
@@ -65,12 +76,14 @@ The assumptions run as the built-in `config` rule (`config/layout`, `config/nami
 
 ```bash
 rule add                          # list the registry
-rule add pure-files no-ternary    # copy rules into +rule/ (or --to apps/web)
+rule add pure-files no-ternary    # copy rule folders into +rule/ (--to apps/web, --force to replace)
 rule check                        # run every rule over the workspace
-rule dev                          # the explorer: every rule, where it applies, what it finds
+rule dev [--port 5199]            # the explorer: every rule, where it applies, what it finds
+rule --help
 ```
 
-`rule add` copies source, like shadcn: the rule is yours to edit afterwards.
+The CLI is built with Effect's `effect/cli`. `rule add` copies source, like shadcn: the rule is yours to edit
+afterwards.
 
 ## Hooking into existing tools
 

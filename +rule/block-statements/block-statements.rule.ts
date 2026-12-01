@@ -1,14 +1,7 @@
 import * as Rule from "@kndwin/rule/Rule"
 import * as RuleDescription from "@kndwin/rule/RuleDescription"
 import * as RuleExample from "@kndwin/rule/RuleExample"
-import * as RuleLint from "@kndwin/rule/RuleLint"
-
-export const CurlyLint = RuleLint.make({
-  id: "curly",
-  message: "An if or else body is always a block, even for one statement.",
-  builtin: "curly",
-  options: ["error", "all"]
-})
+import { CurlyLint } from "./curly.rule-lint.ts"
 
 export const BlockStatementsRule = Rule.make({
   id: "block-statements",
