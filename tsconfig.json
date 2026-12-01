@@ -1,10 +1,14 @@
 {
   "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
   "include": [
     "packages/reed/src",
     "packages/reed/test",
     "packages/reed/bin",
     "packages/reed/registry",
+    "tools",
     "+reed",
     "apps/*/+reed",
     "apps/*/*/src",

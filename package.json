@@ -3,29 +3,37 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "reed": "bun packages/reed/bin/reed.ts",
     "check": "bun --bun x tsc -p tsconfig.json && pnpm --filter @reed/docs check",
-    "lint": "bun packages/reed/bin/reed.ts check",
-    "lint:editor": "bun --bun x oxlint -c oxlint.config.ts",
+    "reed": "bun packages/reed/bin/reed.ts",
+    "lint": "bun --bun x oxlint --disable-nested-config -c oxlint.config.ts && pnpm reed check",
     "fmt": "bun --bun x oxfmt",
     "fmt:check": "bun --bun x oxfmt --check",
-    "test": "pnpm -r test",
-    "dev": "bun packages/reed/bin/reed.ts dev",
-    "ci": "pnpm fmt:check && pnpm check && pnpm lint && pnpm test && pnpm build",
-    "todo:server": "pnpm --filter @reed/example-todo-server-effect dev",
-    "todo:client": "pnpm --filter @reed/example-todo-client-effect-ui dev",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "test:rules": "pnpm reed test",
+    "test:tools": "bun --bun x vitest run --config tools/lint/vitest.config.ts",
+    "ci": "pnpm fmt:check && pnpm lint && pnpm check && pnpm test && pnpm test:rules && pnpm test:tools && pnpm build",
+    "prepare": "git config core.hooksPath .githooks",
     "docs": "pnpm --filter @reed/docs dev",
-    "build": "pnpm --filter @reed/docs build"
+    "build": "pnpm --filter @reed/docs build",
+    "todo:server": "pnpm --filter @reed/example-todo-server-effect dev",
+    "todo:client": "pnpm --filter @reed/example-todo-client-effect-ui dev"
   },
   "devDependencies": {
+    "@effect/platform-bun": "4.1.7",
+    "@effect/vitest": "4.1.7",
     "@kndwin/reed": "workspace:*",
     "@types/node": "^22.20.7",
-    "@types/picomatch": "^4.0.2",
+    "@types/picomatch": "^4.0.3",
     "bun": "1.4.5",
+    "effect": "4.1.7",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.96.0",
     "pkg-pr-new": "0.0.94",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
-  "packageManager": "pnpm@10.28.0"
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.20.0"
 }

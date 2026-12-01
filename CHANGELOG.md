@@ -1,9 +1,13 @@
 # Changelog
 
-Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and publishes `@kndwin/reed` to pkg.pr.new.
+Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and publishes `@kndwin/reed` to pkg.pr.new. Releases, with install commands, are on [GitHub](https://github.com/kndwin/reed/releases).
 
 ## Unreleased
 
+- build: pnpm 11, Node 24 in CI, and the same TypeScript, oxlint and oxfmt settings as Weft and Warp
+- ci: PR titles and pushed commits are checked against Conventional Commits, and `pnpm run ci` runs the rule tests
+- ci: each `v*` tag creates a GitHub release with the install command
+- docs: unknown addresses get a real 404 page, and old addresses redirect with a 301
 - ci: format, typecheck, rules, tests and the docs build run on every pull request and push to `main`
 - ci: each `v*` tag publishes `@kndwin/reed` to pkg.pr.new, so other repos can install it
 - docs: each page is prerendered with its own title, description and canonical address, plus a `sitemap.xml`

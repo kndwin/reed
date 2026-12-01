@@ -1,7 +1,15 @@
 import { Match } from "effect"
 import { mapPageToMarkdown } from "../content/content.pure.map.ts"
 import type { Area, Page } from "../content/content.schema.ts"
-import { pages, siteDescription, siteTitle, siteUrl } from "./app.constant.ts"
+import {
+  notFoundDescription,
+  notFoundTitle,
+  pages,
+  redirects,
+  siteDescription,
+  siteTitle,
+  siteUrl
+} from "./app.constant.ts"
 import { AppRoute } from "./app.route.ts"
 import type { AppSearch, Mode } from "./app-search.schema.ts"
 
@@ -109,6 +117,20 @@ export const getPageShell = ({ page, shell }: { readonly page: Page; readonly sh
     .replace(`<meta property="og:title" content="${siteTitle}" />`, `<meta property="og:title" content="${title}" />`)
 }
 
+export const getNotFoundShell = ({ shell }: { readonly shell: string }): string =>
+  shell
+    .replace(
+      `<title>${siteTitle}</title>`,
+      `<title>${notFoundTitle}</title>\n    <meta name="robots" content="noindex" />`
+    )
+    .replaceAll(`content="${getAttribute(siteDescription)}"`, `content="${getAttribute(notFoundDescription)}"`)
+    .replace(
+      `<meta property="og:title" content="${siteTitle}" />`,
+      `<meta property="og:title" content="${notFoundTitle}" />`
+    )
+
+export const getRedirectsFile = (): string => redirects.map(({ from, to }) => `${from} ${to} 301`).join("\n") + "\n"
+
 export const getSitemap = ({ all }: { readonly all: ReadonlyArray<Page> }): string =>
   [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -125,6 +147,8 @@ export const getShellFiles = ({
   readonly shell: string
 }): ReadonlyArray<{ readonly path: string; readonly content: string }> => [
   { path: "/sitemap.xml", content: getSitemap({ all }) },
+  { path: "/404.html", content: getNotFoundShell({ shell }) },
+  { path: "/_redirects", content: getRedirectsFile() },
   ...all.map((page) => ({
     path: Match.value(getPagePath({ page })).pipe(
       Match.when("/", () => "/index.html"),

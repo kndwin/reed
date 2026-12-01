@@ -11,7 +11,7 @@ export default Alchemy.Stack(
       command: "pnpm run build",
       outdir: "dist",
       domain: "reed.kndwin.dev",
-      assets: { notFoundHandling: "single-page-application" },
+      assets: { notFoundHandling: "404-page" },
       memo: {
         include: ["**/*", "../../packages/*/src/**", "../../packages/*/registry/**", "../../+reed/**"],
         lockfile: true

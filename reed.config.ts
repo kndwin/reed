@@ -2,7 +2,7 @@ import * as ReedConfig from "@kndwin/reed/ReedConfig"
 
 export default ReedConfig.make({
   workspace: {
-    roots: ["packages/*", "apps/docs", "apps/example-todo/*"],
+    roots: ["packages/*", "apps/docs", "apps/example-todo/*", "tools/*"],
     sourceDirs: ["src", "test"],
     ignore: ["apps/docs/src/components/**"]
   },

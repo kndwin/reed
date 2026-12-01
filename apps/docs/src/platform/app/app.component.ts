@@ -1,7 +1,7 @@
 import { Head, Router, Subscription } from "@effect/ui"
 import { Match, Stream } from "effect"
 import { Html, HtmlHead } from "@effect/ui/html"
-import { pages } from "./app.constant.ts"
+import { notFoundTitle, pages } from "./app.constant.ts"
 import { getMode } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
 import { AppMessageSchema, AppModelSchema, AppPropsSchema } from "./app.schema.ts"
@@ -10,7 +10,7 @@ import { view } from "./app.view.ts"
 
 const getTitle = (id: string): string =>
   Match.value(pages.find((page) => page.id === id)).pipe(
-    Match.when(undefined, () => "Not found · reed"),
+    Match.when(undefined, () => notFoundTitle),
     Match.orElse((page) => `${page.title} · reed`)
   )
 
@@ -50,7 +50,7 @@ export const App = AppDef.make({
         Guide: ({ params }) => getTitle(params.id),
         Rule: ({ params }) => getTitle(params.id),
         Reference: ({ params }) => getTitle(params.id),
-        NotFound: () => "Not found · reed"
+        NotFound: () => notFoundTitle
       })
     )
   ],
