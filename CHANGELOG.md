@@ -4,6 +4,10 @@ Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and
 
 ## Unreleased
 
+- build: a `v*` tag must match every package's `version`, or the release stops before publishing
+- build: Renovate config with grouped updates, and an `AGENTS.md` (read by `CLAUDE.md`) for coding agents
+- build: `@kndwin/reed` has a README, homepage and repository, and is at 0.0.9
+- docs: `pnpm docs` serves at :5180, like Weft's and Warp's
 - build: pnpm 11, Node 24 in CI, and the same TypeScript, oxlint and oxfmt settings as Weft and Warp
 - ci: PR titles and pushed commits are checked against Conventional Commits, and `pnpm run ci` runs the rule tests
 - ci: each `v*` tag creates a GitHub release with the install command

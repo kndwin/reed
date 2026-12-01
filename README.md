@@ -168,7 +168,7 @@ Scripts run on Bun, which is installed as a dev dependency.
 
 ```bash
 pnpm install
-pnpm docs            # the docs, at http://localhost:5173
+pnpm docs            # the docs, at http://localhost:5180
 pnpm reed dev        # browse the rules, where they apply and what they find
 pnpm run ci          # format, lint, typecheck, tests, rule tests and build
 ```
@@ -181,9 +181,12 @@ pnpm run ci          # format, lint, typecheck, tests, rule tests and build
   `/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push
   hook and in CI.
-- Pushing a `v*` tag runs CI and deploys the docs to Cloudflare with Alchemy. That needs the `CLOUDFLARE_API_TOKEN`
+- To release, set every package's `version`, then push a `v<version>` tag; the release fails if they don't match.
+  The tag runs CI and deploys the docs to Cloudflare with Alchemy. That needs the `CLOUDFLARE_API_TOKEN`
   and `CLOUDFLARE_ACCOUNT_ID` secrets, and the `kndwin.dev` zone in that account.
 - Pushing a `v*` tag also publishes `@kndwin/reed` to pkg.pr.new and adds the install command to the GitHub release.
+- [Renovate](https://docs.renovatebot.com) opens grouped dependency updates on Mondays (`.github/renovate.json`).
+- [AGENTS.md](AGENTS.md) sums up the layout and conventions for coding agents.
 - [CHANGELOG.md](CHANGELOG.md) lists every release.
 
 ## License

@@ -1,8 +1,14 @@
 {
   "name": "@kndwin/reed",
-  "version": "0.0.0",
+  "version": "0.0.9",
   "description": "Conventions as code: +reed/ folders whose rules lint, test and document themselves.",
+  "homepage": "https://reed.kndwin.dev",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kndwin/reed.git",
+    "directory": "packages/reed"
+  },
   "bin": {
     "reed": "./bin/reed.ts"
   },

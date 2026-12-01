@@ -5,7 +5,7 @@
   "description": "reed's docs site: an effect-ui app styled with Weft, explaining +reed folders, the engines and every rule.",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 5180",
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "bun alchemy deploy --stage prod --yes",
