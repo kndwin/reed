@@ -14,6 +14,14 @@ const makeRule = (id: string, scope: string, extra: Partial<DocsRule> = {}): Doc
   ...extra
 })
 
+const makeDescription = (title: string, category?: string) => ({
+  title,
+  summary: "s",
+  points: [],
+  sections: [],
+  ...(category !== undefined && { category })
+})
+
 describe("getSlug", () => {
   it("uses the id, and the scope only when two rules share an id", () => {
     // Arrange
@@ -45,6 +53,20 @@ describe("getDocsPages", () => {
     expect(pages[1]?.html).toContain("<code>no-ternary/use-match</code>")
     expect(pages[1]?.html).toContain("No &lt;ternaries&gt;.")
     expect(pages[1]?.html).not.toContain("EventSource")
+  })
+
+  it("groups rules by category, falling back to their +reed folder", () => {
+    // Arrange
+    const rules = [
+      makeRule("b", "", { description: makeDescription("Beta", "Client") }),
+      makeRule("a", "", { description: makeDescription("Alpha", "Client") }),
+      makeRule("c", "apps/web", { description: makeDescription("Gamma") })
+    ]
+    // Act
+    const index = getDocsPages({ name: "acme", rules, live: false })[0]?.html ?? ""
+    // Assert
+    expect(index.indexOf("<h2>Client</h2>")).toBeLessThan(index.indexOf("<h2>apps/web/+reed</h2>"))
+    expect(index.indexOf("Alpha")).toBeLessThan(index.indexOf("Beta"))
   })
 
   it("adds the reload script when served live", () => {

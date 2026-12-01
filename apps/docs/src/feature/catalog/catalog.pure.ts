@@ -26,6 +26,12 @@ const getFolder = ({ path }: { readonly path: string }): string => path.split("/
 
 const getGroupOrder = (group: string): number => ["Registry", "This repo"].indexOf(group) + 1 || 3
 
+const categories = ["Code style", "File kinds", "Client · effect-ui", "Server · Effect"]
+
+export const getCategory = ({ rule }: { readonly rule: Rule }): string => rule.description.text.category ?? "Other"
+
+const getCategoryOrder = (rule: Rule): number => categories.indexOf(getCategory({ rule })) + 1 || categories.length + 1
+
 const getFileRank = (path: string): number =>
   (path.endsWith(".rule.ts") && 1) || (path.endsWith(".rule-file-kind.ts") && 2) || 3
 
@@ -53,7 +59,13 @@ export const getRules = ({
   const sorted = found.toSorted(
     (a, b) => getGroupOrder(a.origin.group) - getGroupOrder(b.origin.group) || a.rule.id.localeCompare(b.rule.id)
   )
-  return sorted.filter((entry, index) => sorted.findIndex((other) => other.rule.id === entry.rule.id) === index)
+  return sorted
+    .filter((entry, index) => sorted.findIndex((other) => other.rule.id === entry.rule.id) === index)
+    .toSorted(
+      (a, b) =>
+        getCategoryOrder(a.rule) - getCategoryOrder(b.rule) ||
+        a.rule.description.text.title.localeCompare(b.rule.description.text.title)
+    )
 }
 
 export const getSourceFiles = ({
@@ -102,7 +114,7 @@ export const getRulePage = ({
   return {
     id: rule.id,
     area: "Rules",
-    section: origin.group,
+    section: getCategory({ rule }),
     title: text.title,
     lead: text.summary,
     intro: [
@@ -180,24 +192,24 @@ export const getCatalogPage = ({
 }): Page => ({
   id: "all",
   area: "Rules",
-  section: "Catalog",
+  section: "Overview",
   title: "All rules",
   lead: "Every rule reed can find: the registry you copy from, this repo's own rules, and the rules each app adds for itself.",
   intro: [
     {
       _tag: "Table",
-      head: ["rule", "says", "from", "lints", "reed add"],
+      head: ["rule", "says", "group", "from", "reed add"],
       rows: rules.map(({ rule, origin }) => [
         `\`${rule.id}\``,
         rule.description.text.title,
+        getCategory({ rule }),
         origin.group,
-        String(rule.linting.length),
         (origin.addable && "yes") || "no"
       ])
     },
     {
       _tag: "Notice",
-      text: "This repo also follows the registry's rules, through copies in its root `+reed/`. Each one is listed once, under Registry, where `reed add` copies it from."
+      text: "This repo also follows the registry's rules, through copies in its root `+reed/`. Each one is listed once, from the registry, where `reed add` copies it from."
     }
   ],
   sections: []

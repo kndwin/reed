@@ -13,6 +13,7 @@ export const RuleSectionSchema = Schema.Struct({
 export const RuleDescriptionSchema = Schema.Struct({
   title: Schema.String,
   summary: Schema.String,
+  category: Schema.optionalKey(Schema.String),
   points: Schema.Array(Schema.String),
   table: Schema.optionalKey(RuleTableSchema),
   sections: Schema.Array(RuleSectionSchema)

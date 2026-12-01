@@ -13,6 +13,7 @@ export const ComponentPartsRule = Rule.make({
   id: "component-parts",
   description: RuleDescription.make({
     title: "Component parts",
+    category: "Client · effect-ui",
     summary:
       "An effect-ui component is split into one file per part, all named after it: `x.component.ts` wires `x.schema.ts`, `x.update.ts`, `x.view.ts`, `x.command.ts` and `x.query.ts` together.",
     table: {
@@ -32,24 +33,30 @@ export const ComponentPartsRule = Rule.make({
     examples: [
       RuleExample.make({
         file: "apps/web/client/src/feature/todo/todo-list.update.ts",
-        code: `import type { TodoListDef } from "./todo-list.component.ts"
+        code: `
+          import type { TodoListDef } from "./todo-list.component.ts"
 
-export const update = (def: typeof TodoListDef) => def.update({})`
+          export const update = (def: typeof TodoListDef) => def.update({})
+        `
       }),
       RuleExample.make({
         title: "a value import of the component",
         file: "apps/web/client/src/feature/todo/todo-list.view.ts",
-        code: `import { TodoListDef } from "./todo-list.component.ts"
+        code: `
+          import { TodoListDef } from "./todo-list.component.ts"
 
-export const view = (def: typeof TodoListDef) => def.view((h) => h.p("hi"))`,
+          export const view = (def: typeof TodoListDef) => def.view((h) => h.p("hi"))
+        `,
         flags: TypeOnlyDefinitionLint
       }),
       RuleExample.make({
         title: "a command outside a command file",
         file: "apps/web/client/src/feature/todo/todo-list.update.ts",
-        code: `import { Command } from "@effect/ui"
+        code: `
+          import { Command } from "@effect/ui"
 
-export class SaveCommand extends Command.Service<SaveCommand>()("todos/Save", {}) {}`,
+          export class SaveCommand extends Command.Service<SaveCommand>()("todos/Save", {}) {}
+        `,
         flags: CommandsInCommandFilesLint
       })
     ]

@@ -7,6 +7,7 @@ export const FunctionNamesRule = Rule.make({
   id: "function-names",
   description: RuleDescription.make({
     title: "Function names",
+    category: "Code style",
     summary: "An export's name follows its file kind, so a name tells you where it lives and what it does.",
     points: [
       "Each file kind declares its naming with `RuleFileKind.make({ exports: { functions, all, expected } })`.",

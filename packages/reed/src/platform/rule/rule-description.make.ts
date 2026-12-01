@@ -11,6 +11,7 @@ export interface RuleDescription {
 export interface Input {
   readonly title: string
   readonly summary: string
+  readonly category?: string
   readonly points?: ReadonlyArray<string>
   readonly table?: typeof RuleDescriptionSchema.Type.table
   readonly sections?: ReadonlyArray<{ readonly heading: string; readonly paragraphs: ReadonlyArray<string> }>
@@ -24,6 +25,7 @@ export const make = (input: Input): RuleDescription => ({
   text: decode({
     title: input.title,
     summary: input.summary,
+    ...(input.category !== undefined && { category: input.category }),
     points: input.points ?? [],
     ...(input.table !== undefined && { table: input.table }),
     sections: input.sections ?? []

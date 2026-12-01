@@ -13,6 +13,7 @@ export interface DocsRule {
   readonly description: {
     readonly title: string
     readonly summary: string
+    readonly category?: string
     readonly points: ReadonlyArray<string>
     readonly table?: { readonly head: ReadonlyArray<string>; readonly rows: ReadonlyArray<ReadonlyArray<string>> }
     readonly sections: ReadonlyArray<{ readonly heading: string; readonly paragraphs: ReadonlyArray<string> }>
@@ -53,7 +54,12 @@ const getInline = (s: string) => getEscaped(s).replace(/`([^`]+)`/g, "<code>$1</
 
 const getScopeLabel = (scope: string) => (scope === "" && "+reed") || `${scope}/+reed`
 
-const getScopes = (rules: ReadonlyArray<DocsRule>) => [...new Set(rules.map((r) => r.scope))]
+const getGroup = (rule: DocsRule) => rule.description.category ?? getScopeLabel(rule.scope)
+
+const getGroups = (rules: ReadonlyArray<DocsRule>) => [...new Set(rules.map(getGroup))]
+
+const getGroupRules = (rules: ReadonlyArray<DocsRule>, group: string) =>
+  rules.filter((r) => getGroup(r) === group).toSorted((a, b) => a.description.title.localeCompare(b.description.title))
 
 export const getSlug = (rule: DocsRule, rules: ReadonlyArray<DocsRule>) => {
   const shared = rules.filter((r) => r.id === rule.id).length > 1
@@ -133,11 +139,10 @@ const getIndexHtml = (input: DocsInput) =>
   `<article>
   <h1>${getEscaped(input.name)} conventions</h1>
   <p class="lead">${input.rules.length} rules, written as code in <code>+reed/</code> folders. Each one is linted and tested by reed.</p>
-  ${getScopes(input.rules)
+  ${getGroups(input.rules)
     .map(
-      (scope) =>
-        `<h2><code>${getEscaped(getScopeLabel(scope))}</code></h2><ul class="cards">${input.rules
-          .filter((r) => r.scope === scope)
+      (group) =>
+        `<h2>${getEscaped(group)}</h2><ul class="cards">${getGroupRules(input.rules, group)
           .map(
             (r) =>
               `<li><a href="./${getSlug(r, input.rules)}.html"><strong>${getEscaped(r.description.title)}</strong><span class="muted">${getEscaped(r.id)}</span><span>${getInline(r.description.summary)}</span></a></li>`
@@ -148,11 +153,10 @@ const getIndexHtml = (input: DocsInput) =>
 </article>`
 
 const getNavHtml = (input: DocsInput, current: string) =>
-  getScopes(input.rules)
+  getGroups(input.rules)
     .map(
-      (scope) =>
-        `<div class="group"><div class="group-title">${getEscaped(getScopeLabel(scope))}</div>${input.rules
-          .filter((r) => r.scope === scope)
+      (group) =>
+        `<div class="group"><div class="group-title">${getEscaped(group)}</div>${getGroupRules(input.rules, group)
           .map((r) => {
             const slug = getSlug(r, input.rules)
             return `<a href="./${slug}.html"${(slug === current && ` aria-current="page"`) || ""}>${getEscaped(r.description.title)}</a>`
@@ -183,7 +187,7 @@ nav { padding: 20px 12px; border-right: 1px solid var(--line); min-height: calc(
 nav a { display: block; padding: 4px 10px; border-radius: 6px; text-decoration: none; color: var(--muted); font-size: 14px }
 nav a:hover, nav a[aria-current] { background: var(--panel); color: var(--fg) }
 .group + .group { margin-top: 16px }
-.group-title { font: 12px ui-monospace, monospace; color: var(--muted); padding: 0 10px 4px }
+.group-title { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 10px 4px }
 main { padding: 36px 48px 80px; min-width: 0 }
 article { max-width: 760px }
 h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.02em; margin: 6px 0 12px }

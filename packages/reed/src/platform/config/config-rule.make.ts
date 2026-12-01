@@ -96,6 +96,7 @@ export const make = (config: ReedConfig): Rule.Rule =>
     id: "config",
     description: RuleDescription.make({
       title: "Workspace assumptions",
+      category: "Workspace",
       summary: "The structural assumptions in `reed.config.ts`, checked across the whole workspace.",
       points: [
         `Source lives in ${config.workspace.sourceDirs.map((d) => `\`${d}/\``).join(" and ")} of each workspace root: ${config.workspace.roots.map((r) => `\`${r}\``).join(", ")}.`,
