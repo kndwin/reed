@@ -1,7 +1,6 @@
 import type { Html } from "@effect/ui/html"
 import { Match } from "effect"
 import { CodeBlock } from "../../components/ui/code-block.ts"
-import { Grid } from "../../components/ui/grid.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Section } from "../../components/ui/section.ts"
 import { StepDiagram } from "../../components/ui/step-diagram.ts"
@@ -96,19 +95,6 @@ export const Blocks = <Msg>(h: Html.H<Msg>, key: string, blocks: ReadonlyArray<B
                 Match.when(undefined, () => []),
                 Match.orElse((code) => [CodeBlock(h, { code, language: "ts", key: `${key}-${index}-${entryIndex}` })])
               )
-            )
-          )
-        )
-      ),
-      Match.tag("Cards", ({ cards }) =>
-        Grid(h.div, { columns: "3", gap: "3", stack: true }).children(
-          ...cards.map((card) =>
-            Section(h.div, { surface: "card", pad: "4", gap: "2" }).children(
-              Text(h.span, { size: "1", tone: "accent", mono: true }).children(card.label),
-              Text(h.h3, { size: "4", weight: "semibold" }).children(card.title),
-              Text(h.p, { size: "2", tone: "muted" })
-                .attr("style", "line-height:1.6")
-                .children(...Inline(h, card.text))
             )
           )
         )

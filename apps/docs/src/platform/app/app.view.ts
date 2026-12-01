@@ -131,9 +131,6 @@ const HeroHeader = (h: H, model: AppModel, hero: Hero) =>
       Logo(h, 72),
       Text(h.h1, { size: "6", weight: "semibold" }).attr("style", "font-size:3rem;line-height:1").children(hero.name),
       Text(h.p, { size: "5", weight: "medium" }).children(hero.tagline),
-      Text(h.p, { size: "3", tone: "muted" })
-        .attr("style", "max-width:40rem;line-height:1.6")
-        .children(...Inline(h, hero.pitch)),
       HStack(h.div, { gap: "2", justify: "center", wrap: true }).children(
         ...hero.actions.map((action) =>
           ButtonLink(h.a.attr("href", getHref(model, inArea(action.area, action.id) ?? pages[0]!)), {
@@ -167,7 +164,7 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
               ...Blocks(h, `${found.id}-${index}`, section.blocks)
             )
           ),
-          Pager(h, model, found)
+          ...((found.hero === undefined && [Pager(h, model, found)]) || [])
         )
     )
   )

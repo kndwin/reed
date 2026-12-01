@@ -25,9 +25,6 @@ export const ExampleSchema = Schema.Struct({
 })
 export type Example = typeof ExampleSchema.Type
 
-export const CardSchema = Schema.Struct({ label: Schema.String, title: Schema.String, text: Schema.String })
-export type Card = typeof CardSchema.Type
-
 export const TextBlockSchema = Schema.TaggedStruct("Text", { text: Schema.String })
 export const NoticeBlockSchema = Schema.TaggedStruct("Notice", { text: Schema.String })
 export const ListBlockSchema = Schema.TaggedStruct("List", { items: Schema.Array(Schema.String) })
@@ -42,7 +39,6 @@ export const CodeBlockSchema = Schema.TaggedStruct("Code", {
 })
 export const FilesBlockSchema = Schema.TaggedStruct("Files", { files: Schema.Array(CodeFileSchema) })
 export const EntriesBlockSchema = Schema.TaggedStruct("Entries", { entries: Schema.Array(EntrySchema) })
-export const CardsBlockSchema = Schema.TaggedStruct("Cards", { cards: Schema.Array(CardSchema) })
 export const ExamplesBlockSchema = Schema.TaggedStruct("Examples", { examples: Schema.Array(ExampleSchema) })
 export const DiagramBlockSchema = Schema.TaggedStruct("Diagram", {
   title: Schema.String,
@@ -62,7 +58,6 @@ export const BlockSchema = Schema.Union([
   CodeBlockSchema,
   FilesBlockSchema,
   EntriesBlockSchema,
-  CardsBlockSchema,
   ExamplesBlockSchema,
   DiagramBlockSchema
 ])
@@ -85,7 +80,6 @@ export type HeroAction = typeof HeroActionSchema.Type
 export const HeroSchema = Schema.Struct({
   name: Schema.String,
   tagline: Schema.String,
-  pitch: Schema.String,
   actions: Schema.Array(HeroActionSchema)
 })
 export type Hero = typeof HeroSchema.Type
