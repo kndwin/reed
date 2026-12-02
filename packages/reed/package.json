@@ -1,6 +1,6 @@
 {
   "name": "@kndwin/reed",
-  "version": "0.0.9",
+  "version": "0.0.11",
   "description": "Conventions as code: +reed/ folders whose rules lint, test and document themselves.",
   "homepage": "https://reed.kndwin.dev",
   "license": "MIT",
