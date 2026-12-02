@@ -35,7 +35,7 @@ const overview: Page = {
   lead: "reed turns a codebase's conventions into code: `+reed/<id>/` folders whose rules lint and test themselves.",
   hero: {
     name: "reed",
-    tagline: "Every file is a kind. Every kind is a rule.",
+    tagline: "Conventions as code.",
     actions: [
       { label: "Get started", area: "Guide", id: "get-started", primary: true },
       { label: "See the examples", area: "Examples", id: "overview", primary: false }

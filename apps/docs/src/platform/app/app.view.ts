@@ -16,7 +16,7 @@ import { pages, relatedSites, repoUrl } from "./app.constant.ts"
 import { getMode, getPageRoute, getRoutePage } from "./app.pure.ts"
 import { getMarkdownPath } from "../markdown/markdown.pure.ts"
 import { AppRoute } from "./app.route.ts"
-import { type AppModel, AppMessageSchema as Msg } from "./app.schema.ts"
+import { type Agent, type AppModel, AppMessageSchema as Msg } from "./app.schema.ts"
 
 type H = Html.H<typeof Msg.Type>
 
@@ -162,6 +162,7 @@ const getSessionLinks = (model: AppModel) => ({
   folders: model.folders,
   hover: (step: number) => Msg.HoveredSessionEntry({ step }),
   leave: Msg.LeftSession(),
+  pick: (agent: Agent) => Msg.PressedAgent({ agent }),
   toggle: ({ path, open }: { readonly path: string; readonly open: boolean }) => Msg.ToggledFolder({ path, open }),
   select: ({ path }: { readonly path: string }) => Msg.PressedSessionFile({ path })
 })

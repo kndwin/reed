@@ -48,9 +48,17 @@ const getSessionStart = (reducedMotion: boolean) =>
       seen: sessionEntries.length - 1,
       paused: true,
       autoplay: false,
+      agent: "claude-code" as const,
       file: undefined
     })),
-    Match.orElse(() => ({ step: 0, seen: 0, paused: false, autoplay: true, file: undefined }))
+    Match.orElse(() => ({
+      step: 0,
+      seen: 0,
+      paused: false,
+      autoplay: true,
+      agent: "claude-code" as const,
+      file: undefined
+    }))
   )
 
 export const AppDef = Html.component({

@@ -21,16 +21,24 @@ export interface SessionLinks<Msg> {
     readonly seen: number
     readonly paused: boolean
     readonly autoplay: boolean
+    readonly agent: Agent
     readonly file: string | undefined
   }
   readonly folders: { readonly [path: string]: boolean }
   readonly hover: (step: number) => Msg
   readonly leave: Msg
+  readonly pick: (agent: Agent) => Msg
   readonly toggle: (event: { readonly path: string; readonly open: boolean }) => Msg
   readonly select: (event: { readonly path: string }) => Msg
 }
 
-const agents = ["Claude Code", "Codex", "Gemini CLI"]
+type Agent = "claude-code" | "codex" | "gemini-cli"
+
+const agents: ReadonlyArray<{ readonly id: Agent; readonly label: string }> = [
+  { id: "claude-code", label: "Claude Code" },
+  { id: "codex", label: "Codex" },
+  { id: "gemini-cli", label: "Gemini CLI" }
+]
 
 const getBullet = (entry: SessionEntry): string =>
   Match.value(entry.role).pipe(
@@ -62,7 +70,7 @@ const CheckLines = <Msg>(h: Html.H<Msg>, entry: SessionEntry) => {
 
 const EntryBody = <Msg>(h: Html.H<Msg>, entry: SessionEntry) =>
   Match.value(entry.role).pipe(
-    Match.when("user", () => [h.div.class("reed-term-prompt").children(h.span.children("> "), entry.text)]),
+    Match.when("user", () => [h.div.class("reed-term-prompt").children(entry.text)]),
     Match.when("agent", () => [
       h.div
         .class("reed-term-row")
@@ -72,9 +80,7 @@ const EntryBody = <Msg>(h: Html.H<Msg>, entry: SessionEntry) =>
       h.div
         .class("reed-term-row")
         .children(h.span.class(getBullet(entry)), h.span.children(h.strong.children("Bash"), "(pnpm reed check)")),
-      h.div
-        .class("reed-term-result")
-        .children(h.span.class("reed-term-muted").children("⎿ "), h.div.children(...CheckLines(h, entry)))
+      h.div.class("reed-term-result").children(h.div.children(...CheckLines(h, entry)))
     ]),
     Match.orElse(() => {
       const [call = "", result = ""] = entry.text.split("\n")
@@ -83,7 +89,7 @@ const EntryBody = <Msg>(h: Html.H<Msg>, entry: SessionEntry) =>
         h.div
           .class("reed-term-row")
           .children(h.span.class(getBullet(entry)), h.span.children(h.strong.children(tool), `(${rest.join("(")}`)),
-        h.div.class("reed-term-result reed-term-muted").children(`⎿  ${result}`)
+        h.div.class("reed-term-result reed-term-muted").children(result)
       ]
     })
   )
@@ -191,13 +197,24 @@ export const Session = <Msg>(
       h.div
         .class("reed-term")
         .attr("data-paused", (links.state.paused && "true") || undefined)
+        .attr("data-agent", links.state.agent)
         .children(
-          h.div
-            .class("reed-term-bar")
-            .children(
-              h.span.class("reed-term-lights").attr("aria-hidden", "true").children(h.i, h.i, h.i),
-              h.span.class("reed-term-agents").children(...agents.map((agent) => h.span.children(agent)))
-            ),
+          h.div.class("reed-term-bar").children(
+            h.span.class("reed-term-lights").attr("aria-hidden", "true").children(h.i, h.i, h.i),
+            h.div
+              .class("reed-term-agents")
+              .attr("role", "group")
+              .attr("aria-label", "Agent")
+              .children(
+                ...agents.map((agent) =>
+                  h.button
+                    .attr("type", "button")
+                    .attr("aria-pressed", ((agent.id === links.state.agent && "true") || "false") as "true" | "false")
+                    .on("click", () => links.pick(agent.id))
+                    .children(agent.label)
+                )
+              )
+          ),
           h.div
             .class("reed-term-log")
             .attr("aria-label", "Agent session: hover or focus a step to replay it")
@@ -206,10 +223,7 @@ export const Session = <Msg>(
                 .class("reed-term-entries")
                 .children(...block.entries.slice(0, seen + 1).map((item, index) => Entry(h, item, index, links)))
             ),
-          h.div
-            .class("reed-term-input")
-            .attr("aria-hidden", "true")
-            .children(h.span.children("> "), h.span.class("reed-term-caret")),
+          h.div.class("reed-term-input").attr("aria-hidden", "true").children(h.span.class("reed-term-caret")),
           h.div
             .class("reed-term-hint")
             .children(
