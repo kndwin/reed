@@ -13,11 +13,11 @@
     "test": "bun --bun x vitest run"
   },
   "dependencies": {
-    "@effect/platform-node": "4.1.7",
-    "effect": "4.1.7"
+    "@effect/platform-node": "4.2.0",
+    "effect": "4.2.0"
   },
   "devDependencies": {
-    "@effect/vitest": "4.1.7",
+    "@effect/vitest": "4.2.0",
     "vitest": "5.1.2"
   }
 }

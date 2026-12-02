@@ -1,7 +1,7 @@
 import { getRecipeClasses } from "@weft/engine-html-css/Classes"
-import { Accordion as KitAccordion, AccordionItem } from "@effect/ui-kit/Accordion"
-import type { Html } from "@effect/ui/html"
-import type { Child, Input } from "@effect/ui/View"
+import { Accordion as KitAccordion, AccordionItem } from "effect/ui/kit"
+import type { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import { Match } from "effect"
 import { AccordionWebRecipe } from "./accordion.component.recipe.web.ts"
 
@@ -14,12 +14,12 @@ export const Accordion = <Msg>(
       readonly value: string
       readonly title: string
       readonly disabled?: boolean
-      readonly content: ReadonlyArray<Input<Msg, unknown>>
+      readonly content: ReadonlyArray<View.Input<Msg, unknown>>
     }>
     readonly multiple?: boolean | undefined
     readonly key?: string | undefined
   }
-): Child<Msg> => {
+): View.Child<Msg> => {
   const classes = getRecipeClasses({ recipe: AccordionWebRecipe, props: {} })
   return KitAccordion(h, {
     ...Match.value(options.key).pipe(
@@ -57,5 +57,5 @@ export const Accordion = <Msg>(
           })
         )
       )
-  }) as Child<Msg>
+  }) as View.Child<Msg>
 }

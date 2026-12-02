@@ -1,7 +1,7 @@
 import type * as Recipe from "@weft/design-system/Recipe"
 import { getRecipeClasses } from "@weft/engine-html-css/Classes"
-import type { Html } from "@effect/ui/html"
-import type { Child } from "@effect/ui/View"
+import type { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import { Match } from "effect"
 import { CodeBlockWebRecipe } from "./code-block.component.recipe.web.ts"
 import { CodeBlockDef } from "./code-block.define.ts"
@@ -13,7 +13,7 @@ export type CodeBlockProps = Recipe.Props<typeof CodeBlockWebRecipe>
 
 const CodeBlockImpl = CodeBlockDef.make({ init: () => ({ copied: false, expanded: false, file: 0 }), update, view })
 
-export const CodeBlock = <Msg>(h: Html.H<Msg>, options: CodeBlockOptions & CodeBlockProps): Child<Msg> => {
+export const CodeBlock = <Msg>(h: Html.H<Msg>, options: CodeBlockOptions & CodeBlockProps): View.Child<Msg> => {
   const classes = getRecipeClasses({ recipe: CodeBlockWebRecipe, props: options })
   return CodeBlockImpl(h, {
     ...Match.value(options.key === undefined).pipe(
@@ -34,5 +34,5 @@ export const CodeBlock = <Msg>(h: Html.H<Msg>, options: CodeBlockOptions & CodeB
       extraClass: options.class,
       classes
     }
-  }) as Child<Msg>
+  }) as View.Child<Msg>
 }

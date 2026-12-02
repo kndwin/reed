@@ -1,25 +1,16 @@
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { CodeBlock } from "../../components/ui/code-block.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Section } from "../../components/ui/section.ts"
 import { StepDiagram } from "../../components/ui/step-diagram.ts"
 import { Text } from "../../components/ui/text.ts"
-import { getInlineParts } from "../content/content.pure.ts"
 import type { Block, Example } from "../content/content.schema.ts"
 import { Explorer, type ExplorerLinks } from "./explorer.fragment.ts"
+import { Inline } from "./inline.fragment.ts"
+import { Session, type SessionLinks } from "./session.fragment.ts"
 
 const cell = "padding:0.5rem 0.75rem;text-align:start;vertical-align:top;border-bottom:1px solid var(--gray-4)"
-const inlineCode = "padding:0.0625rem 0.3125rem;border-radius:0.25rem;background:var(--gray-3);font-size:0.875em"
-
-export const Inline = <Msg>(h: Html.H<Msg>, text: string) =>
-  getInlineParts({ text }).map((part) =>
-    Match.value(part.code).pipe(
-      Match.when(true, () => Text(h.code, { mono: true }).attr("style", inlineCode).children(part.text)),
-      Match.orElse(() => h.span.children(part.text))
-    )
-  )
-
 export const Prose = <Msg>(h: Html.H<Msg>, text: string, muted: boolean) =>
   Text(h.p, { size: "3", tone: (muted && "muted") || "default" }).children(...Inline(h, text))
 
@@ -48,11 +39,8 @@ export const Blocks = <Msg>(
   h: Html.H<Msg>,
   key: string,
   blocks: ReadonlyArray<Block>,
-  links: ExplorerLinks<Msg> = {
-    chosen: undefined,
-    href: (path) => `?file=${encodeURIComponent(path)}`,
-    press: undefined
-  }
+  links: ExplorerLinks<Msg>,
+  session: SessionLinks<Msg> | undefined = undefined
 ) =>
   blocks.map((block, index) =>
     Match.value(block).pipe(
@@ -116,6 +104,12 @@ export const Blocks = <Msg>(
       ),
       Match.tag("Diagram", (diagram) => StepDiagram(h, { ...diagram, key: `${key}-${index}` })),
       Match.tag("Explorer", (explorer) => Explorer(h, `${key}-${index}`, explorer, links)),
+      Match.tag("Session", (block) =>
+        Match.value(session).pipe(
+          Match.when(undefined, () => h.div),
+          Match.orElse((links) => Session(h, `${key}-${index}`, block, links))
+        )
+      ),
       Match.exhaustive
     )
   )

@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { Button, ButtonLink } from "../../components/ui/button.ts"
 import { Layout, LayoutContent, LayoutHeader, LayoutPanel, LayoutSlot } from "../../components/ui/layout.ts"
@@ -9,7 +9,8 @@ import { Text } from "../../components/ui/text.ts"
 import { getAreaPages, getNeighbours, getSections } from "../content/content.pure.ts"
 import { type Area, AreaSchema, type Hero, type Page } from "../content/content.schema.ts"
 import { Logo } from "../logo/logo.fragment.ts"
-import { Blocks, Inline } from "../ui/blocks.fragment.ts"
+import { Blocks } from "../ui/blocks.fragment.ts"
+import { Inline } from "../ui/inline.fragment.ts"
 import type { AppDef } from "./app.component.ts"
 import { pages, relatedSites, repoUrl } from "./app.constant.ts"
 import { getMode, getPageRoute, getRoutePage } from "./app.pure.ts"
@@ -151,8 +152,18 @@ const HeroHeader = (h: H, model: AppModel, hero: Hero) =>
 
 const getExplorerLinks = (model: AppModel) => ({
   chosen: model.route.search.file,
-  href: (file: string) => AppRoute.print({ ...model.route, search: { ...model.route.search, file } } as AppRoute),
-  press: (file: string) => Msg.PressedExplorerFile({ file })
+  folders: model.folders,
+  press: (file: string) => Msg.PressedExplorerFile({ file }),
+  toggle: ({ path, open }: { readonly path: string; readonly open: boolean }) => Msg.ToggledFolder({ path, open })
+})
+
+const getSessionLinks = (model: AppModel) => ({
+  state: model.session,
+  folders: model.folders,
+  hover: (step: number) => Msg.HoveredSessionEntry({ step }),
+  leave: Msg.LeftSession(),
+  toggle: ({ path, open }: { readonly path: string; readonly open: boolean }) => Msg.ToggledFolder({ path, open }),
+  select: ({ path }: { readonly path: string }) => Msg.PressedSessionFile({ path })
 })
 
 const Content = (h: H, model: AppModel, page: Page | undefined) =>
@@ -166,17 +177,20 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
     ),
     Match.orElse((found) =>
       VStack(h.article, { gap: "8" })
-        .attr("style", `width:100%;max-width:${(found.area === "Examples" && "80rem") || "52rem"}`)
+        .attr(
+          "style",
+          `width:100%;max-width:${((found.area === "Examples" || found.hero !== undefined) && "80rem") || "52rem"}`
+        )
         .children(
           Match.value(found.hero).pipe(
             Match.when(undefined, () => PageHeader(h, model, found)),
             Match.orElse((hero) => HeroHeader(h, model, hero))
           ),
-          ...Blocks(h, `${found.id}-intro`, found.intro, getExplorerLinks(model)),
+          ...Blocks(h, `${found.id}-intro`, found.intro, getExplorerLinks(model), getSessionLinks(model)),
           ...found.sections.map((section, index) =>
             VStack(h.section, { gap: "4" }).children(
               Text(h.h2, { size: "5", weight: "semibold" }).children(section.heading),
-              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model))
+              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model), getSessionLinks(model))
             )
           ),
           ...((found.hero === undefined && [Pager(h, model, found)]) || [])
@@ -196,7 +210,7 @@ export const view = (def: typeof AppDef) =>
           .attr("aria-label", "Pages")
           .children(ScrollArea(h, { key: "sidebar", bare: true, label: "Pages", children: [Sidebar(h, model, page)] })),
         LayoutContent(h.main)
-          .attr("style", (page?.area === "Examples" && "max-width:84rem") || undefined)
+          .attr("style", ((page?.area === "Examples" || page?.hero !== undefined) && "max-width:84rem") || undefined)
           .children(Content(h, model, page))
       )
   })

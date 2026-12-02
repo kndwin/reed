@@ -1,4 +1,4 @@
-import { Route } from "@effect/ui"
+import { Route } from "effect/ui"
 import { Option, Schema } from "effect"
 import { AppSearchSchema } from "./app-search.schema.ts"
 

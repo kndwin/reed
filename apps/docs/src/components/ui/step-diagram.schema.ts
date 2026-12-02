@@ -1,4 +1,4 @@
-import { UiSchema } from "@effect/ui"
+import { UiSchema } from "effect/ui"
 import { Schema } from "effect"
 
 export const EdgeShapeSchema = Schema.Literals(["straight", "elbow", "arc"])

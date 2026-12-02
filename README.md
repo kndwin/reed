@@ -149,7 +149,7 @@ plugins: [ReedVite.make()]
 | :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
 | `apps/docs`                          | the docs at [reed.kndwin.dev](https://reed.kndwin.dev): effect-ui, styled with [weft](https://github.com/kndwin/weft) |
 | `apps/example-todo/server-effect`    | an Effect `HttpApi` over an in-memory store; it exports the API contract (`todo.http-api.ts`)                         |
-| `apps/example-todo/client-effect-ui` | an `@effect/ui` component split into parts, calling the server through `HttpApiClient`                                |
+| `apps/example-todo/client-effect-ui` | an Effect UI (`effect/ui`) component split into parts, calling the server through `HttpApiClient`                     |
 
 The todo app is a playground the rules run over, so you can watch them work on real code. Its own
 `apps/example-todo/+reed/` adds rules for the file kinds it introduces (`http-api-files` and `service-files`);

@@ -16,7 +16,7 @@ export const WeftFilesRule = Rule.make({
       head: ["file", "holds", "exports"],
       rows: [
         ["`*.theme.ts`", "`Theme.make(Tokens, { … })`, started by `weft theme`", "the theme, in camelCase"],
-        ["`*.route.ts`", "`Route.make` and `Route.union` from `@effect/ui`", "`…Route`"],
+        ["`*.route.ts`", "`Route.make` and `Route.union` from `effect/ui`", "`…Route`"],
         ["`*.fragment.ts`", "pure functions from `h` and data to nodes, used by several views", "PascalCase"]
       ]
     },
@@ -28,7 +28,7 @@ export const WeftFilesRule = Rule.make({
       RuleExample.make({
         file: "apps/docs/src/platform/app/app.route.ts",
         code: `
-          import { Route } from "@effect/ui"
+          import { Route } from "effect/ui"
 
           export const HomeRoute = Route.make("/")
         `

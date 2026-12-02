@@ -102,7 +102,7 @@ const effectUi: Page = {
   area: "Examples",
   section: "Layouts",
   title: "effect-ui client",
-  lead: "An `@effect/ui` component is split into one file per part, so the parts that must stay pure are their own kinds.",
+  lead: "An Effect UI (`effect/ui`) component is split into one file per part, so the parts that must stay pure are their own kinds.",
   intro: [
     {
       _tag: "Explorer",

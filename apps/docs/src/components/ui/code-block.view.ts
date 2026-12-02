@@ -1,6 +1,6 @@
-import { Button as KitButton } from "@effect/ui-kit/Button"
-import { ScrollArea as KitScrollArea } from "@effect/ui-kit/ScrollArea"
-import type { Html } from "@effect/ui/html"
+import { Button as KitButton } from "effect/ui/kit"
+import { ScrollArea as KitScrollArea } from "effect/ui/kit"
+import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { CodeBlockDef } from "./code-block.define.ts"
 import { CodeBlockMessageSchema } from "./code-block.schema.ts"
@@ -140,7 +140,7 @@ export const view = CodeBlockDef.view((h, model) => {
                     KitButton(h, { onPress: CodeBlockMessageSchema.PressedFile({ index }) })
                       .class(c.tab)
                       .attr("role", "tab")
-                      .attr("aria-selected", String(index === model.file))
+                      .attr("aria-selected", String(index === model.file) as "true" | "false")
                       .children(f.name)
                   )
                 )

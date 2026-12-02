@@ -21,7 +21,7 @@ export const view = (def: typeof TodoListDef) =>
         ...TodoFilterSchema.literals.map((filter) =>
           h.button
             .key(filter)
-            .attr("aria-pressed", String(model.filter === filter))
+            .attr("aria-pressed", String(model.filter === filter) as "true" | "false")
             .on("click", Msg.ClickedFilter({ filter }))
             .children(filter)
         )

@@ -1,8 +1,8 @@
 import type * as Recipe from "@weft/design-system/Recipe"
 import { getRecipeClasses } from "@weft/engine-html-css/Classes"
-import { Button as KitButton, type ButtonElement } from "@effect/ui-kit/Button"
-import { Html } from "@effect/ui/html"
-import type * as View from "@effect/ui/View"
+import { Button as KitButton, type ButtonElement } from "effect/ui/kit"
+import { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import * as Element from "@weft/engine-html-css/Element"
 import { ButtonWebRecipe } from "./button.component.recipe.web.ts"
 import { Match } from "effect"
@@ -44,7 +44,7 @@ export const Button = <Msg, R = never>(
     .attr(
       "aria-busy",
       Match.value(loading).pipe(
-        Match.when(true, () => "true"),
+        Match.when(true, () => "true" as const),
         Match.orElse(() => undefined)
       )
     )
@@ -52,7 +52,7 @@ export const Button = <Msg, R = never>(
       "aria-pressed",
       Match.value(options.pressed).pipe(
         Match.when(undefined, () => undefined),
-        Match.orElse((pressed) => String(pressed))
+        Match.orElse((pressed) => String(pressed) as "true" | "false")
       )
     )
     .attr("aria-label", options.label)

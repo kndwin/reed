@@ -62,6 +62,18 @@ export const mapBlockToMarkdown = ({ block }: typeof BlockInputSchema.Type): str
           .join("\n\n"),
       Diagram: ({ title, idle, steps }) =>
         [`**${title}**`, `0. ${idle}`, ...steps.map((step, index) => `${index + 1}. ${step.caption}`)].join("\n"),
+      Session: ({ title, entries }) =>
+        [
+          `**${title}**`,
+          ...entries.map((entry) =>
+            Match.value(entry.role).pipe(
+              Match.when("user", () => `> **You:** ${entry.text}`),
+              Match.when("agent", () => `> **Agent:** ${entry.text}`),
+              Match.when("edit", () => `> _edit_ ${entry.text}`),
+              Match.orElse(() => getCode(`$ pnpm reed check\n${entry.text}`, "shell"))
+            )
+          )
+        ].join("\n\n"),
       Explorer: ({ title, files }) =>
         [
           getCode(

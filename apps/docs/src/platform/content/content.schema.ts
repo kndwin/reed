@@ -55,6 +55,79 @@ export const ExplorerBlockSchema = Schema.TaggedStruct("Explorer", {
   collapsed: Schema.Array(Schema.String)
 })
 
+export const SessionFileStateSchema = Schema.Literals(["kept", "added", "changed", "flagged", "deleted"])
+
+export const LineMarkSchema = Schema.Literals(["added", "removed", "highlighted"])
+
+export const SessionFileSchema = Schema.Struct({
+  path: Schema.String,
+  kind: Schema.String,
+  state: SessionFileStateSchema,
+  code: Schema.String,
+  marks: Schema.Record(Schema.String, LineMarkSchema)
+})
+export type SessionFile = typeof SessionFileSchema.Type
+
+export const SessionRoleSchema = Schema.Literals(["user", "agent", "edit", "check"])
+
+export const SessionEntrySchema = Schema.Struct({
+  role: SessionRoleSchema,
+  text: Schema.String,
+  clean: Schema.Boolean,
+  open: Schema.String,
+  files: Schema.Array(SessionFileSchema)
+})
+export type SessionEntry = typeof SessionEntrySchema.Type
+
+export const SessionBlockSchema = Schema.TaggedStruct("Session", {
+  title: Schema.String,
+  entries: Schema.Array(SessionEntrySchema)
+})
+
+export const SessionFilesInputSchema = Schema.Struct({ files: Schema.Array(SessionFileSchema) })
+
+export const SessionFileInputSchema = Schema.Struct({ file: SessionFileSchema })
+
+export const SessionOpenInputSchema = Schema.Struct({
+  entry: SessionEntrySchema,
+  chosen: Schema.UndefinedOr(Schema.String)
+})
+
+export const LineDiffInputSchema = Schema.Struct({ before: Schema.String, after: Schema.String })
+
+export const DiffLineSchema = Schema.Struct({ text: Schema.String, mark: Schema.UndefinedOr(LineMarkSchema) })
+export type DiffLine = typeof DiffLineSchema.Type
+
+export const SessionFrameInputSchema = Schema.Struct({
+  entries: Schema.Array(SessionEntrySchema),
+  step: Schema.Number,
+  chosen: Schema.UndefinedOr(Schema.String)
+})
+
+export const SessionFrameSchema = Schema.Struct({
+  file: SessionFileSchema,
+  code: Schema.String,
+  startLine: Schema.Number,
+  marks: Schema.Record(Schema.String, LineMarkSchema),
+  editing: Schema.Boolean
+})
+export type SessionFrame = typeof SessionFrameSchema.Type
+
+export const SessionStepInputSchema = Schema.Struct({ entries: Schema.Array(SessionEntrySchema), step: Schema.Number })
+
+export const FindingSchema = Schema.Struct({ where: Schema.String, rule: Schema.String, message: Schema.String })
+
+export const CheckReportSchema = Schema.Struct({
+  clean: Schema.Boolean,
+  summary: Schema.String,
+  findings: Schema.Array(FindingSchema)
+})
+export type CheckReport = typeof CheckReportSchema.Type
+
+export const SessionEntryInputSchema = Schema.Struct({ entry: SessionEntrySchema })
+
+export const SessionDelayInputSchema = Schema.Struct({ entry: SessionEntrySchema, last: Schema.Boolean })
+
 export interface FileTreeNode {
   readonly name: string
   readonly path: string
@@ -96,7 +169,8 @@ export const BlockSchema = Schema.Union([
   EntriesBlockSchema,
   ExamplesBlockSchema,
   DiagramBlockSchema,
-  ExplorerBlockSchema
+  ExplorerBlockSchema,
+  SessionBlockSchema
 ])
 export type Block = typeof BlockSchema.Type
 
@@ -147,3 +221,17 @@ export const NeighboursInputSchema = Schema.Struct({ pages: Schema.Array(PageSch
 export const BlockInputSchema = Schema.Struct({ block: BlockSchema })
 
 export const PageInputSchema = Schema.Struct({ page: PageSchema })
+
+export const WeftTreeInputSchema = Schema.Struct({
+  nodes: Schema.Array(FileTreeNodeSchema),
+  files: Schema.Array(ExplorerFileSchema)
+})
+
+export const FolderPathsInputSchema = Schema.Struct({ nodes: Schema.Array(FileTreeNodeSchema) })
+
+export const ExpandedInputSchema = Schema.Struct({
+  folders: Schema.Array(Schema.String),
+  overrides: Schema.Record(Schema.String, Schema.Boolean),
+  closed: Schema.Array(Schema.String),
+  shown: Schema.UndefinedOr(Schema.String)
+})

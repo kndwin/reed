@@ -1,4 +1,5 @@
 import type { Page } from "../../platform/content/content.schema.ts"
+import { landingSession } from "./landing.constant.ts"
 
 const root = "../../../../../"
 
@@ -34,49 +35,13 @@ const overview: Page = {
   lead: "reed turns a codebase's conventions into code: `+reed/<id>/` folders whose rules lint and test themselves.",
   hero: {
     name: "reed",
-    tagline: "Conventions as code.",
+    tagline: "Every file is a kind. Every kind is a rule.",
     actions: [
       { label: "Get started", area: "Guide", id: "get-started", primary: true },
-      { label: "Browse the rules", area: "Rules", id: "all", primary: false }
+      { label: "See the examples", area: "Examples", id: "overview", primary: false }
     ]
   },
-  intro: [
-    {
-      _tag: "Code",
-      language: "ts",
-      code: `// +reed/no-ternary/use-match.rule-lint.ts
-export const NoTernaryLint = RuleLint.make({
-  id: "use-match",
-  message: "No ternaries. Branch with Match from effect.",
-  builtin: "no-ternary"
-})
-
-// +reed/no-ternary/no-ternary.rule.ts
-export const NoTernaryRule = Rule.make({
-  id: "no-ternary",
-  description: RuleDescription.make({
-    title: "No ternaries",
-    summary: "Every branch that produces a value goes through \`Match\`.",
-    examples: [
-      RuleExample.make({
-        title: "a Match",
-        code: \`const label = Match.value(done).pipe(…)\`
-      }),
-      RuleExample.make({
-        title: "a ternary",
-        code: \`const label = done ? "Done" : "Todo"\`,
-        flags: NoTernaryLint
-      })
-    ]
-  }),
-  linting: [NoTernaryLint]
-})
-
-// $ reed check
-// src/todo.pure.ts:3  no-ternary/use-match
-//   No ternaries. Branch with Match from effect.`
-    }
-  ],
+  intro: [landingSession],
   sections: []
 }
 
@@ -230,7 +195,7 @@ src/feature/cart/cart.pure.ts  pure-files/colocated-test
       blocks: [
         {
           _tag: "Text",
-          text: "The docs app routes with `@effect/ui`, so its `+reed/weft-files/` rule adds a `*.route.ts` kind that exists only under `apps/docs/`: pure, with exports named `…Route`."
+          text: "The docs app routes with Effect UI (`effect/ui`), so its `+reed/weft-files/` rule adds a `*.route.ts` kind that exists only under `apps/docs/`: pure, with exports named `…Route`."
         },
         {
           _tag: "Code",
@@ -560,10 +525,7 @@ const playground: Page = {
       head: ["part", "what it is"],
       rows: [
         ["`server-effect`", "an Effect `HttpApi` over an in-memory store, exporting the API contract"],
-        [
-          "`client-effect-ui`",
-          "an `@effect/ui` component split into parts, calling the server through `HttpApiClient`"
-        ],
+        ["`client-effect-ui`", "an Effect UI component split into parts, calling the server through `HttpApiClient`"],
         ["`apps/example-todo/+reed/`", "the rules only this app needs: `http-api-files` and `service-files`"]
       ]
     }

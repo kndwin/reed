@@ -137,7 +137,7 @@ export const PureFilesRule = Rule.make({
         title: "a component",
         file: "packages/x/src/feature/card/card.pure.ts",
         code: `
-          import { Html } from "@effect/ui/html"
+          import { Html } from "effect/ui/html"
 
           export const Card = Html.component({ name: "Card" })
         `,

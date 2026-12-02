@@ -1,4 +1,4 @@
-import { UiSchema } from "@effect/ui"
+import { UiSchema } from "effect/ui"
 import { Schema } from "effect"
 import { TodoSchema } from "@reed/example-todo-server-effect/todo-schema"
 

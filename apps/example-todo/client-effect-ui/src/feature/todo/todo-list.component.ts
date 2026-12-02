@@ -1,4 +1,4 @@
-import { Html } from "@effect/ui/html"
+import { Html } from "effect/ui/html"
 import { ListTodosQuery } from "./todo-list.query.ts"
 import { TodoListMessageSchema, TodoListModelSchema } from "./todo-list.schema.ts"
 import { update } from "./todo-list.update.ts"
