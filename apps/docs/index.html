@@ -208,35 +208,20 @@
         background: var(--t-line);
       }
       .reed-term-agents {
-        display: flex;
-        gap: 0.125rem;
+        width: auto;
         margin-inline-start: auto;
-        padding: 0.125rem;
-        border: 1px solid var(--t-line);
-        border-radius: 0.5rem;
       }
-      .reed-term-agents button {
-        all: unset;
-        padding: 0.1875rem 0.5rem;
-        border-radius: 0.375rem;
-        color: var(--t-dim);
-        font: inherit;
-        font-size: 0.71875rem;
-        cursor: pointer;
-        transition:
-          color 0.2s,
-          background 0.2s;
-      }
-      .reed-term-agents button:hover {
-        color: var(--t-fg);
-      }
-      .reed-term-agents button:focus-visible {
-        outline: 2px solid var(--t-accent);
-      }
-      .reed-term-agents button[aria-pressed="true"] {
+      .reed-term-agents > button {
+        min-width: 9.5rem;
         background: var(--t-raised);
+        border-color: var(--t-line);
         color: var(--t-fg);
-        box-shadow: inset 0 -2px 0 var(--t-accent);
+        font-family: var(--t-font);
+        font-size: 0.75rem;
+      }
+      .reed-term-agents > button:hover,
+      .reed-term-agents > button[data-popup-open] {
+        border-color: var(--t-accent);
       }
       .reed-term-log {
         flex: 1;

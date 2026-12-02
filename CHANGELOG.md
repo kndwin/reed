@@ -4,7 +4,7 @@ Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and
 
 ## Unreleased
 
-- docs: the landing page's agent pane has a Claude Code, Codex and Gemini CLI picker that restyles the terminal, and the hero reads "Conventions as code."
+- docs: the landing page's agent pane has a Claude Code, Codex and Gemini CLI select, with their logos, that restyles the terminal, and the hero reads "Conventions as code."
 
 ## v0.0.11 — 2026-12-02
 

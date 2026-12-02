@@ -2,6 +2,7 @@ import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { CodeBlock } from "../../components/ui/code-block.ts"
 import { FileTree } from "../../components/ui/file-tree.ts"
+import { Select } from "../../components/ui/select.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Text } from "../../components/ui/text.ts"
 import {
@@ -34,11 +35,13 @@ export interface SessionLinks<Msg> {
 
 type Agent = "claude-code" | "codex" | "gemini-cli"
 
-const agents: ReadonlyArray<{ readonly id: Agent; readonly label: string }> = [
-  { id: "claude-code", label: "Claude Code" },
-  { id: "codex", label: "Codex" },
-  { id: "gemini-cli", label: "Gemini CLI" }
+const agents = [
+  { value: "claude-code", label: "Claude Code", icon: "/agents/claude-code.svg" },
+  { value: "codex", label: "Codex", icon: "/agents/codex.svg" },
+  { value: "gemini-cli", label: "Gemini CLI", icon: "/agents/gemini-cli.svg" }
 ]
+
+const isAgent = (value: string | null): value is Agent => agents.some((agent) => agent.value === value)
 
 const getBullet = (entry: SessionEntry): string =>
   Match.value(entry.role).pipe(
@@ -201,19 +204,15 @@ export const Session = <Msg>(
         .children(
           h.div.class("reed-term-bar").children(
             h.span.class("reed-term-lights").attr("aria-hidden", "true").children(h.i, h.i, h.i),
-            h.div
-              .class("reed-term-agents")
-              .attr("role", "group")
-              .attr("aria-label", "Agent")
-              .children(
-                ...agents.map((agent) =>
-                  h.button
-                    .attr("type", "button")
-                    .attr("aria-pressed", ((agent.id === links.state.agent && "true") || "false") as "true" | "false")
-                    .on("click", () => links.pick(agent.id))
-                    .children(agent.label)
-                )
-              )
+            Select(h, {
+              key: `${key}-agent`,
+              label: "Agent",
+              size: "1",
+              class: "reed-term-agents",
+              value: links.state.agent,
+              items: agents,
+              onPick: ({ value }) => (isAgent(value) && links.pick(value)) || undefined
+            })
           ),
           h.div
             .class("reed-term-log")
