@@ -4,6 +4,7 @@ Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and
 
 ## Unreleased
 
+- docs: a File kinds page, on the closed set of kinds every source file belongs to and why it matters
 - build: a `v*` tag must match every package's `version`, or the release stops before publishing
 - build: Renovate config with grouped updates, and an `AGENTS.md` (read by `CLAUDE.md`) for coding agents
 - build: `@kndwin/reed` has a README, homepage and repository, and is at 0.0.9

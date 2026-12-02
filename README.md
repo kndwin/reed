@@ -9,6 +9,7 @@
   <br />
   <a href="https://reed.kndwin.dev"><strong>Docs</strong></a> ·
   <a href="https://reed.kndwin.dev/guide/get-started">Get started</a> ·
+  <a href="https://reed.kndwin.dev/guide/file-kinds">File kinds</a> ·
   <a href="https://reed.kndwin.dev/guide/engines">How a check runs</a>
 </p>
 
@@ -18,6 +19,12 @@ place, and Reed does that job for a codebase.
 A convention is one `*.rule.ts` file in a `+reed/` folder: it describes itself, declares the
 file kinds it introduces, and lists the lints that enforce it. The same object drives oxlint, ast-grep, vitest and a
 dev-server explorer.
+
+Every source file is one of a closed set of **file kinds**, named by its suffix: `cart.pure.ts`, `cart.schema.ts`,
+`cart.build.ts`. The kind says what the file may hold (no globals, a colocated test, how its exports are named), and a
+file of no declared kind, like `helpers.ts`, fails `reed check`. That is the core of reed: a name tells you, a reviewer
+and a coding agent what a file is before anyone opens it. See
+[File kinds](https://reed.kndwin.dev/guide/file-kinds).
 
 A rule folder is flat: one file for the rule, and one file per file kind and per lint it uses.
 

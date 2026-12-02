@@ -222,7 +222,7 @@ const ruleFileKind: Page = {
         },
         {
           _tag: "Text",
-          text: "With `fileKinds.strict`, every source file must be some declared kind. The kind file's name follows the suffix: `.pure.map.ts` lives in `pure-map.rule-file-kind.ts`."
+          text: "With `fileKinds.strict`, every source file must be some declared kind. The kind file's name follows the suffix: `.pure.map.ts` lives in `pure-map.rule-file-kind.ts`. Guide → File kinds explains why the set is closed and how a file gets its kind."
         }
       ]
     },
