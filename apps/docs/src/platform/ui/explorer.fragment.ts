@@ -1,5 +1,5 @@
-import type { Html } from "@effect/ui/html"
-import type { Content } from "@effect/ui/View"
+import type { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import { Match } from "effect"
 import { CodeBlock } from "../../components/ui/code-block.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"
@@ -23,7 +23,7 @@ const TreeNode = <Msg>(
   shown: string | undefined,
   collapsed: ReadonlyArray<string>,
   links: ExplorerLinks<Msg>
-): Content<Msg> =>
+): View.Content<Msg> =>
   Match.value(node.children.length > 0).pipe(
     Match.when(true, () =>
       h.details

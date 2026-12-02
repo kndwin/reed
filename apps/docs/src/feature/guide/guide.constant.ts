@@ -195,7 +195,7 @@ src/feature/cart/cart.pure.ts  pure-files/colocated-test
       blocks: [
         {
           _tag: "Text",
-          text: "The docs app routes with `@effect/ui`, so its `+reed/weft-files/` rule adds a `*.route.ts` kind that exists only under `apps/docs/`: pure, with exports named `…Route`."
+          text: "The docs app routes with Effect UI (`effect/ui`), so its `+reed/weft-files/` rule adds a `*.route.ts` kind that exists only under `apps/docs/`: pure, with exports named `…Route`."
         },
         {
           _tag: "Code",
@@ -525,10 +525,7 @@ const playground: Page = {
       head: ["part", "what it is"],
       rows: [
         ["`server-effect`", "an Effect `HttpApi` over an in-memory store, exporting the API contract"],
-        [
-          "`client-effect-ui`",
-          "an `@effect/ui` component split into parts, calling the server through `HttpApiClient`"
-        ],
+        ["`client-effect-ui`", "an Effect UI component split into parts, calling the server through `HttpApiClient`"],
         ["`apps/example-todo/+reed/`", "the rules only this app needs: `http-api-files` and `service-files`"]
       ]
     }

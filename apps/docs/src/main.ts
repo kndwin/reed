@@ -1,6 +1,6 @@
 import "./platform/theme/reed.theme.ts"
-import { Router } from "@effect/ui"
-import { BrowserHost, BrowserRouter } from "@effect/ui/html"
+import { Router } from "effect/ui"
+import { BrowserHost, BrowserRouter } from "effect/ui/html"
 import { Effect, Layer, Match } from "effect"
 import { App } from "./platform/app/app.component.ts"
 import { AppRoute } from "./platform/app/app.route.ts"

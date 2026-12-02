@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { CodeBlock } from "../../components/ui/code-block.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"

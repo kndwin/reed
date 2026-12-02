@@ -1,8 +1,8 @@
 import type * as Recipe from "@weft/design-system/Recipe"
 import { getRecipeClasses } from "@weft/engine-html-css/Classes"
-import { ToggleGroup as KitToggleGroup } from "@effect/ui-kit/ToggleGroup"
-import type { Html } from "@effect/ui/html"
-import type { Child } from "@effect/ui/View"
+import { ToggleGroup as KitToggleGroup } from "effect/ui/kit"
+import type { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import { Match } from "effect"
 import { ToggleWebRecipe } from "./toggle.component.recipe.web.ts"
 import { ToggleGroupWebRecipe } from "./toggle-group.component.recipe.web.ts"
@@ -25,7 +25,7 @@ export const ToggleGroup = <Msg>(
     readonly disabled?: boolean | undefined
     readonly key?: string | undefined
   }
-): Child<Msg> => {
+): View.Child<Msg> => {
   const classes = getRecipeClasses({ recipe: ToggleGroupWebRecipe, props: {} })
   const item = getRecipeClasses({ recipe: ToggleWebRecipe, props: options })
   return KitToggleGroup(h, {
@@ -49,5 +49,5 @@ export const ToggleGroup = <Msg>(
             group.item({ element: h.button.class(item.root), value: entry.value }).children(entry.label)
           )
         )
-  }) as Child<Msg>
+  }) as View.Child<Msg>
 }

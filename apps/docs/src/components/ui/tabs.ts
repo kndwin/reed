@@ -1,7 +1,7 @@
 import { getRecipeClasses } from "@weft/engine-html-css/Classes"
-import { Tabs as KitTabs } from "@effect/ui-kit/Tabs"
-import type { Html } from "@effect/ui/html"
-import type { Child, Input } from "@effect/ui/View"
+import { Tabs as KitTabs } from "effect/ui/kit"
+import type { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import { Match } from "effect"
 import { TabsWebRecipe } from "./tabs.component.recipe.web.ts"
 
@@ -14,12 +14,12 @@ export const Tabs = <Msg>(
       readonly value: string
       readonly label: string
       readonly disabled?: boolean
-      readonly content: ReadonlyArray<Input<Msg, unknown>>
+      readonly content: ReadonlyArray<View.Input<Msg, unknown>>
     }>
     readonly label?: string | undefined
     readonly key?: string | undefined
   }
-): Child<Msg> => {
+): View.Child<Msg> => {
   const classes = getRecipeClasses({ recipe: TabsWebRecipe, props: {} })
   return KitTabs(h, {
     ...Match.value(options.key).pipe(
@@ -44,5 +44,5 @@ export const Tabs = <Msg>(
             tabs.panel({ element: h.div.class(classes.panel), value })?.children(...content)
           )
         )
-  }) as Child<Msg>
+  }) as View.Child<Msg>
 }

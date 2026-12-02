@@ -1,4 +1,4 @@
-import { Command, Router } from "@effect/ui"
+import { Command, Router } from "effect/ui"
 import { Match } from "effect"
 import { ClearCopiedPageCommand, CopyPageCommand } from "./app.command.ts"
 import type { AppDef } from "./app.component.ts"

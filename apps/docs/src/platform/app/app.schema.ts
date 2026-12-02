@@ -1,4 +1,4 @@
-import { UiSchema } from "@effect/ui"
+import { UiSchema } from "effect/ui"
 import { Schema } from "effect"
 import { PageSchema } from "../content/content.schema.ts"
 import { AppSearchSchema, ModeSchema } from "./app-search.schema.ts"

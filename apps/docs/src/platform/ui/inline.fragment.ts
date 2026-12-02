@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { Text } from "../../components/ui/text.ts"
 import { getInlineParts } from "../content/content.pure.ts"

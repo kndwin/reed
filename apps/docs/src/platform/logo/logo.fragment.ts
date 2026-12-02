@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 
 const threadsPath = "M12 4.5V27.5M20 4.5V27.5"
 

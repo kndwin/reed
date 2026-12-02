@@ -53,7 +53,7 @@ export const ComponentPartsRule = Rule.make({
         title: "a command outside a command file",
         file: "apps/web/client/src/feature/todo/todo-list.update.ts",
         code: `
-          import { Command } from "@effect/ui"
+          import { Command } from "effect/ui"
 
           export class SaveCommand extends Command.Service<SaveCommand>()("todos/Save", {}) {}
         `,

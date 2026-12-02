@@ -1,4 +1,4 @@
-import type { Html } from "@effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { Button, ButtonLink } from "../../components/ui/button.ts"
 import { Layout, LayoutContent, LayoutHeader, LayoutPanel, LayoutSlot } from "../../components/ui/layout.ts"

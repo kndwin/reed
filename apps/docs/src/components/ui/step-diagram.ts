@@ -1,7 +1,7 @@
 import type * as Recipe from "@weft/design-system/Recipe"
 import { getRecipeClasses } from "@weft/engine-html-css/Classes"
-import type { Html } from "@effect/ui/html"
-import type { Child } from "@effect/ui/View"
+import type { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import { Match } from "effect"
 import { StepDiagramWebRecipe } from "./step-diagram.component.recipe.web.ts"
 import { StepDiagramDef } from "./step-diagram.define.ts"
@@ -13,7 +13,7 @@ export type StepDiagramProps = Recipe.Props<typeof StepDiagramWebRecipe>
 
 const StepDiagramImpl = StepDiagramDef.make({ init: () => ({ step: 0 }), update, view })
 
-export const StepDiagram = <Msg>(h: Html.H<Msg>, options: StepDiagramOptions & StepDiagramProps): Child<Msg> =>
+export const StepDiagram = <Msg>(h: Html.H<Msg>, options: StepDiagramOptions & StepDiagramProps): View.Child<Msg> =>
   StepDiagramImpl(h, {
     ...Match.value(options.key).pipe(
       Match.when(undefined, () => ({})),
@@ -30,4 +30,4 @@ export const StepDiagram = <Msg>(h: Html.H<Msg>, options: StepDiagramOptions & S
       extraClass: options.class,
       classes: getRecipeClasses({ recipe: StepDiagramWebRecipe, props: options })
     }
-  }) as Child<Msg>
+  }) as View.Child<Msg>

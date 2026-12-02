@@ -1,6 +1,6 @@
-import { Head, Router, Subscription } from "@effect/ui"
+import { Head, Router, Subscription } from "effect/ui"
 import { Match, Stream } from "effect"
-import { Html, HtmlHead } from "@effect/ui/html"
+import { Html, HtmlHead } from "effect/ui/html"
 import { notFoundTitle, pages } from "./app.constant.ts"
 import { getMode } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"

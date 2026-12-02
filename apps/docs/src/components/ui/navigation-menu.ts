@@ -1,8 +1,8 @@
 import type * as Recipe from "@weft/design-system/Recipe"
 import { getRecipeClasses } from "@weft/engine-html-css/Classes"
-import { NavigationMenu as KitNavigationMenu } from "@effect/ui-kit/NavigationMenu"
-import type { Html } from "@effect/ui/html"
-import type { Child } from "@effect/ui/View"
+import { NavigationMenu as KitNavigationMenu } from "effect/ui/kit"
+import type { Html } from "effect/ui/html"
+import type { View } from "effect/ui"
 import { Match } from "effect"
 import { NavigationMenuWebRecipe } from "./navigation-menu.component.recipe.web.ts"
 
@@ -15,7 +15,7 @@ export const NavigationMenu = <Msg>(
     readonly links: ReadonlyArray<{ readonly href: string; readonly label: string; readonly active?: boolean }>
     readonly key?: string | undefined
   }
-): Child<Msg> => {
+): View.Child<Msg> => {
   const classes = getRecipeClasses({ recipe: NavigationMenuWebRecipe, props: options })
   return KitNavigationMenu(h, {
     ...Match.value(options.key).pipe(
@@ -41,5 +41,5 @@ export const NavigationMenu = <Msg>(
               )
             )
         )
-  }) as Child<Msg>
+  }) as View.Child<Msg>
 }

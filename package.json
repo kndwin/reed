@@ -20,13 +20,13 @@
     "todo:client": "pnpm --filter @reed/example-todo-client-effect-ui dev"
   },
   "devDependencies": {
-    "@effect/platform-bun": "4.1.7",
-    "@effect/vitest": "4.1.7",
+    "@effect/platform-bun": "4.2.0",
+    "@effect/vitest": "4.2.0",
     "@kndwin/reed": "workspace:*",
     "@types/node": "^22.20.7",
     "@types/picomatch": "^4.0.3",
     "bun": "1.4.5",
-    "effect": "4.1.7",
+    "effect": "4.2.0",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.96.0",
     "pkg-pr-new": "0.0.94",

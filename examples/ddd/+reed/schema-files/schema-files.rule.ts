@@ -11,12 +11,12 @@ export const SchemaFilesRule = Rule.make({
     title: "Schema files",
     category: "File kinds",
     summary:
-      "A `*.schema.ts` holds Schemas: the shapes of data, built with `Schema.*`, `Model.*`, or `UiSchema.*` (from `@effect/ui`) for a component's messages. Data types come from them: `typeof XSchema.Type`.",
+      "A `*.schema.ts` holds Schemas: the shapes of data, built with `Schema.*`, `Model.*`, or `UiSchema.*` (from `effect/ui`) for a component's messages. Data types come from them: `typeof XSchema.Type`.",
     points: [
       "Exported Schemas are named `…Schema` (`function-names/schema-suffix`). A type may sit next to its Schema: `export type Size = typeof SizeSchema.Type`.",
       'Schema classes count as Schemas and are named for what they are: errors (`class NotFound extends Schema.TaggedError<NotFound>()(…)`) and models (`class Todo extends Model.Class<Todo>("Todo")(…)`).',
       "Exports are Schemas, Schema classes and types only (`only-schemas`). A recursive shape is declared as a type next to its Schema. A function goes in a `*.pure.ts`; a plain value in a `*.constant.ts`.",
-      "Imports come from `effect` (and `effect/*`), `@effect/ui`, another `*.schema.ts`, a `*.route.ts` (a route is a Schema, so a model can hold one), or a package's schema export, named `…-schema`, `…Schema` or `schema` (`imports`). A schema never pulls in runtime or UI code.",
+      "Imports come from `effect` (and `effect/*`, such as `effect/ui`), another `*.schema.ts`, a `*.route.ts` (a route is a Schema, so a model can hold one), or a package's schema export, named `…-schema`, `…Schema` or `schema` (`imports`). A schema never pulls in runtime or UI code.",
       "Exported functions in a `*.pure.ts` take their input as one of these Schema types (`pure-files`).",
       "It is a data module, so `pure-files` applies. It has no logic of its own, so it needs no test; the code that decodes with it is tested."
     ],

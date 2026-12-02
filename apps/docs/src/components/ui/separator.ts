@@ -1,7 +1,7 @@
 import type * as Recipe from "@weft/design-system/Recipe"
 import { getRecipeClasses } from "@weft/engine-html-css/Classes"
-import { Separator as KitSeparator } from "@effect/ui-kit/Separator"
-import type { Html } from "@effect/ui/html"
+import { Separator as KitSeparator } from "effect/ui/kit"
+import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { SeparatorBaseRecipe } from "./separator.component.recipe.ts"
 
@@ -12,7 +12,7 @@ export const Separator = <Msg>(h: Html.H<Msg>, options: SeparatorProps & { reado
     element: h.div.attr(
       "role",
       Match.value(options.decorative).pipe(
-        Match.when(true, () => "none"),
+        Match.when(true, () => "none" as const),
         Match.orElse(() => undefined)
       )
     ),
