@@ -4,6 +4,8 @@ Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and
 
 ## Unreleased
 
+## v0.0.11 — 2026-12-02
+
 - build: Effect 4.2. Effect UI now comes from `effect/ui`, `effect/ui/html` and `effect/ui/kit`, so the `@effect/ui` and `@effect/ui-kit` previews are gone; the `schema-files` rule names `effect/ui` instead of `@effect/ui`
 - docs: the landing page replays an agent session on the todo example: its first try adds a file of no kind and a service that queries the database, `reed check` names both, and the fix passes. It plays by itself in a terminal-style agent pane, applying each edit as a diff and popping up the failed check; hovering or focusing a step replays it. Files sit in a collapsible tree (Weft's File Tree), with the code in the middle
 - docs: an Examples tab: real workspaces for an effect-ui client, a server with services and repos, and a DDD server, in a file explorer where clicking a file shows its code. CI checks them with `reed check` and `reed test`
