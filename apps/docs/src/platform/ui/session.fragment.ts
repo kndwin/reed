@@ -6,6 +6,7 @@ import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Text } from "../../components/ui/text.ts"
 import {
   getDemoStep,
+  getExpanded,
   getSessionFile,
   getSessionFolders,
   getSessionTag,
@@ -17,7 +18,7 @@ import { Inline } from "./inline.fragment.ts"
 export interface SessionLinks<Msg> {
   readonly step: string | undefined
   readonly file: string | undefined
-  readonly collapsed: ReadonlyArray<string>
+  readonly folders: { readonly [path: string]: boolean }
   readonly href: (step: string) => string
   readonly press: (step: string) => Msg
   readonly toggle: (event: { readonly path: string; readonly open: boolean }) => Msg
@@ -95,7 +96,12 @@ export const Session = <Msg>(
           FileTree(h, {
             label: "Files in the todo app",
             nodes: getSessionTree({ files: entry.files }),
-            expanded: getSessionFolders({ files: entry.files }).filter((folder) => !links.collapsed.includes(folder)),
+            expanded: getExpanded({
+              folders: getSessionFolders({ files: entry.files }),
+              overrides: links.folders,
+              closed: [],
+              shown: undefined
+            }),
             selected: shown?.path,
             onToggle: links.toggle,
             onSelect: links.select

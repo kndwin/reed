@@ -21,14 +21,7 @@ export const update = (def: typeof AppDef) =>
     ChangedSystemMode: ($, { mode }) => $.evolve({ system: mode }),
     PressedDemoStep: ($, { step }) =>
       $.run(Router.patchSearch(AppRoute, $.model.route, { step, file: undefined }).pipe(Command.asNoop)),
-    ToggledSessionFolder: ($, { path, open }) =>
-      $.evolve({
-        collapsed: (collapsed) =>
-          Match.value(open).pipe(
-            Match.when(true, () => collapsed.filter((folder) => folder !== path)),
-            Match.orElse(() => [...collapsed, path])
-          )
-      }),
+    ToggledFolder: ($, { path, open }) => $.evolve({ folders: (folders) => ({ ...folders, [path]: open }) }),
     PressedSessionFile: ($, { path }) =>
       $.run(Router.patchSearch(AppRoute, $.model.route, { file: path }).pipe(Command.asNoop)),
     PressedExplorerFile: ($, { file }) =>

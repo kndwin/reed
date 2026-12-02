@@ -11,7 +11,7 @@ export const AppModelSchema = Schema.Struct({
   menu: Schema.Boolean,
   copied: Schema.Boolean,
   system: ModeSchema,
-  collapsed: Schema.Array(Schema.String)
+  folders: Schema.Record(Schema.String, Schema.Boolean)
 })
 export type AppModel = typeof AppModelSchema.Type
 
@@ -26,7 +26,7 @@ export const AppMessageSchema = UiSchema.TaggedEnum({
   ClearedCopiedPage: {},
   PressedExplorerFile: { file: Schema.String },
   PressedDemoStep: { step: Schema.String },
-  ToggledSessionFolder: { path: Schema.String, open: Schema.Boolean },
+  ToggledFolder: { path: Schema.String, open: Schema.Boolean },
   PressedSessionFile: { path: Schema.String }
 })
 

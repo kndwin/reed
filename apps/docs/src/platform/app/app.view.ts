@@ -152,18 +152,18 @@ const HeroHeader = (h: H, model: AppModel, hero: Hero) =>
 
 const getExplorerLinks = (model: AppModel) => ({
   chosen: model.route.search.file,
-  href: (file: string) => AppRoute.print({ ...model.route, search: { ...model.route.search, file } } as AppRoute),
-  press: (file: string) => Msg.PressedExplorerFile({ file })
+  folders: model.folders,
+  press: (file: string) => Msg.PressedExplorerFile({ file }),
+  toggle: ({ path, open }: { readonly path: string; readonly open: boolean }) => Msg.ToggledFolder({ path, open })
 })
 
 const getSessionLinks = (model: AppModel) => ({
   step: model.route.search.step,
   file: model.route.search.file,
-  collapsed: model.collapsed,
+  folders: model.folders,
   href: (step: string) => AppRoute.print({ ...model.route, search: { ...model.route.search, step } } as AppRoute),
   press: (step: string) => Msg.PressedDemoStep({ step }),
-  toggle: ({ path, open }: { readonly path: string; readonly open: boolean }) =>
-    Msg.ToggledSessionFolder({ path, open }),
+  toggle: ({ path, open }: { readonly path: string; readonly open: boolean }) => Msg.ToggledFolder({ path, open }),
   select: ({ path }: { readonly path: string }) => Msg.PressedSessionFile({ path })
 })
 

@@ -39,11 +39,7 @@ export const Blocks = <Msg>(
   h: Html.H<Msg>,
   key: string,
   blocks: ReadonlyArray<Block>,
-  links: ExplorerLinks<Msg> = {
-    chosen: undefined,
-    href: (path) => `?file=${encodeURIComponent(path)}`,
-    press: undefined
-  },
+  links: ExplorerLinks<Msg>,
   session: SessionLinks<Msg> | undefined = undefined
 ) =>
   blocks.map((block, index) =>

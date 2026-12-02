@@ -2,6 +2,9 @@ import { describe, expect, it } from "@effect/vitest"
 import {
   getAreaPages,
   getDemoStep,
+  getExpanded,
+  getFolderPaths,
+  getWeftTree,
   getSessionFile,
   getSessionTree,
   getExplorerFile,
@@ -185,5 +188,39 @@ describe("getSessionFile", () => {
     const shown = ["b.ts", "gone.ts", undefined].map((chosen) => getSessionFile({ entry, chosen })?.path)
     // Assert
     expect(shown).toEqual(["b.ts", "a.ts", "a.ts"])
+  })
+})
+
+describe("getWeftTree", () => {
+  it("turns a file tree into File Tree nodes, tagging files with their kind", () => {
+    // Arrange
+    const files = [{ path: "src/a.pure.ts", code: "", language: "ts" as const, kind: "pure" }]
+    const nodes = getFileTree({ paths: ["src/a.pure.ts"] })
+    // Act
+    const tree = getWeftTree({ nodes, files })
+    // Assert
+    expect(tree).toEqual([{ name: "src", children: [{ name: "a.pure.ts", tag: "pure" }] }])
+  })
+})
+
+describe("getFolderPaths", () => {
+  it("lists every folder, nested ones included", () => {
+    // Arrange
+    const nodes = getFileTree({ paths: ["a/b/c.ts", "a/d.ts", "e.ts"] })
+    // Act
+    const folders = getFolderPaths({ nodes })
+    // Assert
+    expect(folders).toEqual(["a", "a/b"])
+  })
+})
+
+describe("getExpanded", () => {
+  it("opens folders unless closed by default, keeps the shown file's folders open, and lets a toggle win", () => {
+    // Arrange
+    const folders = ["a", "b", "c", "d"]
+    // Act
+    const expanded = getExpanded({ folders, overrides: { d: false }, closed: ["b", "c"], shown: "c/x.ts" })
+    // Assert
+    expect(expanded).toEqual(["a", "c"])
   })
 })

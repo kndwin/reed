@@ -188,3 +188,17 @@ export const NeighboursInputSchema = Schema.Struct({ pages: Schema.Array(PageSch
 export const BlockInputSchema = Schema.Struct({ block: BlockSchema })
 
 export const PageInputSchema = Schema.Struct({ page: PageSchema })
+
+export const WeftTreeInputSchema = Schema.Struct({
+  nodes: Schema.Array(FileTreeNodeSchema),
+  files: Schema.Array(ExplorerFileSchema)
+})
+
+export const FolderPathsInputSchema = Schema.Struct({ nodes: Schema.Array(FileTreeNodeSchema) })
+
+export const ExpandedInputSchema = Schema.Struct({
+  folders: Schema.Array(Schema.String),
+  overrides: Schema.Record(Schema.String, Schema.Boolean),
+  closed: Schema.Array(Schema.String),
+  shown: Schema.UndefinedOr(Schema.String)
+})

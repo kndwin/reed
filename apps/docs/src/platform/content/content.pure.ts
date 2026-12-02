@@ -3,6 +3,9 @@ import type { FileTreeNode as WeftFileTreeNode } from "../../components/ui/file-
 import type {
   AreaPagesInputSchema,
   DemoStepInputSchema,
+  ExpandedInputSchema,
+  FolderPathsInputSchema,
+  WeftTreeInputSchema,
   ExplorerFile,
   ExplorerSelectionInputSchema,
   FileTreeInputSchema,
@@ -89,3 +92,26 @@ export const getSessionTree = ({ files }: typeof SessionFilesInputSchema.Type): 
 
 export const getSessionFile = ({ entry, chosen }: typeof SessionOpenInputSchema.Type): SessionFile | undefined =>
   entry.files.find((file) => file.path === chosen) ?? entry.files.find((file) => file.path === entry.open)
+
+export const getWeftTree = ({ nodes, files }: typeof WeftTreeInputSchema.Type): ReadonlyArray<WeftFileTreeNode> =>
+  nodes.map((node) =>
+    Match.value(node.children.length > 0).pipe(
+      Match.when(true, () => ({ name: node.name, children: getWeftTree({ nodes: node.children, files }) })),
+      Match.orElse(() => ({ name: node.name, tag: files.find((file) => file.path === node.path)?.kind }))
+    )
+  )
+
+export const getFolderPaths = ({ nodes }: typeof FolderPathsInputSchema.Type): ReadonlyArray<string> =>
+  nodes
+    .filter((node) => node.children.length > 0)
+    .flatMap((node) => [node.path, ...getFolderPaths({ nodes: node.children })])
+
+export const getExpanded = ({
+  folders,
+  overrides,
+  closed,
+  shown
+}: typeof ExpandedInputSchema.Type): ReadonlyArray<string> =>
+  folders.filter(
+    (folder) => overrides[folder] ?? (!closed.includes(folder) || shown?.startsWith(`${folder}/`) === true)
+  )
