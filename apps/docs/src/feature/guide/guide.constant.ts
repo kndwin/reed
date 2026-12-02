@@ -1,4 +1,5 @@
 import type { Page } from "../../platform/content/content.schema.ts"
+import { layoutsPage } from "./layouts.constant.ts"
 
 const root = "../../../../../"
 
@@ -245,6 +246,10 @@ src/feature/cart/cart.pure.ts  pure-files/colocated-test
             "Add it to a rule's `fileKinds`, and write the rule's description and examples: they're what people read about the kind.",
             "Put the rule in the `+reed/` of the folder the kind belongs to, so it doesn't leak into the rest of the repo."
           ]
+        },
+        {
+          _tag: "Text",
+          text: "Example layouts shows whole sets of folders and kinds: an effect-ui client, a server with services and repos, and a server with DDD layers."
         }
       ]
     }
@@ -744,6 +749,7 @@ export const guidePages: ReadonlyArray<Page> = [
   getStarted,
   playground,
   fileKinds,
+  layoutsPage,
   folders,
   engines,
   writingRule,
