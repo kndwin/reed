@@ -1,5 +1,4 @@
 import type { Page } from "../../platform/content/content.schema.ts"
-import { layoutsPage } from "./layouts.constant.ts"
 
 const root = "../../../../../"
 
@@ -249,7 +248,7 @@ src/feature/cart/cart.pure.ts  pure-files/colocated-test
         },
         {
           _tag: "Text",
-          text: "Example layouts shows whole sets of folders and kinds: an effect-ui client, a server with services and repos, and a server with DDD layers."
+          text: "The Examples tab has whole workspaces to click through: an effect-ui client, a server with services and repos, and a server with DDD layers."
         }
       ]
     }
@@ -749,7 +748,6 @@ export const guidePages: ReadonlyArray<Page> = [
   getStarted,
   playground,
   fileKinds,
-  layoutsPage,
   folders,
   engines,
   writingRule,

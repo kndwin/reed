@@ -38,6 +38,42 @@ export const CodeBlockSchema = Schema.TaggedStruct("Code", {
   language: LanguageSchema
 })
 export const FilesBlockSchema = Schema.TaggedStruct("Files", { files: Schema.Array(CodeFileSchema) })
+
+export const ExplorerFileSchema = Schema.Struct({
+  path: Schema.String,
+  code: Schema.String,
+  language: LanguageSchema,
+  kind: Schema.optionalKey(Schema.String),
+  note: Schema.optionalKey(Schema.String)
+})
+export type ExplorerFile = typeof ExplorerFileSchema.Type
+
+export const ExplorerBlockSchema = Schema.TaggedStruct("Explorer", {
+  title: Schema.String,
+  files: Schema.Array(ExplorerFileSchema),
+  open: Schema.String,
+  collapsed: Schema.Array(Schema.String)
+})
+
+export interface FileTreeNode {
+  readonly name: string
+  readonly path: string
+  readonly children: ReadonlyArray<FileTreeNode>
+}
+
+export const FileTreeNodeSchema: Schema.Codec<FileTreeNode> = Schema.Struct({
+  name: Schema.String,
+  path: Schema.String,
+  children: Schema.Array(Schema.suspend((): Schema.Codec<FileTreeNode> => FileTreeNodeSchema))
+})
+
+export const FileTreeInputSchema = Schema.Struct({ paths: Schema.Array(Schema.String) })
+
+export const ExplorerSelectionInputSchema = Schema.Struct({
+  files: Schema.Array(ExplorerFileSchema),
+  open: Schema.String,
+  chosen: Schema.UndefinedOr(Schema.String)
+})
 export const EntriesBlockSchema = Schema.TaggedStruct("Entries", { entries: Schema.Array(EntrySchema) })
 export const ExamplesBlockSchema = Schema.TaggedStruct("Examples", { examples: Schema.Array(ExampleSchema) })
 export const DiagramBlockSchema = Schema.TaggedStruct("Diagram", {
@@ -59,14 +95,15 @@ export const BlockSchema = Schema.Union([
   FilesBlockSchema,
   EntriesBlockSchema,
   ExamplesBlockSchema,
-  DiagramBlockSchema
+  DiagramBlockSchema,
+  ExplorerBlockSchema
 ])
 export type Block = typeof BlockSchema.Type
 
 export const PageSectionSchema = Schema.Struct({ heading: Schema.String, blocks: Schema.Array(BlockSchema) })
 export type PageSection = typeof PageSectionSchema.Type
 
-export const AreaSchema = Schema.Literals(["Guide", "Rules", "Reference"])
+export const AreaSchema = Schema.Literals(["Guide", "Examples", "Rules", "Reference"])
 export type Area = typeof AreaSchema.Type
 
 export const HeroActionSchema = Schema.Struct({

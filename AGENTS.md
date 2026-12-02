@@ -8,6 +8,8 @@ Reed is conventions as code: `+reed/` folders whose rules lint and test themselv
   copies, `bin/reed.ts` the CLI.
 - `apps/docs`: the docs at https://reed.kndwin.dev, built with Weft and `@effect/ui`.
 - `apps/example-todo`: a todo app (`server-effect`, `client-effect-ui`) the rules run over.
+- `examples/`: whole workspaces shown in the docs' Examples tab, each with its own `reed.config.ts`. `pnpm test:examples`
+  runs `reed check` and `reed test` in each, and fails if a registry rule copied into one differs from `registry/`.
 - `+reed/`: the rules this repo checks itself with. Its shared rules equal `packages/reed/registry/`: change the
   registry, then copy the rule back with `pnpm reed add <rule> --force`.
 

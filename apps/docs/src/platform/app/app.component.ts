@@ -48,6 +48,7 @@ export const App = AppDef.make({
       AppRoute.match(model.route, {
         Home: () => "reed · conventions as code",
         Guide: ({ params }) => getTitle(params.id),
+        Example: ({ params }) => getTitle(params.id),
         Rule: ({ params }) => getTitle(params.id),
         Reference: ({ params }) => getTitle(params.id),
         NotFound: () => notFoundTitle

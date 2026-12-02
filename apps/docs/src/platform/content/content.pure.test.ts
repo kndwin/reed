@@ -1,5 +1,12 @@
 import { describe, expect, it } from "@effect/vitest"
-import { getAreaPages, getInlineParts, getNeighbours, getSections } from "./content.pure.ts"
+import {
+  getAreaPages,
+  getExplorerFile,
+  getFileTree,
+  getInlineParts,
+  getNeighbours,
+  getSections
+} from "./content.pure.ts"
 import type { Area, Page } from "./content.schema.ts"
 
 const page = (id: string, area: Area, section: string): Page => ({
@@ -71,5 +78,49 @@ describe("getNeighbours", () => {
     expect([first.previous?.id, first.next?.id]).toEqual([undefined, "b"])
     expect([middle.previous?.id, middle.next?.id]).toEqual(["a", "c"])
     expect([last.previous?.id, last.next?.id]).toEqual(["b", undefined])
+  })
+})
+
+describe("getFileTree", () => {
+  it("nests paths into folders, folders first", () => {
+    // Arrange
+    const paths = ["reed.config.ts", "src/main.ts", "src/feature/a/a.pure.ts"]
+    // Act
+    const tree = getFileTree({ paths })
+    // Assert
+    expect(tree).toEqual([
+      {
+        name: "src",
+        path: "src",
+        children: [
+          {
+            name: "feature",
+            path: "src/feature",
+            children: [
+              {
+                name: "a",
+                path: "src/feature/a",
+                children: [{ name: "a.pure.ts", path: "src/feature/a/a.pure.ts", children: [] }]
+              }
+            ]
+          },
+          { name: "main.ts", path: "src/main.ts", children: [] }
+        ]
+      },
+      { name: "reed.config.ts", path: "reed.config.ts", children: [] }
+    ])
+  })
+})
+
+describe("getExplorerFile", () => {
+  it("shows the chosen file, else the block's open file", () => {
+    // Arrange
+    const files = ["a.ts", "b.ts"].map((path) => ({ path, code: path, language: "ts" as const }))
+    // Act
+    const shown = ["b.ts", "missing.ts", undefined].map(
+      (chosen) => getExplorerFile({ files, open: "a.ts", chosen })?.path
+    )
+    // Assert
+    expect(shown).toEqual(["b.ts", "a.ts", "a.ts"])
   })
 })

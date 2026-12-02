@@ -4,7 +4,7 @@ Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and
 
 ## Unreleased
 
-- docs: Example layouts, with the folders and kinds for an effect-ui client, a server with services and repos, and a DDD server
+- docs: an Examples tab: real workspaces for an effect-ui client, a server with services and repos, and a DDD server, in a file explorer where clicking a file shows its code. CI checks them with `reed check` and `reed test`
 - docs: a File kinds page, on the closed set of kinds every source file belongs to and why it matters
 - build: a `v*` tag must match every package's `version`, or the release stops before publishing
 - build: Renovate config with grouped updates, and an `AGENTS.md` (read by `CLAUDE.md`) for coding agents

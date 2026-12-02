@@ -4,7 +4,8 @@ export const ModeSchema = Schema.Literals(["light", "dark"])
 export type Mode = typeof ModeSchema.Type
 
 export const AppSearchSchema = Schema.Struct({
-  mode: Schema.optionalKey(ModeSchema)
+  mode: Schema.optionalKey(ModeSchema),
+  file: Schema.optionalKey(Schema.String)
 })
 export type AppSearch = typeof AppSearchSchema.Type
 

@@ -24,6 +24,31 @@
           overflow: hidden;
         }
       }
+      .reed-explorer summary {
+        list-style: none;
+      }
+      .reed-explorer summary::-webkit-details-marker {
+        display: none;
+      }
+      .reed-explorer summary::before {
+        content: "▸";
+        display: inline-block;
+        width: 0.75rem;
+        color: var(--gray-9);
+      }
+      .reed-explorer details[open] > summary::before {
+        content: "▾";
+      }
+      .reed-explorer a:hover {
+        background: var(--gray-3);
+      }
+      @media (max-width: 47.99rem) {
+        .reed-explorer > nav {
+          position: static !important;
+          max-height: 20rem !important;
+          max-width: none !important;
+        }
+      }
     </style>
   </head>
   <body style="margin: 0">
