@@ -24,11 +24,6 @@ const systemModes = Stream.suspend(() =>
   Stream.fromEventListener<MediaQueryListEvent>(globalThis.matchMedia("(prefers-color-scheme: dark)"), "change")
 ).pipe(Stream.map((event) => AppMessageSchema.ChangedSystemMode({ mode: getModeOf(event.matches) })))
 
-const demoTicks = Stream.tick("4 seconds").pipe(
-  Stream.drop(1),
-  Stream.map(() => AppMessageSchema.TickedDemo())
-)
-
 export const AppDef = Html.component({
   name: "App",
   props: AppPropsSchema,
@@ -37,18 +32,11 @@ export const AppDef = Html.component({
 })
 
 export const App = AppDef.make({
-  init: ($) => ({
-    route: $.props.route,
-    menu: false,
-    copied: false,
-    system: $.props.initialSystem,
-    playing: $.props.route._tag === "Home" && $.props.route.search.step === undefined
-  }),
+  init: ($) => ({ route: $.props.route, menu: false, copied: false, system: $.props.initialSystem }),
   update: update(AppDef),
   subscriptions: AppDef.subscriptions(({ model }) => [
     Router.subscription(AppRoute, model.route, (route) => AppMessageSchema.ChangedRoute({ route })),
-    Subscription.make("system-mode", systemModes),
-    model.playing && model.route._tag === "Home" && Subscription.make("demo-ticks", demoTicks)
+    Subscription.make("system-mode", systemModes)
   ]),
   head: ({ model }) => [
     HtmlHead.meta({

@@ -44,13 +44,7 @@ export const Blocks = <Msg>(
     href: (path) => `?file=${encodeURIComponent(path)}`,
     press: undefined
   },
-  demo: DemoLinks<Msg> = {
-    chosen: undefined,
-    href: (step) => `?step=${step}`,
-    press: undefined,
-    playing: false,
-    toggle: undefined
-  }
+  demo: DemoLinks<Msg> = { chosen: undefined, href: (step) => `?step=${step}`, press: undefined }
 ) =>
   blocks.map((block, index) =>
     Match.value(block).pipe(

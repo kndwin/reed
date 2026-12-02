@@ -10,8 +10,7 @@ export const AppModelSchema = Schema.Struct({
   route: AppRoute,
   menu: Schema.Boolean,
   copied: Schema.Boolean,
-  system: ModeSchema,
-  playing: Schema.Boolean
+  system: ModeSchema
 })
 export type AppModel = typeof AppModelSchema.Type
 
@@ -25,9 +24,7 @@ export const AppMessageSchema = UiSchema.TaggedEnum({
   CopyPageFailed: {},
   ClearedCopiedPage: {},
   PressedExplorerFile: { file: Schema.String },
-  PressedDemoStep: { step: Schema.String },
-  PressedDemoPlay: {},
-  TickedDemo: {}
+  PressedDemoStep: { step: Schema.String }
 })
 
 export const RouteInputSchema = Schema.Struct({ route: AppRoute })
