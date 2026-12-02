@@ -2,7 +2,8 @@ import { Command, Router } from "@effect/ui"
 import { Match } from "effect"
 import { ClearCopiedPageCommand, CopyPageCommand } from "./app.command.ts"
 import type { AppDef } from "./app.component.ts"
-import { getMode, getOtherMode } from "./app.pure.ts"
+import { getMode, getOtherMode, getRoutePage } from "./app.pure.ts"
+import { getNextDemoStep } from "../content/content.pure.ts"
 import { getPageMarkdown } from "../markdown/markdown.pure.ts"
 import { AppRoute } from "./app.route.ts"
 
@@ -19,7 +20,16 @@ export const update = (def: typeof AppDef) =>
     CopyPageFailed: ($) => $.model,
     ClearedCopiedPage: ($) => $.evolve({ copied: false }),
     ChangedSystemMode: ($, { mode }) => $.evolve({ system: mode }),
-    PressedDemoStep: ($, { step }) => $.run(Router.patchSearch(AppRoute, $.model.route, { step }).pipe(Command.asNoop)),
+    PressedDemoStep: ($, { step }) =>
+      $.evolve({ playing: false }).run(Router.patchSearch(AppRoute, $.model.route, { step }).pipe(Command.asNoop)),
+    PressedDemoPlay: ($) => $.evolve({ playing: (playing) => !playing }),
+    TickedDemo: ($) =>
+      Match.value(
+        getNextDemoStep({ page: getRoutePage({ route: $.model.route }), chosen: $.model.route.search.step })
+      ).pipe(
+        Match.when(undefined, () => $.model),
+        Match.orElse((step) => $.run(Router.patchSearch(AppRoute, $.model.route, { step }).pipe(Command.asNoop)))
+      ),
     PressedExplorerFile: ($, { file }) =>
       $.run(Router.patchSearch(AppRoute, $.model.route, { file }).pipe(Command.asNoop)),
     PressedMode: ($) => {

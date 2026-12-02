@@ -2,7 +2,9 @@ import { describe, expect, it } from "@effect/vitest"
 import {
   getAreaPages,
   getDemoFolders,
+  getDemoResult,
   getDemoStep,
+  getNextDemoStep,
   getExplorerFile,
   getFileTree,
   getInlineParts,
@@ -149,5 +151,41 @@ describe("getDemoFolders", () => {
       ["a", ["a/x.ts", "a/z.ts"]],
       ["b", ["b/y.ts"]]
     ])
+  })
+})
+
+describe("getDemoResult", () => {
+  it("counts the findings on the output's last line", () => {
+    // Arrange
+    const outputs = [
+      "0 finding(s) from 9 rules",
+      "a.ts  x/y  msg\n1 finding(s) from 9 rules",
+      "a\nb\n2 finding(s) from 9 rules"
+    ]
+    // Act
+    const results = outputs.map((output) => getDemoResult({ output }))
+    // Assert
+    expect(results).toEqual(["0 findings", "1 finding", "2 findings"])
+  })
+})
+
+describe("getNextDemoStep", () => {
+  it("moves to the next step of the page's demo, and wraps", () => {
+    // Arrange
+    const step = {
+      title: "t",
+      clip: "c",
+      caption: "",
+      files: [],
+      code: { name: "a.ts", code: "", language: "ts" as const },
+      output: "",
+      clean: true
+    }
+    const demo = { ...page("home", "Guide", "Start"), intro: [{ _tag: "Demo" as const, steps: [step, step, step] }] }
+    // Act
+    const next = [undefined, "2", "3"].map((chosen) => getNextDemoStep({ page: demo, chosen }))
+    // Assert
+    expect(next).toEqual(["2", "3", "1"])
+    expect(getNextDemoStep({ page: page("other", "Guide", "Start"), chosen: undefined })).toBe(undefined)
   })
 })

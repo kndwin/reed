@@ -159,7 +159,9 @@ const getExplorerLinks = (model: AppModel) => ({
 const getDemoLinks = (model: AppModel) => ({
   chosen: model.route.search.step,
   href: (step: string) => AppRoute.print({ ...model.route, search: { ...model.route.search, step } } as AppRoute),
-  press: (step: string) => Msg.PressedDemoStep({ step })
+  press: (step: string) => Msg.PressedDemoStep({ step }),
+  playing: model.playing,
+  toggle: Msg.PressedDemoPlay()
 })
 
 const Content = (h: H, model: AppModel, page: Page | undefined) =>

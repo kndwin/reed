@@ -2,6 +2,8 @@ import type {
   AreaPagesInputSchema,
   DemoFolder,
   DemoFoldersInputSchema,
+  DemoNextInputSchema,
+  DemoOutputInputSchema,
   DemoStepInputSchema,
   ExplorerFile,
   ExplorerSelectionInputSchema,
@@ -66,3 +68,16 @@ export const getDemoFolders = ({ files }: typeof DemoFoldersInputSchema.Type): R
     folder,
     files: files.filter((file) => file.path.split("/").slice(0, -1).join("/") === folder)
   }))
+
+export const getDemoResult = ({ output }: typeof DemoOutputInputSchema.Type): string => {
+  const count = Number.parseInt(output.split("\n").at(-1) ?? "", 10) || 0
+  return `${count} finding${(count !== 1 && "s") || ""}`
+}
+
+export const getNextDemoStep = ({ page, chosen }: typeof DemoNextInputSchema.Type): string | undefined => {
+  const demo = [...(page?.intro ?? []), ...(page?.sections ?? []).flatMap((section) => section.blocks)].find(
+    (block) => block._tag === "Demo"
+  )
+  const count = (demo?._tag === "Demo" && demo.steps.length) || 0
+  return (count > 0 && String(((getDemoStep({ count, chosen }) + 1) % count) + 1)) || undefined
+}

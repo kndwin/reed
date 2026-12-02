@@ -45,6 +45,7 @@ export const landingDemo: Block = {
   steps: [
     {
       title: "Every file has a kind",
+      clip: "todo app",
       caption:
         "A todo app, server and client. Each file's suffix is its kind, and a rule declares what each kind may hold: a `*.view.ts` is pure, a `*.service.ts` is one `Context.Service`.",
       files: [kept(`${server}/todo.service.ts`, "service"), ...serverFiles, ...clientFiles],
@@ -58,6 +59,7 @@ export const landingDemo: Block = {
     },
     {
       title: "Add a file reed doesn't know",
+      clip: "+ todo.db.ts",
       caption:
         "Someone moves the SQL into `todo.db.ts`. No rule says what a `*.db.ts` is, so it fails the check: there's no file for things that don't fit.",
       files: [
@@ -73,6 +75,7 @@ export const landingDemo: Block = {
     },
     {
       title: "Declare a new kind",
+      clip: "+ repo kind",
       caption:
         "Data access deserves a name, so declare it. A few lines make `*.repo.ts` a kind, with exports named `…Repo`. Rename the file to `todo.repo.ts` and the check passes.",
       files: [
@@ -89,6 +92,7 @@ export const landingDemo: Block = {
     },
     {
       title: "Let a lint read it",
+      clip: "+ db-in-repos lint",
       caption:
         "Now that repos are a kind, a lint can say what only they may do. `todo.service.ts` still queries the database itself, and it's caught.",
       files: [

@@ -69,6 +69,7 @@ export type DemoFolder = typeof DemoFolderSchema.Type
 
 export const DemoStepSchema = Schema.Struct({
   title: Schema.String,
+  clip: Schema.String,
   caption: Schema.String,
   files: Schema.Array(DemoFileSchema),
   code: CodeFileSchema,
@@ -80,6 +81,8 @@ export type DemoStep = typeof DemoStepSchema.Type
 export const DemoBlockSchema = Schema.TaggedStruct("Demo", { steps: Schema.Array(DemoStepSchema) })
 
 export const DemoStepInputSchema = Schema.Struct({ count: Schema.Number, chosen: Schema.UndefinedOr(Schema.String) })
+
+export const DemoOutputInputSchema = Schema.Struct({ output: Schema.String })
 
 export const DemoFoldersInputSchema = Schema.Struct({ files: Schema.Array(DemoFileSchema) })
 
@@ -176,3 +179,8 @@ export const NeighboursInputSchema = Schema.Struct({ pages: Schema.Array(PageSch
 export const BlockInputSchema = Schema.Struct({ block: BlockSchema })
 
 export const PageInputSchema = Schema.Struct({ page: PageSchema })
+
+export const DemoNextInputSchema = Schema.Struct({
+  page: Schema.UndefinedOr(PageSchema),
+  chosen: Schema.UndefinedOr(Schema.String)
+})
