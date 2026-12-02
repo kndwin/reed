@@ -158,11 +158,10 @@ const getExplorerLinks = (model: AppModel) => ({
 })
 
 const getSessionLinks = (model: AppModel) => ({
-  step: model.route.search.step,
-  file: model.route.search.file,
+  state: model.session,
   folders: model.folders,
-  href: (step: string) => AppRoute.print({ ...model.route, search: { ...model.route.search, step } } as AppRoute),
-  press: (step: string) => Msg.PressedDemoStep({ step }),
+  hover: (step: number) => Msg.HoveredSessionEntry({ step }),
+  leave: Msg.LeftSession(),
   toggle: ({ path, open }: { readonly path: string; readonly open: boolean }) => Msg.ToggledFolder({ path, open }),
   select: ({ path }: { readonly path: string }) => Msg.PressedSessionFile({ path })
 })

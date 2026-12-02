@@ -10,12 +10,14 @@ const initialSystem = Match.value(globalThis.matchMedia("(prefers-color-scheme: 
   Match.orElse(() => "light" as const)
 )
 
+const reducedMotion = globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches
+
 const root = document.getElementById("root")
 
 if (root !== null) {
   BrowserHost.mount(
     App,
-    Effect.map(Router.props(AppRoute), (props) => ({ ...props, initialSystem })),
+    Effect.map(Router.props(AppRoute), (props) => ({ ...props, initialSystem, reducedMotion })),
     root
   ).pipe(Layer.provide(BrowserRouter.layer({ routes: AppRoute })), Layer.launch, Effect.runFork)
 }

@@ -55,7 +55,7 @@ export const ExplorerBlockSchema = Schema.TaggedStruct("Explorer", {
   collapsed: Schema.Array(Schema.String)
 })
 
-export const SessionFileStateSchema = Schema.Literals(["kept", "added", "changed", "flagged"])
+export const SessionFileStateSchema = Schema.Literals(["kept", "added", "changed", "flagged", "deleted"])
 
 export const LineMarkSchema = Schema.Literals(["added", "removed", "highlighted"])
 
@@ -93,7 +93,40 @@ export const SessionOpenInputSchema = Schema.Struct({
   chosen: Schema.UndefinedOr(Schema.String)
 })
 
-export const DemoStepInputSchema = Schema.Struct({ count: Schema.Number, chosen: Schema.UndefinedOr(Schema.String) })
+export const LineDiffInputSchema = Schema.Struct({ before: Schema.String, after: Schema.String })
+
+export const DiffLineSchema = Schema.Struct({ text: Schema.String, mark: Schema.UndefinedOr(LineMarkSchema) })
+export type DiffLine = typeof DiffLineSchema.Type
+
+export const SessionFrameInputSchema = Schema.Struct({
+  entries: Schema.Array(SessionEntrySchema),
+  step: Schema.Number,
+  chosen: Schema.UndefinedOr(Schema.String)
+})
+
+export const SessionFrameSchema = Schema.Struct({
+  file: SessionFileSchema,
+  code: Schema.String,
+  startLine: Schema.Number,
+  marks: Schema.Record(Schema.String, LineMarkSchema),
+  editing: Schema.Boolean
+})
+export type SessionFrame = typeof SessionFrameSchema.Type
+
+export const SessionStepInputSchema = Schema.Struct({ entries: Schema.Array(SessionEntrySchema), step: Schema.Number })
+
+export const FindingSchema = Schema.Struct({ where: Schema.String, rule: Schema.String, message: Schema.String })
+
+export const CheckReportSchema = Schema.Struct({
+  clean: Schema.Boolean,
+  summary: Schema.String,
+  findings: Schema.Array(FindingSchema)
+})
+export type CheckReport = typeof CheckReportSchema.Type
+
+export const SessionEntryInputSchema = Schema.Struct({ entry: SessionEntrySchema })
+
+export const SessionDelayInputSchema = Schema.Struct({ entry: SessionEntrySchema, last: Schema.Boolean })
 
 export interface FileTreeNode {
   readonly name: string

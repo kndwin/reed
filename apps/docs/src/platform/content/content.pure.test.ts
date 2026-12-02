@@ -1,7 +1,11 @@
 import { describe, expect, it } from "@effect/vitest"
 import {
   getAreaPages,
-  getDemoStep,
+  getCheckReport,
+  getLineDiff,
+  getSessionDelay,
+  getSessionFrame,
+  getSessionReport,
   getExpanded,
   getFolderPaths,
   getWeftTree,
@@ -131,18 +135,7 @@ describe("getExplorerFile", () => {
   })
 })
 
-describe("getDemoStep", () => {
-  it("reads the 1-based step from the URL, clamped to the steps there are", () => {
-    // Arrange
-    const chosen = [undefined, "2", "9", "0", "nope"]
-    // Act
-    const steps = chosen.map((step) => getDemoStep({ count: 4, chosen: step }))
-    // Assert
-    expect(steps).toEqual([0, 1, 3, 0, 0])
-  })
-})
-
-const sessionFile = (path: string, state: "kept" | "added" | "changed" | "flagged") => ({
+const sessionFile = (path: string, state: "kept" | "added" | "changed" | "flagged" | "deleted") => ({
   path,
   kind: "service",
   state,
@@ -222,5 +215,139 @@ describe("getExpanded", () => {
     const expanded = getExpanded({ folders, overrides: { d: false }, closed: ["b", "c"], shown: "c/x.ts" })
     // Assert
     expect(expanded).toEqual(["a", "c"])
+  })
+})
+
+describe("getLineDiff", () => {
+  it("keeps shared lines and marks the ones added and removed", () => {
+    // Arrange
+    const before = "a\nb\nc"
+    const after = "a\nx\nc\nd"
+    // Act
+    const lines = getLineDiff({ before, after })
+    // Assert
+    expect(lines).toEqual([
+      { text: "a", mark: undefined },
+      { text: "x", mark: "added" },
+      { text: "b", mark: "removed" },
+      { text: "c", mark: undefined },
+      { text: "d", mark: "added" }
+    ])
+  })
+
+  it("treats an empty file as having no lines", () => {
+    // Arrange
+    const before = ""
+    // Act
+    const lines = getLineDiff({ before, after: "a" })
+    // Assert
+    expect(lines).toEqual([{ text: "a", mark: "added" }])
+  })
+})
+
+const entryOf = (
+  role: "user" | "agent" | "edit" | "check",
+  files: ReadonlyArray<ReturnType<typeof sessionFile>>,
+  text = "",
+  clean = true
+) => ({ role, text, clean, open: "a.ts", files })
+
+describe("getSessionFrame", () => {
+  it("shows an edit as the diff from the step before", () => {
+    // Arrange
+    const entries = [
+      entryOf("user", [{ ...sessionFile("a.ts", "kept"), code: "a\nb" }]),
+      entryOf("edit", [{ ...sessionFile("a.ts", "changed"), code: "a\nc" }])
+    ]
+    // Act
+    const frame = getSessionFrame({ entries, step: 1, chosen: undefined })
+    // Assert
+    expect(frame).toMatchObject({
+      editing: true,
+      code: "a\nc\nb",
+      startLine: 1,
+      marks: { "2": "added", "3": "removed" }
+    })
+  })
+
+  it("starts a few lines above the first marked line, unless a file was chosen", () => {
+    // Arrange
+    const code = ["1", "2", "3", "4", "5", "6", "7", "8"].join("\n")
+    const entries = [
+      entryOf("check", [{ ...sessionFile("a.ts", "flagged"), code, marks: { "7": "removed" as const } }])
+    ]
+    // Act
+    const frames = [undefined, "a.ts"].map((chosen) => getSessionFrame({ entries, step: 0, chosen }))
+    // Assert
+    expect(frames.map((frame) => [frame?.startLine, frame?.code.split("\n")[0], frame?.editing])).toEqual([
+      [4, "4", false],
+      [1, "1", false]
+    ])
+  })
+
+  it("shows a deleted file's lines as removed", () => {
+    // Arrange
+    const entries = [
+      entryOf("user", [{ ...sessionFile("a.ts", "added"), code: "a" }]),
+      entryOf("edit", [{ ...sessionFile("a.ts", "deleted"), code: "a" }])
+    ]
+    // Act
+    const frame = getSessionFrame({ entries, step: 1, chosen: undefined })
+    // Assert
+    expect(frame?.marks).toEqual({ "1": "removed" })
+  })
+})
+
+describe("getSessionReport", () => {
+  it("reports a check, and keeps a failed one up while the agent answers it", () => {
+    // Arrange
+    const failed = entryOf("check", [], "src/a.ts:2  config/file-kind  Unknown file kind.\n1 finding(s)", false)
+    const entries = [entryOf("user", []), failed, entryOf("agent", []), entryOf("check", [], "0 finding(s)")]
+    // Act
+    const reports = [0, 1, 2, 3].map((step) => getSessionReport({ entries, step }))
+    // Assert
+    expect(reports).toEqual([
+      undefined,
+      {
+        clean: false,
+        summary: "1 finding(s)",
+        findings: [{ where: "a.ts:2", rule: "config/file-kind", message: "Unknown file kind." }]
+      },
+      {
+        clean: false,
+        summary: "1 finding(s)",
+        findings: [{ where: "a.ts:2", rule: "config/file-kind", message: "Unknown file kind." }]
+      },
+      { clean: true, summary: "0 finding(s)", findings: [] }
+    ])
+  })
+})
+
+describe("getCheckReport", () => {
+  it("splits each finding into where, rule and message", () => {
+    // Arrange
+    const entry = entryOf("check", [], "x/b.ts  pure-files/no-ambient  Take it  as a parameter.\n1 finding(s)", false)
+    // Act
+    const report = getCheckReport({ entry })
+    // Assert
+    expect(report.findings).toEqual([
+      { where: "b.ts", rule: "pure-files/no-ambient", message: "Take it as a parameter." }
+    ])
+  })
+})
+
+describe("getSessionDelay", () => {
+  it("lingers on failed checks and on the last step", () => {
+    // Arrange
+    const failed = entryOf("check", [], "", false)
+    const user = entryOf("user", [])
+    // Act
+    const delays = [
+      getSessionDelay({ entry: user, last: false }),
+      getSessionDelay({ entry: failed, last: false }),
+      getSessionDelay({ entry: user, last: true })
+    ]
+    // Assert
+    expect(delays).toEqual([2200, 5600, 6200])
   })
 })

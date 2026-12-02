@@ -4,14 +4,28 @@ import { PageSchema } from "../content/content.schema.ts"
 import { AppSearchSchema, ModeSchema } from "./app-search.schema.ts"
 import { AppRoute } from "./app.route.ts"
 
-export const AppPropsSchema = Schema.Struct({ route: AppRoute, initialSystem: ModeSchema })
+export const AppPropsSchema = Schema.Struct({
+  route: AppRoute,
+  initialSystem: ModeSchema,
+  reducedMotion: Schema.Boolean
+})
+
+export const SessionStateSchema = Schema.Struct({
+  step: Schema.Number,
+  seen: Schema.Number,
+  paused: Schema.Boolean,
+  autoplay: Schema.Boolean,
+  file: Schema.UndefinedOr(Schema.String)
+})
+export type SessionState = typeof SessionStateSchema.Type
 
 export const AppModelSchema = Schema.Struct({
   route: AppRoute,
   menu: Schema.Boolean,
   copied: Schema.Boolean,
   system: ModeSchema,
-  folders: Schema.Record(Schema.String, Schema.Boolean)
+  folders: Schema.Record(Schema.String, Schema.Boolean),
+  session: SessionStateSchema
 })
 export type AppModel = typeof AppModelSchema.Type
 
@@ -25,7 +39,9 @@ export const AppMessageSchema = UiSchema.TaggedEnum({
   CopyPageFailed: {},
   ClearedCopiedPage: {},
   PressedExplorerFile: { file: Schema.String },
-  PressedDemoStep: { step: Schema.String },
+  TickedSession: { next: Schema.Number },
+  HoveredSessionEntry: { step: Schema.Number },
+  LeftSession: {},
   ToggledFolder: { path: Schema.String, open: Schema.Boolean },
   PressedSessionFile: { path: Schema.String }
 })

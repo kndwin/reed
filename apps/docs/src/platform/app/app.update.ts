@@ -19,11 +19,20 @@ export const update = (def: typeof AppDef) =>
     CopyPageFailed: ($) => $.model,
     ClearedCopiedPage: ($) => $.evolve({ copied: false }),
     ChangedSystemMode: ($, { mode }) => $.evolve({ system: mode }),
-    PressedDemoStep: ($, { step }) =>
-      $.run(Router.patchSearch(AppRoute, $.model.route, { step, file: undefined }).pipe(Command.asNoop)),
+    TickedSession: ($, { next }) =>
+      $.evolve({
+        session: (session) => ({
+          ...session,
+          step: next,
+          seen: (next > 0 && Math.max(session.seen, next)) || 0,
+          file: undefined
+        })
+      }),
+    HoveredSessionEntry: ($, { step }) =>
+      $.evolve({ session: (session) => ({ ...session, step, paused: true, file: undefined }) }),
+    LeftSession: ($) => $.evolve({ session: (session) => ({ ...session, paused: !session.autoplay }) }),
     ToggledFolder: ($, { path, open }) => $.evolve({ folders: (folders) => ({ ...folders, [path]: open }) }),
-    PressedSessionFile: ($, { path }) =>
-      $.run(Router.patchSearch(AppRoute, $.model.route, { file: path }).pipe(Command.asNoop)),
+    PressedSessionFile: ($, { path }) => $.evolve({ session: (session) => ({ ...session, file: path, paused: true }) }),
     PressedExplorerFile: ($, { file }) =>
       $.run(Router.patchSearch(AppRoute, $.model.route, { file }).pipe(Command.asNoop)),
     PressedMode: ($) => {

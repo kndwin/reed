@@ -5,8 +5,7 @@ export type Mode = typeof ModeSchema.Type
 
 export const AppSearchSchema = Schema.Struct({
   mode: Schema.optionalKey(ModeSchema),
-  file: Schema.optionalKey(Schema.String),
-  step: Schema.optionalKey(Schema.String)
+  file: Schema.optionalKey(Schema.String)
 })
 export type AppSearch = typeof AppSearchSchema.Type
 

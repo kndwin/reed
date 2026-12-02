@@ -2,7 +2,14 @@ import { Match } from "effect"
 import type { FileTreeNode as WeftFileTreeNode } from "../../components/ui/file-tree.schema.ts"
 import type {
   AreaPagesInputSchema,
-  DemoStepInputSchema,
+  CheckReport,
+  DiffLine,
+  LineDiffInputSchema,
+  SessionDelayInputSchema,
+  SessionEntryInputSchema,
+  SessionFrame,
+  SessionFrameInputSchema,
+  SessionStepInputSchema,
   ExpandedInputSchema,
   FolderPathsInputSchema,
   WeftTreeInputSchema,
@@ -63,10 +70,125 @@ export const getExplorerFile = ({
 }: typeof ExplorerSelectionInputSchema.Type): ExplorerFile | undefined =>
   files.find((file) => file.path === chosen) ?? files.find((file) => file.path === open) ?? files[0]
 
-export const getDemoStep = ({ count, chosen }: typeof DemoStepInputSchema.Type): number => {
-  const index = Number.parseInt(chosen ?? "1", 10) - 1
-  return Math.min(Math.max(index || 0, 0), Math.max(count - 1, 0))
+const getLcsTable = (before: ReadonlyArray<string>, after: ReadonlyArray<string>) => {
+  const table = Array.from({ length: before.length + 1 }, () => Array.from({ length: after.length + 1 }, () => 0))
+  for (let i = before.length - 1; i >= 0; i--) {
+    for (let j = after.length - 1; j >= 0; j--) {
+      const row = table[i] ?? []
+      row[j] = Match.value(before[i] === after[j]).pipe(
+        Match.when(true, () => (table[i + 1]?.[j + 1] ?? 0) + 1),
+        Match.orElse(() => Math.max(table[i + 1]?.[j] ?? 0, row[j + 1] ?? 0))
+      )
+    }
+  }
+  return table
 }
+
+const getLines = (code: string): ReadonlyArray<string> => (code === "" && []) || code.split("\n")
+
+export const getLineDiff = ({ before, after }: typeof LineDiffInputSchema.Type): ReadonlyArray<DiffLine> => {
+  const from = getLines(before)
+  const to = getLines(after)
+  const table = getLcsTable(from, to)
+  const lines: Array<DiffLine> = []
+  let i = 0
+  let j = 0
+  while (i < from.length || j < to.length) {
+    if (i < from.length && j < to.length && from[i] === to[j]) {
+      lines.push({ text: to[j] ?? "", mark: undefined })
+      i++
+      j++
+    } else if (j < to.length && (i === from.length || (table[i]?.[j + 1] ?? 0) >= (table[i + 1]?.[j] ?? 0))) {
+      lines.push({ text: to[j] ?? "", mark: "added" })
+      j++
+    } else {
+      lines.push({ text: from[i] ?? "", mark: "removed" })
+      i++
+    }
+  }
+  return lines
+}
+
+const getAfterCode = (file: SessionFile): string =>
+  Match.value(file.state).pipe(
+    Match.when("deleted", () => ""),
+    Match.orElse(() => file.code)
+  )
+
+export const getSessionFrame = ({
+  entries,
+  step,
+  chosen
+}: typeof SessionFrameInputSchema.Type): SessionFrame | undefined => {
+  const entry = entries[step]
+  if (entry === undefined) {
+    return undefined
+  }
+  const file = getSessionFile({ entry, chosen })
+  if (file === undefined) {
+    return undefined
+  }
+  const editing = entry.role === "edit" && file.path === entry.open && chosen === undefined
+  const lines = Match.value(editing).pipe(
+    Match.when(true, () =>
+      getLineDiff({
+        before: entries[step - 1]?.files.find((before) => before.path === file.path)?.code ?? "",
+        after: getAfterCode(file)
+      })
+    ),
+    Match.orElse(() => file.code.split("\n").map((text, index) => ({ text, mark: file.marks[String(index + 1)] })))
+  )
+  const first = lines.findIndex((line) => line.mark !== undefined)
+  const startLine = Match.value(chosen === undefined && first > 4).pipe(
+    Match.when(true, () => first - 2),
+    Match.orElse(() => 1)
+  )
+  return {
+    file,
+    editing,
+    startLine,
+    code: lines
+      .slice(startLine - 1)
+      .map((line) => line.text)
+      .join("\n"),
+    marks: Object.fromEntries(
+      lines.flatMap((line, index) => (line.mark !== undefined && [[String(index + 1), line.mark] as const]) || [])
+    )
+  }
+}
+
+export const getCheckReport = ({ entry }: typeof SessionEntryInputSchema.Type): CheckReport => {
+  const lines = entry.text.split("\n")
+  return {
+    clean: entry.clean,
+    summary: lines.at(-1) ?? "",
+    findings: lines.slice(0, -1).map((line) => {
+      const [where = "", rule = "", ...message] = line.split("  ")
+      return { where: where.split("/").at(-1) ?? where, rule, message: message.join(" ") }
+    })
+  }
+}
+
+export const getSessionReport = ({ entries, step }: typeof SessionStepInputSchema.Type): CheckReport | undefined => {
+  const entry = entries[step]
+  const before = entries[step - 1]
+  return Match.value(entry?.role).pipe(
+    Match.when("check", () => entry && getCheckReport({ entry })),
+    Match.when(
+      "agent",
+      () => (before?.role === "check" && !before.clean && getCheckReport({ entry: before })) || undefined
+    ),
+    Match.orElse(() => undefined)
+  )
+}
+
+export const getSessionDelay = ({ entry, last }: typeof SessionDelayInputSchema.Type): number =>
+  Match.value(entry.role).pipe(
+    Match.when("user", () => 2200),
+    Match.when("agent", () => 3400),
+    Match.when("edit", () => 2600),
+    Match.orElse(() => (entry.clean && 3000) || 5600)
+  ) + ((last && 4000) || 0)
 
 const getFolder = (path: string): string => path.split("/").slice(0, -1).join("/")
 
@@ -79,6 +201,7 @@ export const getSessionTag = ({ file }: typeof SessionFileInputSchema.Type): str
     Match.when("added", () => `${file.kind} · new`),
     Match.when("changed", () => `${file.kind} · edited`),
     Match.when("flagged", () => `${file.kind} ✗`),
+    Match.when("deleted", () => `${file.kind} · deleted`),
     Match.orElse(() => file.kind)
   )
 

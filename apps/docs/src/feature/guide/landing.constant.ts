@@ -202,26 +202,61 @@ const rest = [
 
 const before = [file(`${api}/todo.service.ts`, "service"), file(`${api}/todo.repo.ts`, "repo"), ...rest]
 
-const firstTry = (flagged: boolean) => [
+const serviceDraft = (flagged: boolean) =>
   file(`${api}/todo.service.ts`, "service", {
     state: (flagged && "flagged") || "changed",
     code: serviceWithDb,
     marks: { ...marks([3, 17, 24, 50, 51]), ...marks([2], (flagged && "removed") || "added") }
-  }),
+  })
+
+const helpersDraft = (flagged: boolean) =>
   file(`${api}/todo.helpers.ts`, "no kind", {
     state: (flagged && "flagged") || "added",
     code: helpers,
-    marks: marks([1, 2], (flagged && "removed") || "added")
+    marks: marks([1], (flagged && "removed") || "added")
+  })
+
+const firstTry = (flagged: boolean) => [
+  serviceDraft(flagged),
+  helpersDraft(flagged),
+  file(`${api}/todo.repo.ts`, "repo"),
+  ...rest
+]
+
+const serviceFixed = file(`${api}/todo.service.ts`, "service", {
+  state: "changed",
+  code: serviceWithRepo,
+  marks: marks([15, 47, 48])
+})
+
+const repoFixed = file(`${api}/todo.repo.ts`, "repo", {
+  state: "changed",
+  code: repoWithCount,
+  marks: marks([15, 33, 34, 35, 36])
+})
+
+const serviceOnly = [
+  file(`${api}/todo.service.ts`, "service", {
+    state: "changed",
+    code: serviceWithDb,
+    marks: marks([2, 3, 17, 24, 50, 51])
   }),
   file(`${api}/todo.repo.ts`, "repo"),
   ...rest
 ]
 
-const fixed = [
-  file(`${api}/todo.service.ts`, "service", { state: "changed", code: serviceWithRepo, marks: marks([15, 47, 48]) }),
-  file(`${api}/todo.repo.ts`, "repo", { state: "changed", code: repoWithCount, marks: marks([15, 33, 34, 35, 36]) }),
+const repoFirst = [serviceDraft(true), helpersDraft(true), repoFixed, ...rest]
+
+const serviceSecond = [serviceFixed, helpersDraft(true), repoFixed, ...rest]
+
+const helpersGone = [
+  serviceFixed,
+  file(`${api}/todo.helpers.ts`, "no kind", { state: "deleted", code: helpers }),
+  repoFixed,
   ...rest
 ]
+
+const fixed = [serviceFixed, repoFixed, ...rest]
 
 const entry = (
   role: SessionEntry["role"],
@@ -248,7 +283,8 @@ export const landingSession: Block = {
       `${api}/todo.service.ts`,
       before
     ),
-    entry("edit", "todo.service.ts +6 · todo.helpers.ts new", `${api}/todo.service.ts`, firstTry(false)),
+    entry("edit", "Update(todo.service.ts)\nAdded 6 lines, removed 1 line", `${api}/todo.service.ts`, serviceOnly),
+    entry("edit", "Write(todo.helpers.ts)\nWrote 1 line", `${api}/todo.helpers.ts`, firstTry(false)),
     entry(
       "check",
       "apps/api/src/feature/todo/todo.helpers.ts  config/file-kind  Unknown file kind: rename it to a declared kind, or declare one with RuleFileKind.make in a rule.\napps/api/src/feature/todo/todo.service.ts:2  repo-files/db-in-repos  Only a *.repo.ts talks to the database: call the feature's repo instead.\n2 finding(s) from 10 rules",
@@ -262,7 +298,9 @@ export const landingSession: Block = {
       `${rule}/db-in-repos.rule-lint.ts`,
       firstTry(true)
     ),
-    entry("edit", "todo.repo.ts +5 · todo.service.ts +3 · todo.helpers.ts deleted", `${api}/todo.repo.ts`, fixed),
+    entry("edit", "Update(todo.repo.ts)\nAdded 5 lines, removed 1 line", `${api}/todo.repo.ts`, repoFirst),
+    entry("edit", "Update(todo.service.ts)\nAdded 1 line, removed 4 lines", `${api}/todo.service.ts`, serviceSecond),
+    entry("edit", "Bash(rm todo.helpers.ts)\nRemoved todo.helpers.ts", `${api}/todo.helpers.ts`, helpersGone),
     entry("check", "0 finding(s) from 10 rules", `${api}/todo.service.ts`, fixed)
   ]
 }

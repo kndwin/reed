@@ -5,69 +5,124 @@ import { FileTree } from "../../components/ui/file-tree.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Text } from "../../components/ui/text.ts"
 import {
-  getDemoStep,
   getExpanded,
-  getSessionFile,
+  getInlineParts,
   getSessionFolders,
+  getSessionFrame,
+  getSessionReport,
   getSessionTag,
   getSessionTree
 } from "../content/content.pure.ts"
-import type { SessionEntry } from "../content/content.schema.ts"
-import { Inline } from "./inline.fragment.ts"
+import type { CheckReport, SessionEntry } from "../content/content.schema.ts"
 
 export interface SessionLinks<Msg> {
-  readonly step: string | undefined
-  readonly file: string | undefined
+  readonly state: {
+    readonly step: number
+    readonly seen: number
+    readonly paused: boolean
+    readonly autoplay: boolean
+    readonly file: string | undefined
+  }
   readonly folders: { readonly [path: string]: boolean }
-  readonly href: (step: string) => string
-  readonly press: (step: string) => Msg
+  readonly hover: (step: number) => Msg
+  readonly leave: Msg
   readonly toggle: (event: { readonly path: string; readonly open: boolean }) => Msg
   readonly select: (event: { readonly path: string }) => Msg
 }
 
-const panel = "min-width:0;padding:1rem"
-const mono = "font-family:var(--font-mono, ui-monospace, monospace)"
+const agents = ["Claude Code", "Codex", "Gemini CLI"]
 
-const getBubbleStyle = (entry: SessionEntry): string =>
+const getBullet = (entry: SessionEntry): string =>
   Match.value(entry.role).pipe(
-    Match.when("user", () => "align-self:flex-end;max-width:88%;background:var(--gray-12);color:var(--gray-1)"),
-    Match.when("agent", () => "background:var(--gray-3)"),
-    Match.orElse(() => `background:var(--gray-1);border:1px solid var(--gray-5);${mono};font-size:0.8125rem`)
+    Match.when("agent", () => "reed-term-dot"),
+    Match.when("check", () => (entry.clean && "reed-term-dot reed-term-good") || "reed-term-dot reed-term-bad"),
+    Match.orElse(() => "reed-term-dot reed-term-tool")
   )
 
-const getOutputTone = (entry: SessionEntry) => (entry.clean && "var(--green-11)") || "var(--danger-11)"
-
-const Entry = <Msg>(h: Html.H<Msg>, entry: SessionEntry, index: number, current: number, links: SessionLinks<Msg>) => {
-  const step = String(index + 1)
-  const state =
-    (index === current && "box-shadow:0 0 0 2px var(--gray-12);") || (index > current && "opacity:0.38;") || ""
-  return h.a
-    .attr("href", links.href(step))
-    .attr("aria-current", (index === current && "step") || undefined)
-    .attr(
-      "style",
-      `display:block;padding:0.5rem 0.75rem;border-radius:0.75rem;text-decoration:none;color:inherit;${getBubbleStyle(entry)};${state}`
+const AgentText = <Msg>(h: Html.H<Msg>, text: string) =>
+  getInlineParts({ text }).map((part) =>
+    Match.value(part.code).pipe(
+      Match.when(true, () => h.span.class("reed-term-code").children(part.text)),
+      Match.orElse(() => h.span.children(part.text))
     )
-    .on("click", () => links.press(step), { preventDefault: true })
+  )
+
+const CheckLines = <Msg>(h: Html.H<Msg>, entry: SessionEntry) => {
+  const lines = entry.text.split("\n")
+  return [
+    ...lines
+      .slice(0, -1)
+      .map((line) => line.split("  ").slice(0, 2))
+      .map(([where = "", rule = ""]) =>
+        h.div.class("reed-term-bad").children(`✗ ${where.split("/").at(-1) ?? where}  ${rule}`)
+      ),
+    h.div.class((entry.clean && "reed-term-good") || "reed-term-muted").children(lines.at(-1) ?? "")
+  ]
+}
+
+const EntryBody = <Msg>(h: Html.H<Msg>, entry: SessionEntry) =>
+  Match.value(entry.role).pipe(
+    Match.when("user", () => [h.div.class("reed-term-prompt").children(h.span.children("> "), entry.text)]),
+    Match.when("agent", () => [
+      h.div
+        .class("reed-term-row")
+        .children(h.span.class(getBullet(entry)), h.span.children(...AgentText(h, entry.text)))
+    ]),
+    Match.when("check", () => [
+      h.div
+        .class("reed-term-row")
+        .children(h.span.class(getBullet(entry)), h.span.children(h.strong.children("Bash"), "(pnpm reed check)")),
+      h.div
+        .class("reed-term-result")
+        .children(h.span.class("reed-term-muted").children("⎿ "), h.div.children(...CheckLines(h, entry)))
+    ]),
+    Match.orElse(() => {
+      const [call = "", result = ""] = entry.text.split("\n")
+      const [tool = "", ...rest] = call.split("(")
+      return [
+        h.div
+          .class("reed-term-row")
+          .children(h.span.class(getBullet(entry)), h.span.children(h.strong.children(tool), `(${rest.join("(")}`)),
+        h.div.class("reed-term-result reed-term-muted").children(`⎿  ${result}`)
+      ]
+    })
+  )
+
+const Entry = <Msg>(h: Html.H<Msg>, entry: SessionEntry, index: number, links: SessionLinks<Msg>) =>
+  h.button
+    .class("reed-term-entry")
+    .attr("type", "button")
+    .attr("aria-current", (index === links.state.step && "step") || undefined)
+    .attr("data-future", (index > links.state.step && "true") || undefined)
+    .attr("aria-label", `Show step ${index + 1}`)
+    .on("pointerenter", () => links.hover(index))
+    .on("focus", () => links.hover(index))
+    .on("click", () => links.hover(index))
+    .children(...EntryBody(h, entry))
+
+const Report = <Msg>(h: Html.H<Msg>, report: CheckReport, key: string) =>
+  h.div
+    .key(key)
+    .class("reed-session-report")
+    .attr("data-clean", (report.clean && "true") || undefined)
+    .attr("role", "status")
     .children(
-      ...Match.value(entry.role).pipe(
-        Match.when("edit", () => [
-          h.span.attr("style", "color:var(--gray-11)").children("edit  "),
-          h.span.children(entry.text)
-        ]),
-        Match.when("check", () => [
-          h.div.attr("style", "color:var(--gray-11)").children("run  pnpm reed check"),
-          h.div
-            .attr(
-              "style",
-              `margin-top:0.25rem;white-space:pre-wrap;word-break:break-word;color:${getOutputTone(entry)}`
-            )
-            .children(entry.text)
-        ]),
-        Match.orElse(() => [Text(h.span, { size: "2" }).children(...Inline(h, entry.text))])
+      HStack(h.div, { gap: "2", align: "baseline", wrap: true }).children(
+        Text(h.strong, { size: "2", tone: (report.clean && "default") || "danger" }).children(
+          (report.clean && "✓ reed check passed") || "✗ reed check failed"
+        ),
+        Text(h.span, { size: "1", mono: true, tone: "muted" }).children(report.summary)
+      ),
+      ...report.findings.map((finding) =>
+        VStack(h.div, { gap: "0" }).children(
+          HStack(h.div, { gap: "2", wrap: true }).children(
+            Text(h.span, { size: "1", mono: true }).children(finding.where),
+            Text(h.span, { size: "1", mono: true, tone: "danger" }).children(finding.rule)
+          ),
+          Text(h.span, { size: "1", tone: "muted" }).children(finding.message)
+        )
       )
     )
-}
 
 export const Session = <Msg>(
   h: Html.H<Msg>,
@@ -75,22 +130,19 @@ export const Session = <Msg>(
   block: { readonly title: string; readonly entries: ReadonlyArray<SessionEntry> },
   links: SessionLinks<Msg>
 ) => {
-  const index = getDemoStep({ count: block.entries.length, chosen: links.step })
-  const entry = block.entries[index]
-  if (entry === undefined) {
+  const { step, seen, file: chosen } = links.state
+  const entry = block.entries[step]
+  const frame = getSessionFrame({ entries: block.entries, step, chosen })
+  if (entry === undefined || frame === undefined) {
     return h.div
   }
-  const shown = getSessionFile({ entry, chosen: links.file })
-  const next = String(((index + 1) % block.entries.length) + 1)
+  const report = getSessionReport({ entries: block.entries, step })
   return h.div
     .class("reed-session")
-    .attr(
-      "style",
-      "display:grid;border:1px solid var(--gray-5);border-radius:1rem;overflow:hidden;background:var(--gray-1);text-align:start"
-    )
+    .on("pointerleave", () => links.leave)
     .children(
       VStack(h.div, { gap: "2" })
-        .attr("style", `${panel};background:var(--gray-2)`)
+        .class("reed-session-files")
         .children(
           Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children(block.title),
           FileTree(h, {
@@ -102,49 +154,67 @@ export const Session = <Msg>(
               closed: [],
               shown: undefined
             }),
-            selected: shown?.path,
+            selected: frame.file.path,
             onToggle: links.toggle,
             onSelect: links.select
           })
         ),
-      VStack(h.div, { gap: "2" })
-        .attr("style", panel)
-        .children(
-          ...Match.value(shown).pipe(
-            Match.when(undefined, () => []),
-            Match.orElse((file) => [
-              HStack(h.div, { gap: "2", align: "baseline", wrap: true }).children(
-                Text(h.span, { size: "2", weight: "semibold" }).children(file.path.split("/").at(-1) ?? file.path),
+      h.div.class("reed-session-code").children(
+        h.div
+          .class("reed-session-scroll")
+          .attr("data-editing", (frame.editing && "true") || undefined)
+          .children(
+            HStack(h.div, { gap: "2", align: "baseline", wrap: true })
+              .attr("style", "padding:0 0 0.5rem")
+              .children(
+                Text(h.span, { size: "2", weight: "semibold" }).children(
+                  frame.file.path.split("/").at(-1) ?? frame.file.path
+                ),
                 Text(h.span, {
                   size: "1",
                   mono: true,
-                  tone: (file.state === "flagged" && "danger") || "muted"
-                }).children(getSessionTag({ file }))
+                  tone: (["flagged", "deleted"].includes(frame.file.state) && "danger") || "muted"
+                }).children(getSessionTag({ file: frame.file }))
               ),
-              CodeBlock(h, {
-                code: file.code,
-                title: file.path,
-                language: "ts",
-                lineNumbers: true,
-                marks: file.marks,
-                key: `${key}-${index}-${file.path}`
-              })
-            ])
-          )
-        ),
-      VStack(h.div, { gap: "2" })
-        .attr("style", `${panel};border-inline-start:1px solid var(--gray-4)`)
+            CodeBlock(h, {
+              code: frame.code,
+              title: frame.file.path,
+              language: "ts",
+              lineNumbers: true,
+              startLine: frame.startLine,
+              marks: frame.marks,
+              key: `${key}-${step}-${frame.file.path}`
+            })
+          ),
+        ...((report !== undefined && [Report(h, report, `${key}-report-${report.clean}`)]) || [])
+      ),
+      h.div
+        .class("reed-term")
+        .attr("data-paused", (links.state.paused && "true") || undefined)
         .children(
-          Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children("Agent session"),
-          ...block.entries.map((item, itemIndex) => Entry(h, item, itemIndex, index, links)),
-          h.a
-            .attr("href", links.href(next))
-            .attr("style", "align-self:flex-start;margin-top:0.5rem;text-decoration:none;color:inherit")
-            .on("click", () => links.press(next), { preventDefault: true })
+          h.div
+            .class("reed-term-bar")
             .children(
-              Text(h.span, { size: "2", weight: "medium" }).children(
-                (index + 1 < block.entries.length && "Next →") || "Start over ↺"
-              )
+              h.span.class("reed-term-lights").attr("aria-hidden", "true").children(h.i, h.i, h.i),
+              h.span.class("reed-term-agents").children(...agents.map((agent) => h.span.children(agent)))
+            ),
+          h.div
+            .class("reed-term-log")
+            .attr("aria-label", "Agent session: hover or focus a step to replay it")
+            .children(
+              h.div
+                .class("reed-term-entries")
+                .children(...block.entries.slice(0, seen + 1).map((item, index) => Entry(h, item, index, links)))
+            ),
+          h.div
+            .class("reed-term-input")
+            .attr("aria-hidden", "true")
+            .children(h.span.children("> "), h.span.class("reed-term-caret")),
+          h.div
+            .class("reed-term-hint")
+            .children(
+              (links.state.paused && links.state.autoplay && "paused · move away to resume") ||
+                "hover a step to replay it"
             )
         )
     )
