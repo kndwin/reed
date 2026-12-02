@@ -9,6 +9,11 @@ export const GuideRoute = Route.make("/guide/:id", {
   search: AppSearchSchema.fields
 })
 
+export const ExampleRoute = Route.make("/examples/:id", {
+  params: { id: Schema.String },
+  search: AppSearchSchema.fields
+})
+
 export const RuleRoute = Route.make("/rules/:id", {
   params: { id: Schema.String },
   search: AppSearchSchema.fields
@@ -28,6 +33,7 @@ export const AppRoute = Route.union(
   {
     Home: HomeRoute,
     Guide: GuideRoute,
+    Example: ExampleRoute,
     Rule: RuleRoute,
     Reference: ReferenceRoute,
     NotFound: Route.make("/*", { search: AppSearchSchema.fields })

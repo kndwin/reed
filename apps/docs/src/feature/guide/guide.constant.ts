@@ -7,7 +7,8 @@ const sources: Record<string, string> = import.meta.glob(
     "../../../../../reed.config.ts",
     "../../../../../oxlint.config.ts",
     "../../../../../packages/reed/test/rules.test.ts",
-    "../../../../../packages/reed/registry/*/*.ts"
+    "../../../../../packages/reed/registry/*/*.ts",
+    "../../../../../apps/docs/+reed/*/*.ts"
   ],
   { eager: true, query: "?raw", import: "default" }
 )
@@ -21,6 +22,8 @@ const prefixLintSource = sources[`${root}packages/reed/registry/function-names/p
 const colocatedTestLintSource = sources[`${root}packages/reed/registry/pure-files/colocated-test.rule-lint.ts`] ?? ""
 const pureKindSource = sources[`${root}packages/reed/registry/pure-files/pure.rule-file-kind.ts`] ?? ""
 const pureFilesRuleSource = sources[`${root}packages/reed/registry/pure-files/pure-files.rule.ts`] ?? ""
+const routeKindSource =
+  Object.entries(sources).find(([path]) => path.endsWith("+reed/weft-files/route.rule-file-kind.ts"))?.[1] ?? ""
 const noAmbientLintSource = sources[`${root}packages/reed/registry/pure-files/no-ambient.rule-lint.ts`] ?? ""
 
 const overview: Page = {
@@ -75,6 +78,181 @@ export const NoTernaryRule = Rule.make({
     }
   ],
   sections: []
+}
+
+const fileKinds: Page = {
+  id: "file-kinds",
+  area: "Guide",
+  section: "Concepts",
+  title: "File kinds",
+  lead: "Every source file is one of a closed set of kinds, named by its suffix. The kind says what the file may hold, and a file of no declared kind fails the check.",
+  intro: [
+    {
+      _tag: "Code",
+      language: "plain",
+      title: "src/feature/cart/",
+      code: `cart.schema.ts         schema    Effect Schemas and tagged errors
+cart.constant.ts       constant  values that never change
+cart.pure.ts           pure      plain functions: no effects, no globals
+cart.pure.test.ts      test      cart.pure.ts's colocated test
+cart.build.ts          build     the side effects: disk, network, processes
+helpers.ts             ✗         config/file-kind: unknown file kind`
+    },
+    {
+      _tag: "Text",
+      text: "This is the idea the rest of reed is built on. Most linters look at what's inside a file and have to guess what the file is for. reed asks the name first, and the name is a promise the other rules hold the file to."
+    }
+  ],
+  sections: [
+    {
+      heading: "Why a closed set",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "With `fileKinds.strict`, the default, the kinds your rules declare are the only kinds of file the repo can have. That list is the repo's whole vocabulary, and it is short enough to learn in an afternoon."
+        },
+        {
+          _tag: "List",
+          items: [
+            "A name tells you what's inside. `cart.pure.ts` has no effects and a test beside it, and you know that without opening it. So does a reviewer, and so does a coding agent.",
+            "There's no file for things that don't fit. A `helpers.ts` or `utils.ts` is an unknown kind, so code has to go where its kind says: a `*.pure.ts` if it's logic, a `*.constant.ts` if it's data.",
+            "New shapes of code are decided once. When something really doesn't fit, someone declares a new kind in a rule, with a description and examples, and it's reviewed like any other change. It doesn't just drift in.",
+            'Rules get sharper. A lint can say "no globals in pure files" or "exports of a schema file end in `Schema`" because it knows each file\'s kind. It doesn\'t have to guess from paths or contents.',
+            "Nothing is missed. Every source file is accounted for by some kind, so every file is under some rule."
+          ]
+        },
+        {
+          _tag: "Notice",
+          text: "Name-pattern linters check that a file name fits a pattern, but the name means nothing to the rest of the toolchain. In reed the kind is something other rules read: it decides which rules apply and how the lints judge the file."
+        }
+      ]
+    },
+    {
+      heading: "An unknown file fails the check",
+      blocks: [
+        {
+          _tag: "Code",
+          language: "shell",
+          code: `$ pnpm reed check
+src/feature/cart/helpers.ts  config/file-kind
+  Unknown file kind: rename it to a declared kind, or declare one with RuleFileKind.make
+  in a rule. See reed.config.ts.
+src/feature/cart/cart.pure.ts  pure-files/colocated-test
+  Add a colocated test next to this file (x.pure.ts → x.pure.test.ts, x.pure.map.ts →
+  x.pure.map.test.ts). See +reed/pure-files/pure-files.rule.ts.`
+        },
+        {
+          _tag: "Text",
+          text: "There are two ways to fix it, and both are deliberate: rename the file to a kind that fits, or declare a new kind. Adopting reed in a repo with history? Set `fileKinds: { strict: false }` while you rename, and turn it back on when the list of unknown files is empty."
+        }
+      ]
+    },
+    {
+      heading: "What a kind carries",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "A kind is one `RuleFileKind.make` in its own `<stem>.rule-file-kind.ts`. Besides its suffix, it can carry promises that the registry's lints enforce."
+        },
+        {
+          _tag: "Code",
+          language: "ts",
+          title: "packages/reed/registry/pure-files/pure.rule-file-kind.ts",
+          code: pureKindSource
+        },
+        {
+          _tag: "Table",
+          head: ["field", "promises", "held by"],
+          rows: [
+            ["`suffix`", "the file name ends in it: `.pure.ts`, `.schema.ts`", "`config/file-kind`"],
+            ["`name`", "instead of a suffix, an exact file name, such as `main.ts`", "`config/file-kind`"],
+            ["`pure: true`", "no globals: `window`, `process`, `fetch`, `console`…", "`pure-files/no-ambient`"],
+            [
+              '`tested: "colocated"`',
+              "a test beside it: `x.pure.ts` → `x.pure.test.ts`",
+              "`pure-files/colocated-test`"
+            ],
+            [
+              "`test: true`",
+              "it's a test, written as `// Arrange`, `// Act`, `// Assert`",
+              "`test-files/arrange-act-assert`"
+            ],
+            ["`exports`", "what its exports are named, as regexes and a readable `expected`", "`function-names/prefix`"]
+          ]
+        }
+      ]
+    },
+    {
+      heading: "How a file gets its kind",
+      blocks: [
+        {
+          _tag: "List",
+          items: [
+            "The longest match wins: `todo.pure.map.ts` is a `*.pure.map.ts`, not a `*.pure.ts`.",
+            "Kinds come from the rules in scope. A kind declared in `apps/docs/+reed/` exists only under `apps/docs/`, so an app can have kinds the rest of the repo doesn't.",
+            'If a nested rule declares a suffix that a parent rule also declares, the nested one wins (`fileKinds.conflicts: "nested-wins"`). An app can redefine what a `*.view.ts` promises.',
+            "Entry files are kinds too: `fileKinds.entries` names them, `main.ts` and `main.tsx` by default.",
+            "A kind with a `name` matches that file exactly, and kebab-case naming doesn't apply to it."
+          ]
+        },
+        {
+          _tag: "Text",
+          text: "`reed dev` shows each governed file with the kind it got and the rules that apply to it, which is the quickest way to see why a file is judged the way it is."
+        }
+      ]
+    },
+    {
+      heading: "Rules read the kind",
+      blocks: [
+        {
+          _tag: "List",
+          items: [
+            "A rule with `appliesTo: [ViewFileKind]` runs only on files of those kinds.",
+            "A rule with kinds and no lints describes those kinds. It applies to files of its kinds, so they show up under it in the explorer and the docs.",
+            "A rule with lints and no `appliesTo` runs on every file in its scope. Its lints still get the file's kind, and decide for themselves."
+          ]
+        },
+        {
+          _tag: "Code",
+          language: "ts",
+          title: "a check lint that only fires in pure files",
+          code: `check: ({ kind, report }) => {
+  if (kind?.pure !== true) {
+    return {}
+  }
+  return { Identifier: (node) => { … } }
+}`
+        }
+      ]
+    },
+    {
+      heading: "Adding a kind",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "The docs app routes with `@effect/ui`, so its `+reed/weft-files/` rule adds a `*.route.ts` kind that exists only under `apps/docs/`: pure, with exports named `…Route`."
+        },
+        {
+          _tag: "Code",
+          language: "ts",
+          title: "apps/docs/+reed/weft-files/route.rule-file-kind.ts",
+          code: routeKindSource
+        },
+        {
+          _tag: "List",
+          items: [
+            "Name the file after the suffix: `.route.ts` lives in `route.rule-file-kind.ts`, `.pure.map.ts` in `pure-map.rule-file-kind.ts`.",
+            "Add it to a rule's `fileKinds`, and write the rule's description and examples: they're what people read about the kind.",
+            "Put the rule in the `+reed/` of the folder the kind belongs to, so it doesn't leak into the rest of the repo."
+          ]
+        },
+        {
+          _tag: "Text",
+          text: "The Examples tab has whole workspaces to click through: an effect-ui client, a server with services and repos, and a server with DDD layers."
+        }
+      ]
+    }
+  ]
 }
 
 const folders: Page = {
@@ -569,6 +747,7 @@ export const guidePages: ReadonlyArray<Page> = [
   overview,
   getStarted,
   playground,
+  fileKinds,
   folders,
   engines,
   writingRule,

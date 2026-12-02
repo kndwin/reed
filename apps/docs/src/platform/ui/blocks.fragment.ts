@@ -7,6 +7,7 @@ import { StepDiagram } from "../../components/ui/step-diagram.ts"
 import { Text } from "../../components/ui/text.ts"
 import { getInlineParts } from "../content/content.pure.ts"
 import type { Block, Example } from "../content/content.schema.ts"
+import { Explorer, type ExplorerLinks } from "./explorer.fragment.ts"
 
 const cell = "padding:0.5rem 0.75rem;text-align:start;vertical-align:top;border-bottom:1px solid var(--gray-4)"
 const inlineCode = "padding:0.0625rem 0.3125rem;border-radius:0.25rem;background:var(--gray-3);font-size:0.875em"
@@ -43,7 +44,16 @@ const ExampleCard = <Msg>(h: Html.H<Msg>, key: string, example: Example) =>
     CodeBlock(h, { code: example.code, language: "ts", key })
   )
 
-export const Blocks = <Msg>(h: Html.H<Msg>, key: string, blocks: ReadonlyArray<Block>) =>
+export const Blocks = <Msg>(
+  h: Html.H<Msg>,
+  key: string,
+  blocks: ReadonlyArray<Block>,
+  links: ExplorerLinks<Msg> = {
+    chosen: undefined,
+    href: (path) => `?file=${encodeURIComponent(path)}`,
+    press: undefined
+  }
+) =>
   blocks.map((block, index) =>
     Match.value(block).pipe(
       Match.tag("Text", ({ text }) => Prose(h, text, false)),
@@ -105,6 +115,7 @@ export const Blocks = <Msg>(h: Html.H<Msg>, key: string, blocks: ReadonlyArray<B
         )
       ),
       Match.tag("Diagram", (diagram) => StepDiagram(h, { ...diagram, key: `${key}-${index}` })),
+      Match.tag("Explorer", (explorer) => Explorer(h, `${key}-${index}`, explorer, links)),
       Match.exhaustive
     )
   )

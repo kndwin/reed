@@ -100,7 +100,7 @@ const Header = (h: H, model: AppModel, current: Page | undefined) =>
 
 const Pager = (h: H, model: AppModel, page: Page) => {
   const { previous, next } = getNeighbours({ pages: getAreaPages({ pages, area: page.area }), id: page.id })
-  return HStack(h.nav, { justify: "between", gap: "3" }).children(
+  return HStack(h.nav, { justify: "between", gap: "3", wrap: true }).children(
     (previous !== undefined && PageLink(h, model, previous, `← ${previous.title}`, false, false)) || h.span,
     (next !== undefined && PageLink(h, model, next, `${next.title} →`, false, false)) || h.span
   )
@@ -149,6 +149,12 @@ const HeroHeader = (h: H, model: AppModel, hero: Hero) =>
       )
     )
 
+const getExplorerLinks = (model: AppModel) => ({
+  chosen: model.route.search.file,
+  href: (file: string) => AppRoute.print({ ...model.route, search: { ...model.route.search, file } } as AppRoute),
+  press: (file: string) => Msg.PressedExplorerFile({ file })
+})
+
 const Content = (h: H, model: AppModel, page: Page | undefined) =>
   Match.value(page).pipe(
     Match.when(undefined, () =>
@@ -160,17 +166,17 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
     ),
     Match.orElse((found) =>
       VStack(h.article, { gap: "8" })
-        .attr("style", "max-width:52rem")
+        .attr("style", `width:100%;max-width:${(found.area === "Examples" && "80rem") || "52rem"}`)
         .children(
           Match.value(found.hero).pipe(
             Match.when(undefined, () => PageHeader(h, model, found)),
             Match.orElse((hero) => HeroHeader(h, model, hero))
           ),
-          ...Blocks(h, `${found.id}-intro`, found.intro),
+          ...Blocks(h, `${found.id}-intro`, found.intro, getExplorerLinks(model)),
           ...found.sections.map((section, index) =>
             VStack(h.section, { gap: "4" }).children(
               Text(h.h2, { size: "5", weight: "semibold" }).children(section.heading),
-              ...Blocks(h, `${found.id}-${index}`, section.blocks)
+              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model))
             )
           ),
           ...((found.hero === undefined && [Pager(h, model, found)]) || [])
@@ -189,6 +195,8 @@ export const view = (def: typeof AppDef) =>
         LayoutPanel(h.nav, { side: "start", flush: true, drawer: true, collapse: !model.menu })
           .attr("aria-label", "Pages")
           .children(ScrollArea(h, { key: "sidebar", bare: true, label: "Pages", children: [Sidebar(h, model, page)] })),
-        LayoutContent(h.main).children(Content(h, model, page))
+        LayoutContent(h.main)
+          .attr("style", (page?.area === "Examples" && "max-width:84rem") || undefined)
+          .children(Content(h, model, page))
       )
   })

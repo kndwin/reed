@@ -22,7 +22,8 @@ export const AppMessageSchema = UiSchema.TaggedEnum({
   PressedCopyPage: {},
   CopiedPage: {},
   CopyPageFailed: {},
-  ClearedCopiedPage: {}
+  ClearedCopiedPage: {},
+  PressedExplorerFile: { file: Schema.String }
 })
 
 export const RouteInputSchema = Schema.Struct({ route: AppRoute })

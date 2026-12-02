@@ -14,6 +14,7 @@ export const getRoutePage = ({ route }: typeof RouteInputSchema.Type): Page | un
   AppRoute.match(route, {
     Home: () => pages[0],
     Guide: ({ params }) => getAreaPage("Guide", params.id),
+    Example: ({ params }) => getAreaPage("Examples", params.id),
     Rule: ({ params }) => getAreaPage("Rules", params.id),
     Reference: ({ params }) => getAreaPage("Reference", params.id),
     NotFound: () => undefined
@@ -36,6 +37,7 @@ export const getPageRoute = ({ page, search }: typeof PageRouteInputSchema.Type)
         Match.orElse(() => AppRoute.Guide({ params, search }))
       )
     ),
+    Match.when("Examples", () => AppRoute.Example({ params, search })),
     Match.when("Rules", () => AppRoute.Rule({ params, search })),
     Match.when("Reference", () => AppRoute.Reference({ params, search })),
     Match.exhaustive

@@ -19,6 +19,8 @@ export const update = (def: typeof AppDef) =>
     CopyPageFailed: ($) => $.model,
     ClearedCopiedPage: ($) => $.evolve({ copied: false }),
     ChangedSystemMode: ($, { mode }) => $.evolve({ system: mode }),
+    PressedExplorerFile: ($, { file }) =>
+      $.run(Router.patchSearch(AppRoute, $.model.route, { file }).pipe(Command.asNoop)),
     PressedMode: ($) => {
       const next = getOtherMode({ mode: getMode({ chosen: $.model.route.search.mode, system: $.model.system }) })
       return $.run(
