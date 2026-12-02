@@ -62,6 +62,18 @@ export const mapBlockToMarkdown = ({ block }: typeof BlockInputSchema.Type): str
           .join("\n\n"),
       Diagram: ({ title, idle, steps }) =>
         [`**${title}**`, `0. ${idle}`, ...steps.map((step, index) => `${index + 1}. ${step.caption}`)].join("\n"),
+      Demo: ({ steps }) =>
+        steps
+          .map((step, index) =>
+            [
+              `### ${index + 1}. ${step.title}`,
+              step.caption,
+              getCode(step.files.map((file) => `${file.path}  ${file.kind}`).join("\n"), "plain"),
+              getCode(step.code.code, step.code.language, step.code.name),
+              getCode(`$ pnpm reed check\n${step.output}`, "shell")
+            ].join("\n\n")
+          )
+          .join("\n\n"),
       Explorer: ({ title, files }) =>
         [
           getCode(

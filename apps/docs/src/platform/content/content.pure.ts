@@ -1,5 +1,8 @@
 import type {
   AreaPagesInputSchema,
+  DemoFolder,
+  DemoFoldersInputSchema,
+  DemoStepInputSchema,
   ExplorerFile,
   ExplorerSelectionInputSchema,
   FileTreeInputSchema,
@@ -52,3 +55,14 @@ export const getExplorerFile = ({
   chosen
 }: typeof ExplorerSelectionInputSchema.Type): ExplorerFile | undefined =>
   files.find((file) => file.path === chosen) ?? files.find((file) => file.path === open) ?? files[0]
+
+export const getDemoStep = ({ count, chosen }: typeof DemoStepInputSchema.Type): number => {
+  const index = Number.parseInt(chosen ?? "1", 10) - 1
+  return Math.min(Math.max(index || 0, 0), Math.max(count - 1, 0))
+}
+
+export const getDemoFolders = ({ files }: typeof DemoFoldersInputSchema.Type): ReadonlyArray<DemoFolder> =>
+  [...new Set(files.map((file) => file.path.split("/").slice(0, -1).join("/")))].map((folder) => ({
+    folder,
+    files: files.filter((file) => file.path.split("/").slice(0, -1).join("/") === folder)
+  }))

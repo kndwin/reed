@@ -9,7 +9,8 @@ import { Text } from "../../components/ui/text.ts"
 import { getAreaPages, getNeighbours, getSections } from "../content/content.pure.ts"
 import { type Area, AreaSchema, type Hero, type Page } from "../content/content.schema.ts"
 import { Logo } from "../logo/logo.fragment.ts"
-import { Blocks, Inline } from "../ui/blocks.fragment.ts"
+import { Blocks } from "../ui/blocks.fragment.ts"
+import { Inline } from "../ui/inline.fragment.ts"
 import type { AppDef } from "./app.component.ts"
 import { pages, relatedSites, repoUrl } from "./app.constant.ts"
 import { getMode, getPageRoute, getRoutePage } from "./app.pure.ts"
@@ -155,6 +156,12 @@ const getExplorerLinks = (model: AppModel) => ({
   press: (file: string) => Msg.PressedExplorerFile({ file })
 })
 
+const getDemoLinks = (model: AppModel) => ({
+  chosen: model.route.search.step,
+  href: (step: string) => AppRoute.print({ ...model.route, search: { ...model.route.search, step } } as AppRoute),
+  press: (step: string) => Msg.PressedDemoStep({ step })
+})
+
 const Content = (h: H, model: AppModel, page: Page | undefined) =>
   Match.value(page).pipe(
     Match.when(undefined, () =>
@@ -166,17 +173,20 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
     ),
     Match.orElse((found) =>
       VStack(h.article, { gap: "8" })
-        .attr("style", `width:100%;max-width:${(found.area === "Examples" && "80rem") || "52rem"}`)
+        .attr(
+          "style",
+          `width:100%;max-width:${((found.area === "Examples" || found.hero !== undefined) && "80rem") || "52rem"}`
+        )
         .children(
           Match.value(found.hero).pipe(
             Match.when(undefined, () => PageHeader(h, model, found)),
             Match.orElse((hero) => HeroHeader(h, model, hero))
           ),
-          ...Blocks(h, `${found.id}-intro`, found.intro, getExplorerLinks(model)),
+          ...Blocks(h, `${found.id}-intro`, found.intro, getExplorerLinks(model), getDemoLinks(model)),
           ...found.sections.map((section, index) =>
             VStack(h.section, { gap: "4" }).children(
               Text(h.h2, { size: "5", weight: "semibold" }).children(section.heading),
-              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model))
+              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model), getDemoLinks(model))
             )
           ),
           ...((found.hero === undefined && [Pager(h, model, found)]) || [])
@@ -196,7 +206,7 @@ export const view = (def: typeof AppDef) =>
           .attr("aria-label", "Pages")
           .children(ScrollArea(h, { key: "sidebar", bare: true, label: "Pages", children: [Sidebar(h, model, page)] })),
         LayoutContent(h.main)
-          .attr("style", (page?.area === "Examples" && "max-width:84rem") || undefined)
+          .attr("style", ((page?.area === "Examples" || page?.hero !== undefined) && "max-width:84rem") || undefined)
           .children(Content(h, model, page))
       )
   })

@@ -55,6 +55,34 @@ export const ExplorerBlockSchema = Schema.TaggedStruct("Explorer", {
   collapsed: Schema.Array(Schema.String)
 })
 
+export const DemoFileStateSchema = Schema.Literals(["kept", "added", "flagged"])
+
+export const DemoFileSchema = Schema.Struct({
+  path: Schema.String,
+  kind: Schema.String,
+  state: DemoFileStateSchema
+})
+export type DemoFile = typeof DemoFileSchema.Type
+
+export const DemoFolderSchema = Schema.Struct({ folder: Schema.String, files: Schema.Array(DemoFileSchema) })
+export type DemoFolder = typeof DemoFolderSchema.Type
+
+export const DemoStepSchema = Schema.Struct({
+  title: Schema.String,
+  caption: Schema.String,
+  files: Schema.Array(DemoFileSchema),
+  code: CodeFileSchema,
+  output: Schema.String,
+  clean: Schema.Boolean
+})
+export type DemoStep = typeof DemoStepSchema.Type
+
+export const DemoBlockSchema = Schema.TaggedStruct("Demo", { steps: Schema.Array(DemoStepSchema) })
+
+export const DemoStepInputSchema = Schema.Struct({ count: Schema.Number, chosen: Schema.UndefinedOr(Schema.String) })
+
+export const DemoFoldersInputSchema = Schema.Struct({ files: Schema.Array(DemoFileSchema) })
+
 export interface FileTreeNode {
   readonly name: string
   readonly path: string
@@ -96,7 +124,8 @@ export const BlockSchema = Schema.Union([
   EntriesBlockSchema,
   ExamplesBlockSchema,
   DiagramBlockSchema,
-  ExplorerBlockSchema
+  ExplorerBlockSchema,
+  DemoBlockSchema
 ])
 export type Block = typeof BlockSchema.Type
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "@effect/vitest"
 import {
   getAreaPages,
+  getDemoFolders,
+  getDemoStep,
   getExplorerFile,
   getFileTree,
   getInlineParts,
@@ -122,5 +124,30 @@ describe("getExplorerFile", () => {
     )
     // Assert
     expect(shown).toEqual(["b.ts", "a.ts", "a.ts"])
+  })
+})
+
+describe("getDemoStep", () => {
+  it("reads the 1-based step from the URL, clamped to the steps there are", () => {
+    // Arrange
+    const chosen = [undefined, "2", "9", "0", "nope"]
+    // Act
+    const steps = chosen.map((step) => getDemoStep({ count: 4, chosen: step }))
+    // Assert
+    expect(steps).toEqual([0, 1, 3, 0, 0])
+  })
+})
+
+describe("getDemoFolders", () => {
+  it("groups files by their folder, in order", () => {
+    // Arrange
+    const files = ["a/x.ts", "b/y.ts", "a/z.ts"].map((path) => ({ path, kind: "pure", state: "kept" as const }))
+    // Act
+    const folders = getDemoFolders({ files })
+    // Assert
+    expect(folders.map((group) => [group.folder, group.files.map((file) => file.path)])).toEqual([
+      ["a", ["a/x.ts", "a/z.ts"]],
+      ["b", ["b/y.ts"]]
+    ])
   })
 })
