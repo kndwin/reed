@@ -1,109 +1,268 @@
-import type { Block, DemoFile } from "../../platform/content/content.schema.ts"
+import type { Block, SessionEntry, SessionFile } from "../../platform/content/content.schema.ts"
 
 const sources: Record<string, string> = import.meta.glob(
   [
-    "../../../../../examples/feature-platform/+reed/service-files/service.rule-file-kind.ts",
-    "../../../../../examples/feature-platform/apps/api/+reed/repo-files/*.ts"
+    "../../../../../examples/feature-platform/apps/api/+reed/repo-files/*.ts",
+    "../../../../../examples/feature-platform/apps/api/src/feature/todo/*.ts",
+    "../../../../../examples/feature-platform/apps/api/src/platform/db/*.ts",
+    "../../../../../examples/feature-platform/apps/web/src/feature/todo/*.ts"
   ],
   { eager: true, query: "?raw", import: "default" }
 )
 
-const getSource = (name: string): string =>
-  Object.entries(sources).find(([path]) => path.endsWith(`/${name}`))?.[1] ?? ""
-
-const server = "apps/api/src/feature/todo"
-const client = "apps/web/src/feature/todo"
-const rule = "apps/api/+reed/repo-files"
-
-const kept = (path: string, kind: string): DemoFile => ({ path, kind, state: "kept" })
-const added = (path: string, kind: string): DemoFile => ({ path, kind, state: "added" })
-const flagged = (path: string, kind: string): DemoFile => ({ path, kind, state: "flagged" })
-
-const serverFiles = [
-  kept(`${server}/todo.http-api.ts`, "http-api"),
-  kept(`${server}/todo-api.make.ts`, "make"),
-  kept(`${server}/todo.schema.ts`, "schema"),
-  kept(`${server}/todo.pure.ts`, "pure"),
-  kept(`${server}/todo.pure.test.ts`, "test")
-]
-
-const clientFiles = [
-  kept(`${client}/todo-list.component.ts`, "component"),
-  kept(`${client}/todo-list.update.ts`, "update"),
-  kept(`${client}/todo-list.view.ts`, "view"),
-  kept(`${client}/todo-list.query.ts`, "query"),
-  kept(`${client}/todo-list.command.ts`, "command")
-]
-
-const todoDb = `import { Effect } from "effect"
+const serviceWithDb = `import { Context, Effect, Layer, Option } from "effect"
 import { Db } from "../../platform/db/db.service.ts"
+import { countDone } from "./todo.helpers.ts"
+import { getTrimmedTitle } from "./todo.pure.ts"
+import { TodoRepo } from "./todo.repo.ts"
+import { TodoNotFoundError, type TodoPatchSchema, TodoRejectedError, type TodoSchema } from "./todo.schema.ts"
 
-export const listTodos = Effect.flatMap(Db.asEffect(), (db) => db.all("select * from todos"))`
+type Todo = typeof TodoSchema.Type
 
-export const landingDemo: Block = {
-  _tag: "Demo",
-  steps: [
-    {
-      title: "Every file has a kind",
-      caption:
-        "A todo app, server and client. Each file's suffix is its kind, and a rule declares what each kind may hold: a `*.view.ts` is pure, a `*.service.ts` is one `Context.Service`.",
-      files: [kept(`${server}/todo.service.ts`, "service"), ...serverFiles, ...clientFiles],
-      code: {
-        name: "+reed/service-files/service.rule-file-kind.ts",
-        code: getSource("service.rule-file-kind.ts"),
-        language: "ts"
-      },
-      output: "0 finding(s) from 9 rules",
-      clean: true
-    },
-    {
-      title: "Add a file reed doesn't know",
-      caption:
-        "Someone moves the SQL into `todo.db.ts`. No rule says what a `*.db.ts` is, so it fails the check: there's no file for things that don't fit.",
-      files: [
-        kept(`${server}/todo.service.ts`, "service"),
-        flagged(`${server}/todo.db.ts`, "unknown"),
-        ...serverFiles,
-        ...clientFiles
-      ],
-      code: { name: `${server}/todo.db.ts`, code: todoDb, language: "ts" },
-      output:
-        "apps/api/src/feature/todo/todo.db.ts  config/file-kind  Unknown file kind: rename it to a declared kind, or declare one with RuleFileKind.make in a rule. See reed.config.ts.\n1 finding(s) from 9 rules",
-      clean: false
-    },
-    {
-      title: "Declare a new kind",
-      caption:
-        "Data access deserves a name, so declare it. A few lines make `*.repo.ts` a kind, with exports named `…Repo`. Rename the file to `todo.repo.ts` and the check passes.",
-      files: [
-        added(`${rule}/repo.rule-file-kind.ts`, "kind"),
-        added(`${rule}/repo-files.rule.ts`, "rule"),
-        kept(`${server}/todo.service.ts`, "service"),
-        added(`${server}/todo.repo.ts`, "repo"),
-        ...serverFiles,
-        ...clientFiles
-      ],
-      code: { name: `${rule}/repo.rule-file-kind.ts`, code: getSource("repo.rule-file-kind.ts"), language: "ts" },
-      output: "0 finding(s) from 10 rules",
-      clean: true
-    },
-    {
-      title: "Let a lint read it",
-      caption:
-        "Now that repos are a kind, a lint can say what only they may do. `todo.service.ts` still queries the database itself, and it's caught.",
-      files: [
-        kept(`${rule}/repo.rule-file-kind.ts`, "kind"),
-        added(`${rule}/db-in-repos.rule-lint.ts`, "lint"),
-        kept(`${rule}/repo-files.rule.ts`, "rule"),
-        flagged(`${server}/todo.service.ts`, "service"),
-        kept(`${server}/todo.repo.ts`, "repo"),
-        ...serverFiles,
-        ...clientFiles
-      ],
-      code: { name: `${rule}/db-in-repos.rule-lint.ts`, code: getSource("db-in-repos.rule-lint.ts"), language: "ts" },
-      output:
-        "apps/api/src/feature/todo/todo.service.ts:2  repo-files/db-in-repos  Only a *.repo.ts talks to the database: call the feature's repo instead. See apps/api/+reed/repo-files/repo-files.rule.ts.\n1 finding(s) from 10 rules",
-      clean: false
-    }
+export class TodoService extends Context.Service<
+  TodoService,
+  {
+    readonly list: Effect.Effect<ReadonlyArray<Todo>>
+    readonly add: (title: string) => Effect.Effect<Todo, TodoRejectedError>
+    readonly update: (id: string, patch: typeof TodoPatchSchema.Type) => Effect.Effect<Todo, TodoNotFoundError>
+    readonly remove: (id: string) => Effect.Effect<void, TodoNotFoundError>
+    readonly doneCount: Effect.Effect<number>
+  }
+>()("@example/api/TodoService") {
+  static readonly layer = Layer.effect(
+    TodoService,
+    Effect.gen(function* () {
+      const repo = yield* TodoRepo
+      const db = yield* Db
+      const find = (id: string) =>
+        repo
+          .find(id)
+          .pipe(
+            Effect.flatMap(
+              Option.match({ onNone: () => Effect.fail(new TodoNotFoundError({ id })), onSome: Effect.succeed })
+            )
+          )
+      return {
+        list: repo.list,
+        add: (raw) =>
+          Effect.gen(function* () {
+            const title = getTrimmedTitle({ title: raw })
+            if (title === "") {
+              return yield* new TodoRejectedError({ reason: "A todo needs a title." })
+            }
+            const todo = { id: crypto.randomUUID(), title, done: false }
+            yield* repo.insert(todo)
+            return todo
+          }),
+        update: (id, patch) =>
+          find(id).pipe(
+            Effect.tap(() => repo.update(id, patch)),
+            Effect.map((todo) => ({ ...todo, ...patch }))
+          ),
+        remove: (id) => find(id).pipe(Effect.andThen(repo.remove(id))),
+        doneCount: db.all<Todo>("select id, title, done from todos").pipe(Effect.map(countDone))
+      }
+    })
+  ).pipe(Layer.provide(TodoRepo.layer))
+}`
+
+const helpers = `export const countDone = (todos: ReadonlyArray<{ readonly done: boolean }>) => todos.filter((todo) => todo.done).length`
+
+const serviceWithRepo = `import { Context, Effect, Layer, Option } from "effect"
+import { getTrimmedTitle } from "./todo.pure.ts"
+import { TodoRepo } from "./todo.repo.ts"
+import { TodoNotFoundError, type TodoPatchSchema, TodoRejectedError, type TodoSchema } from "./todo.schema.ts"
+
+type Todo = typeof TodoSchema.Type
+
+export class TodoService extends Context.Service<
+  TodoService,
+  {
+    readonly list: Effect.Effect<ReadonlyArray<Todo>>
+    readonly add: (title: string) => Effect.Effect<Todo, TodoRejectedError>
+    readonly update: (id: string, patch: typeof TodoPatchSchema.Type) => Effect.Effect<Todo, TodoNotFoundError>
+    readonly remove: (id: string) => Effect.Effect<void, TodoNotFoundError>
+    readonly doneCount: Effect.Effect<number>
+  }
+>()("@example/api/TodoService") {
+  static readonly layer = Layer.effect(
+    TodoService,
+    Effect.gen(function* () {
+      const repo = yield* TodoRepo
+      const find = (id: string) =>
+        repo
+          .find(id)
+          .pipe(
+            Effect.flatMap(
+              Option.match({ onNone: () => Effect.fail(new TodoNotFoundError({ id })), onSome: Effect.succeed })
+            )
+          )
+      return {
+        list: repo.list,
+        add: (raw) =>
+          Effect.gen(function* () {
+            const title = getTrimmedTitle({ title: raw })
+            if (title === "") {
+              return yield* new TodoRejectedError({ reason: "A todo needs a title." })
+            }
+            const todo = { id: crypto.randomUUID(), title, done: false }
+            yield* repo.insert(todo)
+            return todo
+          }),
+        update: (id, patch) =>
+          find(id).pipe(
+            Effect.tap(() => repo.update(id, patch)),
+            Effect.map((todo) => ({ ...todo, ...patch }))
+          ),
+        remove: (id) => find(id).pipe(Effect.andThen(repo.remove(id))),
+        doneCount: repo.doneCount
+      }
+    })
+  ).pipe(Layer.provide(TodoRepo.layer))
+}`
+
+const repoWithCount = `import { Context, Effect, Layer, Option } from "effect"
+import { Db } from "../../platform/db/db.service.ts"
+import type { TodoPatchSchema, TodoSchema } from "./todo.schema.ts"
+
+type Todo = typeof TodoSchema.Type
+
+export class TodoRepo extends Context.Service<
+  TodoRepo,
+  {
+    readonly list: Effect.Effect<ReadonlyArray<Todo>>
+    readonly find: (id: string) => Effect.Effect<Option.Option<Todo>>
+    readonly insert: (todo: Todo) => Effect.Effect<void>
+    readonly update: (id: string, patch: typeof TodoPatchSchema.Type) => Effect.Effect<void>
+    readonly remove: (id: string) => Effect.Effect<void>
+    readonly doneCount: Effect.Effect<number>
+  }
+>()("@example/api/TodoRepo") {
+  static readonly layer = Layer.effect(
+    TodoRepo,
+    Effect.gen(function* () {
+      const db = yield* Db
+      return {
+        list: db.all<Todo>("select id, title, done from todos order by created_at"),
+        find: (id) => db.first<Todo>("select id, title, done from todos where id = ?", [id]),
+        insert: (todo) =>
+          db.run("insert into todos (id, title, done) values (?, ?, ?)", [todo.id, todo.title, todo.done]),
+        update: (id, patch) =>
+          db.run("update todos set title = coalesce(?, title), done = coalesce(?, done) where id = ?", [
+            patch.title ?? null,
+            patch.done ?? null,
+            id
+          ]),
+        remove: (id) => db.run("delete from todos where id = ?", [id]),
+        doneCount: db
+          .first<{ readonly count: number }>("select count(*) as count from todos where done = 1")
+          .pipe(Effect.map(Option.match({ onNone: () => 0, onSome: (row) => row.count })))
+      }
+    })
+  )
+}`
+
+const api = "apps/api/src/feature/todo"
+const rule = "apps/api/+reed/repo-files"
+const web = "apps/web/src/feature/todo"
+
+const getSource = (path: string): string =>
+  Object.entries(sources)
+    .find(([key]) => key.endsWith(`/feature-platform/${path}`))?.[1]
+    ?.trimEnd() ?? ""
+
+const file = (path: string, kind: string, change: Partial<SessionFile> = {}): SessionFile => ({
+  path,
+  kind,
+  state: "kept",
+  code: getSource(path),
+  marks: {},
+  ...change
+})
+
+const marks = (lines: ReadonlyArray<number>, mark: "added" | "removed" = "added"): SessionFile["marks"] =>
+  Object.fromEntries(lines.map((line) => [String(line), mark]))
+
+const rest = [
+  file(`${rule}/repo.rule-file-kind.ts`, "kind"),
+  file(`${rule}/db-in-repos.rule-lint.ts`, "lint"),
+  file(`${rule}/repo-files.rule.ts`, "rule"),
+  file(`${api}/todo.http-api.ts`, "http-api"),
+  file(`${api}/todo-api.make.ts`, "make"),
+  file(`${api}/todo.schema.ts`, "schema"),
+  file(`${api}/todo.pure.ts`, "pure"),
+  file(`${api}/todo.pure.test.ts`, "test"),
+  file("apps/api/src/platform/db/db.service.ts", "service"),
+  file(`${web}/todo-list.component.ts`, "component"),
+  file(`${web}/todo-list.update.ts`, "update"),
+  file(`${web}/todo-list.view.ts`, "view"),
+  file(`${web}/todo-list.query.ts`, "query"),
+  file(`${web}/todo-list.command.ts`, "command")
+]
+
+const before = [file(`${api}/todo.service.ts`, "service"), file(`${api}/todo.repo.ts`, "repo"), ...rest]
+
+const firstTry = (flagged: boolean) => [
+  file(`${api}/todo.service.ts`, "service", {
+    state: (flagged && "flagged") || "changed",
+    code: serviceWithDb,
+    marks: { ...marks([3, 17, 24, 50, 51]), ...marks([2], (flagged && "removed") || "added") }
+  }),
+  file(`${api}/todo.helpers.ts`, "no kind", {
+    state: (flagged && "flagged") || "added",
+    code: helpers,
+    marks: marks([1, 2], (flagged && "removed") || "added")
+  }),
+  file(`${api}/todo.repo.ts`, "repo"),
+  ...rest
+]
+
+const fixed = [
+  file(`${api}/todo.service.ts`, "service", { state: "changed", code: serviceWithRepo, marks: marks([15, 47, 48]) }),
+  file(`${api}/todo.repo.ts`, "repo", { state: "changed", code: repoWithCount, marks: marks([15, 33, 34, 35, 36]) }),
+  ...rest
+]
+
+const entry = (
+  role: SessionEntry["role"],
+  text: string,
+  open: string,
+  files: ReadonlyArray<SessionFile>,
+  clean = true
+) => ({
+  role,
+  text,
+  clean,
+  open: `${open}`,
+  files
+})
+
+export const landingSession: Block = {
+  _tag: "Session",
+  title: "examples/feature-platform",
+  entries: [
+    entry("user", "Add a count of done todos to TodoService.", `${api}/todo.service.ts`, before),
+    entry(
+      "agent",
+      "I'll query the todos in the service and count them with a small helper.",
+      `${api}/todo.service.ts`,
+      before
+    ),
+    entry("edit", "todo.service.ts +6 · todo.helpers.ts new", `${api}/todo.service.ts`, firstTry(false)),
+    entry(
+      "check",
+      "apps/api/src/feature/todo/todo.helpers.ts  config/file-kind  Unknown file kind: rename it to a declared kind, or declare one with RuleFileKind.make in a rule.\napps/api/src/feature/todo/todo.service.ts:2  repo-files/db-in-repos  Only a *.repo.ts talks to the database: call the feature's repo instead.\n2 finding(s) from 10 rules",
+      `${api}/todo.service.ts`,
+      firstTry(true),
+      false
+    ),
+    entry(
+      "agent",
+      "`todo.helpers.ts` has no kind, and only a `*.repo.ts` may talk to the database. I'll put the count in `TodoRepo` and have the service call it.",
+      `${rule}/db-in-repos.rule-lint.ts`,
+      firstTry(true)
+    ),
+    entry("edit", "todo.repo.ts +5 · todo.service.ts +3 · todo.helpers.ts deleted", `${api}/todo.repo.ts`, fixed),
+    entry("check", "0 finding(s) from 10 rules", `${api}/todo.service.ts`, fixed)
   ]
 }

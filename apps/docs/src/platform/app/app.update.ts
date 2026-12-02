@@ -19,7 +19,18 @@ export const update = (def: typeof AppDef) =>
     CopyPageFailed: ($) => $.model,
     ClearedCopiedPage: ($) => $.evolve({ copied: false }),
     ChangedSystemMode: ($, { mode }) => $.evolve({ system: mode }),
-    PressedDemoStep: ($, { step }) => $.run(Router.patchSearch(AppRoute, $.model.route, { step }).pipe(Command.asNoop)),
+    PressedDemoStep: ($, { step }) =>
+      $.run(Router.patchSearch(AppRoute, $.model.route, { step, file: undefined }).pipe(Command.asNoop)),
+    ToggledSessionFolder: ($, { path, open }) =>
+      $.evolve({
+        collapsed: (collapsed) =>
+          Match.value(open).pipe(
+            Match.when(true, () => collapsed.filter((folder) => folder !== path)),
+            Match.orElse(() => [...collapsed, path])
+          )
+      }),
+    PressedSessionFile: ($, { path }) =>
+      $.run(Router.patchSearch(AppRoute, $.model.route, { file: path }).pipe(Command.asNoop)),
     PressedExplorerFile: ($, { file }) =>
       $.run(Router.patchSearch(AppRoute, $.model.route, { file }).pipe(Command.asNoop)),
     PressedMode: ($) => {

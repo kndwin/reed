@@ -1,5 +1,5 @@
 import type { Page } from "../../platform/content/content.schema.ts"
-import { landingDemo } from "./landing.constant.ts"
+import { landingSession } from "./landing.constant.ts"
 
 const root = "../../../../../"
 
@@ -41,7 +41,7 @@ const overview: Page = {
       { label: "See the examples", area: "Examples", id: "overview", primary: false }
     ]
   },
-  intro: [landingDemo],
+  intro: [landingSession],
   sections: []
 }
 

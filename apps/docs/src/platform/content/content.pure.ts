@@ -1,7 +1,7 @@
+import { Match } from "effect"
+import type { FileTreeNode as WeftFileTreeNode } from "../../components/ui/file-tree.schema.ts"
 import type {
   AreaPagesInputSchema,
-  DemoFolder,
-  DemoFoldersInputSchema,
   DemoStepInputSchema,
   ExplorerFile,
   ExplorerSelectionInputSchema,
@@ -11,6 +11,10 @@ import type {
   NeighboursInputSchema,
   Page,
   PagesInputSchema,
+  SessionFile,
+  SessionFileInputSchema,
+  SessionFilesInputSchema,
+  SessionOpenInputSchema,
   TextInputSchema
 } from "./content.schema.ts"
 
@@ -61,8 +65,27 @@ export const getDemoStep = ({ count, chosen }: typeof DemoStepInputSchema.Type):
   return Math.min(Math.max(index || 0, 0), Math.max(count - 1, 0))
 }
 
-export const getDemoFolders = ({ files }: typeof DemoFoldersInputSchema.Type): ReadonlyArray<DemoFolder> =>
-  [...new Set(files.map((file) => file.path.split("/").slice(0, -1).join("/")))].map((folder) => ({
-    folder,
-    files: files.filter((file) => file.path.split("/").slice(0, -1).join("/") === folder)
+const getFolder = (path: string): string => path.split("/").slice(0, -1).join("/")
+
+export const getSessionFolders = ({ files }: typeof SessionFilesInputSchema.Type): ReadonlyArray<string> => [
+  ...new Set(files.map((file) => getFolder(file.path)))
+]
+
+export const getSessionTag = ({ file }: typeof SessionFileInputSchema.Type): string =>
+  Match.value(file.state).pipe(
+    Match.when("added", () => `${file.kind} · new`),
+    Match.when("changed", () => `${file.kind} · edited`),
+    Match.when("flagged", () => `${file.kind} ✗`),
+    Match.orElse(() => file.kind)
+  )
+
+export const getSessionTree = ({ files }: typeof SessionFilesInputSchema.Type): ReadonlyArray<WeftFileTreeNode> =>
+  getSessionFolders({ files }).map((folder) => ({
+    name: folder,
+    children: files
+      .filter((file) => getFolder(file.path) === folder)
+      .map((file) => ({ name: file.path.split("/").at(-1) ?? file.path, tag: getSessionTag({ file }) }))
   }))
+
+export const getSessionFile = ({ entry, chosen }: typeof SessionOpenInputSchema.Type): SessionFile | undefined =>
+  entry.files.find((file) => file.path === chosen) ?? entry.files.find((file) => file.path === entry.open)

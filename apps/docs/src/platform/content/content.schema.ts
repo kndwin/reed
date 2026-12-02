@@ -55,33 +55,45 @@ export const ExplorerBlockSchema = Schema.TaggedStruct("Explorer", {
   collapsed: Schema.Array(Schema.String)
 })
 
-export const DemoFileStateSchema = Schema.Literals(["kept", "added", "flagged"])
+export const SessionFileStateSchema = Schema.Literals(["kept", "added", "changed", "flagged"])
 
-export const DemoFileSchema = Schema.Struct({
+export const LineMarkSchema = Schema.Literals(["added", "removed", "highlighted"])
+
+export const SessionFileSchema = Schema.Struct({
   path: Schema.String,
   kind: Schema.String,
-  state: DemoFileStateSchema
+  state: SessionFileStateSchema,
+  code: Schema.String,
+  marks: Schema.Record(Schema.String, LineMarkSchema)
 })
-export type DemoFile = typeof DemoFileSchema.Type
+export type SessionFile = typeof SessionFileSchema.Type
 
-export const DemoFolderSchema = Schema.Struct({ folder: Schema.String, files: Schema.Array(DemoFileSchema) })
-export type DemoFolder = typeof DemoFolderSchema.Type
+export const SessionRoleSchema = Schema.Literals(["user", "agent", "edit", "check"])
 
-export const DemoStepSchema = Schema.Struct({
+export const SessionEntrySchema = Schema.Struct({
+  role: SessionRoleSchema,
+  text: Schema.String,
+  clean: Schema.Boolean,
+  open: Schema.String,
+  files: Schema.Array(SessionFileSchema)
+})
+export type SessionEntry = typeof SessionEntrySchema.Type
+
+export const SessionBlockSchema = Schema.TaggedStruct("Session", {
   title: Schema.String,
-  caption: Schema.String,
-  files: Schema.Array(DemoFileSchema),
-  code: CodeFileSchema,
-  output: Schema.String,
-  clean: Schema.Boolean
+  entries: Schema.Array(SessionEntrySchema)
 })
-export type DemoStep = typeof DemoStepSchema.Type
 
-export const DemoBlockSchema = Schema.TaggedStruct("Demo", { steps: Schema.Array(DemoStepSchema) })
+export const SessionFilesInputSchema = Schema.Struct({ files: Schema.Array(SessionFileSchema) })
+
+export const SessionFileInputSchema = Schema.Struct({ file: SessionFileSchema })
+
+export const SessionOpenInputSchema = Schema.Struct({
+  entry: SessionEntrySchema,
+  chosen: Schema.UndefinedOr(Schema.String)
+})
 
 export const DemoStepInputSchema = Schema.Struct({ count: Schema.Number, chosen: Schema.UndefinedOr(Schema.String) })
-
-export const DemoFoldersInputSchema = Schema.Struct({ files: Schema.Array(DemoFileSchema) })
 
 export interface FileTreeNode {
   readonly name: string
@@ -125,7 +137,7 @@ export const BlockSchema = Schema.Union([
   ExamplesBlockSchema,
   DiagramBlockSchema,
   ExplorerBlockSchema,
-  DemoBlockSchema
+  SessionBlockSchema
 ])
 export type Block = typeof BlockSchema.Type
 

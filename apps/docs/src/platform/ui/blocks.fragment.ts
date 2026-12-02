@@ -6,9 +6,9 @@ import { Section } from "../../components/ui/section.ts"
 import { StepDiagram } from "../../components/ui/step-diagram.ts"
 import { Text } from "../../components/ui/text.ts"
 import type { Block, Example } from "../content/content.schema.ts"
-import { Demo, type DemoLinks } from "./demo.fragment.ts"
 import { Explorer, type ExplorerLinks } from "./explorer.fragment.ts"
 import { Inline } from "./inline.fragment.ts"
+import { Session, type SessionLinks } from "./session.fragment.ts"
 
 const cell = "padding:0.5rem 0.75rem;text-align:start;vertical-align:top;border-bottom:1px solid var(--gray-4)"
 export const Prose = <Msg>(h: Html.H<Msg>, text: string, muted: boolean) =>
@@ -44,7 +44,7 @@ export const Blocks = <Msg>(
     href: (path) => `?file=${encodeURIComponent(path)}`,
     press: undefined
   },
-  demo: DemoLinks<Msg> = { chosen: undefined, href: (step) => `?step=${step}`, press: undefined }
+  session: SessionLinks<Msg> | undefined = undefined
 ) =>
   blocks.map((block, index) =>
     Match.value(block).pipe(
@@ -108,7 +108,12 @@ export const Blocks = <Msg>(
       ),
       Match.tag("Diagram", (diagram) => StepDiagram(h, { ...diagram, key: `${key}-${index}` })),
       Match.tag("Explorer", (explorer) => Explorer(h, `${key}-${index}`, explorer, links)),
-      Match.tag("Demo", ({ steps }) => Demo(h, `${key}-${index}`, steps, demo)),
+      Match.tag("Session", (block) =>
+        Match.value(session).pipe(
+          Match.when(undefined, () => h.div),
+          Match.orElse((links) => Session(h, `${key}-${index}`, block, links))
+        )
+      ),
       Match.exhaustive
     )
   )

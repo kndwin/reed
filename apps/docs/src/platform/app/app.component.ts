@@ -32,7 +32,7 @@ export const AppDef = Html.component({
 })
 
 export const App = AppDef.make({
-  init: ($) => ({ route: $.props.route, menu: false, copied: false, system: $.props.initialSystem }),
+  init: ($) => ({ route: $.props.route, menu: false, copied: false, system: $.props.initialSystem, collapsed: [] }),
   update: update(AppDef),
   subscriptions: AppDef.subscriptions(({ model }) => [
     Router.subscription(AppRoute, model.route, (route) => AppMessageSchema.ChangedRoute({ route })),

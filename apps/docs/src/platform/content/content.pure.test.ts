@@ -1,8 +1,9 @@
 import { describe, expect, it } from "@effect/vitest"
 import {
   getAreaPages,
-  getDemoFolders,
   getDemoStep,
+  getSessionFile,
+  getSessionTree,
   getExplorerFile,
   getFileTree,
   getInlineParts,
@@ -138,16 +139,51 @@ describe("getDemoStep", () => {
   })
 })
 
-describe("getDemoFolders", () => {
-  it("groups files by their folder, in order", () => {
+const sessionFile = (path: string, state: "kept" | "added" | "changed" | "flagged") => ({
+  path,
+  kind: "service",
+  state,
+  code: path,
+  marks: {}
+})
+
+describe("getSessionTree", () => {
+  it("groups files under their folders, tagged with their kind and what happened to them", () => {
     // Arrange
-    const files = ["a/x.ts", "b/y.ts", "a/z.ts"].map((path) => ({ path, kind: "pure", state: "kept" as const }))
+    const files = [
+      sessionFile("api/todo/a.service.ts", "kept"),
+      sessionFile("api/todo/b.service.ts", "flagged"),
+      sessionFile("web/c.service.ts", "added")
+    ]
     // Act
-    const folders = getDemoFolders({ files })
+    const tree = getSessionTree({ files })
     // Assert
-    expect(folders.map((group) => [group.folder, group.files.map((file) => file.path)])).toEqual([
-      ["a", ["a/x.ts", "a/z.ts"]],
-      ["b", ["b/y.ts"]]
+    expect(tree).toEqual([
+      {
+        name: "api/todo",
+        children: [
+          { name: "a.service.ts", tag: "service" },
+          { name: "b.service.ts", tag: "service ✗" }
+        ]
+      },
+      { name: "web", children: [{ name: "c.service.ts", tag: "service · new" }] }
     ])
+  })
+})
+
+describe("getSessionFile", () => {
+  it("shows the chosen file when the entry has it, else the entry's own", () => {
+    // Arrange
+    const entry = {
+      role: "edit" as const,
+      text: "",
+      clean: true,
+      open: "a.ts",
+      files: [sessionFile("a.ts", "kept"), sessionFile("b.ts", "changed")]
+    }
+    // Act
+    const shown = ["b.ts", "gone.ts", undefined].map((chosen) => getSessionFile({ entry, chosen })?.path)
+    // Assert
+    expect(shown).toEqual(["b.ts", "a.ts", "a.ts"])
   })
 })

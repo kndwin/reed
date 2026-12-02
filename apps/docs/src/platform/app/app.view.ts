@@ -156,10 +156,15 @@ const getExplorerLinks = (model: AppModel) => ({
   press: (file: string) => Msg.PressedExplorerFile({ file })
 })
 
-const getDemoLinks = (model: AppModel) => ({
-  chosen: model.route.search.step,
+const getSessionLinks = (model: AppModel) => ({
+  step: model.route.search.step,
+  file: model.route.search.file,
+  collapsed: model.collapsed,
   href: (step: string) => AppRoute.print({ ...model.route, search: { ...model.route.search, step } } as AppRoute),
-  press: (step: string) => Msg.PressedDemoStep({ step })
+  press: (step: string) => Msg.PressedDemoStep({ step }),
+  toggle: ({ path, open }: { readonly path: string; readonly open: boolean }) =>
+    Msg.ToggledSessionFolder({ path, open }),
+  select: ({ path }: { readonly path: string }) => Msg.PressedSessionFile({ path })
 })
 
 const Content = (h: H, model: AppModel, page: Page | undefined) =>
@@ -182,11 +187,11 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
             Match.when(undefined, () => PageHeader(h, model, found)),
             Match.orElse((hero) => HeroHeader(h, model, hero))
           ),
-          ...Blocks(h, `${found.id}-intro`, found.intro, getExplorerLinks(model), getDemoLinks(model)),
+          ...Blocks(h, `${found.id}-intro`, found.intro, getExplorerLinks(model), getSessionLinks(model)),
           ...found.sections.map((section, index) =>
             VStack(h.section, { gap: "4" }).children(
               Text(h.h2, { size: "5", weight: "semibold" }).children(section.heading),
-              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model), getDemoLinks(model))
+              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model), getSessionLinks(model))
             )
           ),
           ...((found.hero === undefined && [Pager(h, model, found)]) || [])
