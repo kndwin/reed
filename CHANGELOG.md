@@ -4,6 +4,8 @@ Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and
 
 ## Unreleased
 
+- docs: the landing page's agent pane has a Claude Code, Codex and Gemini CLI select, with their logos, that restyles the terminal, and the hero reads "Conventions as code."
+
 ## v0.0.11 — 2026-12-02
 
 - build: Effect 4.2. Effect UI now comes from `effect/ui`, `effect/ui/html` and `effect/ui/kit`, so the `@effect/ui` and `@effect/ui-kit` previews are gone; the `schema-files` rule names `effect/ui` instead of `@effect/ui`

@@ -2,6 +2,7 @@ import type { Html } from "effect/ui/html"
 import { Match } from "effect"
 import { CodeBlock } from "../../components/ui/code-block.ts"
 import { FileTree } from "../../components/ui/file-tree.ts"
+import { Select } from "../../components/ui/select.ts"
 import { HStack, VStack } from "../../components/ui/stack.ts"
 import { Text } from "../../components/ui/text.ts"
 import {
@@ -21,16 +22,26 @@ export interface SessionLinks<Msg> {
     readonly seen: number
     readonly paused: boolean
     readonly autoplay: boolean
+    readonly agent: Agent
     readonly file: string | undefined
   }
   readonly folders: { readonly [path: string]: boolean }
   readonly hover: (step: number) => Msg
   readonly leave: Msg
+  readonly pick: (agent: Agent) => Msg
   readonly toggle: (event: { readonly path: string; readonly open: boolean }) => Msg
   readonly select: (event: { readonly path: string }) => Msg
 }
 
-const agents = ["Claude Code", "Codex", "Gemini CLI"]
+type Agent = "claude-code" | "codex" | "gemini-cli"
+
+const agents = [
+  { value: "claude-code", label: "Claude Code", icon: "/agents/claude-code.svg" },
+  { value: "codex", label: "Codex", icon: "/agents/codex.svg" },
+  { value: "gemini-cli", label: "Gemini CLI", icon: "/agents/gemini-cli.svg" }
+]
+
+const isAgent = (value: string | null): value is Agent => agents.some((agent) => agent.value === value)
 
 const getBullet = (entry: SessionEntry): string =>
   Match.value(entry.role).pipe(
@@ -62,7 +73,7 @@ const CheckLines = <Msg>(h: Html.H<Msg>, entry: SessionEntry) => {
 
 const EntryBody = <Msg>(h: Html.H<Msg>, entry: SessionEntry) =>
   Match.value(entry.role).pipe(
-    Match.when("user", () => [h.div.class("reed-term-prompt").children(h.span.children("> "), entry.text)]),
+    Match.when("user", () => [h.div.class("reed-term-prompt").children(entry.text)]),
     Match.when("agent", () => [
       h.div
         .class("reed-term-row")
@@ -72,9 +83,7 @@ const EntryBody = <Msg>(h: Html.H<Msg>, entry: SessionEntry) =>
       h.div
         .class("reed-term-row")
         .children(h.span.class(getBullet(entry)), h.span.children(h.strong.children("Bash"), "(pnpm reed check)")),
-      h.div
-        .class("reed-term-result")
-        .children(h.span.class("reed-term-muted").children("⎿ "), h.div.children(...CheckLines(h, entry)))
+      h.div.class("reed-term-result").children(h.div.children(...CheckLines(h, entry)))
     ]),
     Match.orElse(() => {
       const [call = "", result = ""] = entry.text.split("\n")
@@ -83,7 +92,7 @@ const EntryBody = <Msg>(h: Html.H<Msg>, entry: SessionEntry) =>
         h.div
           .class("reed-term-row")
           .children(h.span.class(getBullet(entry)), h.span.children(h.strong.children(tool), `(${rest.join("(")}`)),
-        h.div.class("reed-term-result reed-term-muted").children(`⎿  ${result}`)
+        h.div.class("reed-term-result reed-term-muted").children(result)
       ]
     })
   )
@@ -191,13 +200,20 @@ export const Session = <Msg>(
       h.div
         .class("reed-term")
         .attr("data-paused", (links.state.paused && "true") || undefined)
+        .attr("data-agent", links.state.agent)
         .children(
-          h.div
-            .class("reed-term-bar")
-            .children(
-              h.span.class("reed-term-lights").attr("aria-hidden", "true").children(h.i, h.i, h.i),
-              h.span.class("reed-term-agents").children(...agents.map((agent) => h.span.children(agent)))
-            ),
+          h.div.class("reed-term-bar").children(
+            h.span.class("reed-term-lights").attr("aria-hidden", "true").children(h.i, h.i, h.i),
+            Select(h, {
+              key: `${key}-agent`,
+              label: "Agent",
+              size: "1",
+              class: "reed-term-agents",
+              value: links.state.agent,
+              items: agents,
+              onPick: ({ value }) => (isAgent(value) && links.pick(value)) || undefined
+            })
+          ),
           h.div
             .class("reed-term-log")
             .attr("aria-label", "Agent session: hover or focus a step to replay it")
@@ -206,10 +222,7 @@ export const Session = <Msg>(
                 .class("reed-term-entries")
                 .children(...block.entries.slice(0, seen + 1).map((item, index) => Entry(h, item, index, links)))
             ),
-          h.div
-            .class("reed-term-input")
-            .attr("aria-hidden", "true")
-            .children(h.span.children("> "), h.span.class("reed-term-caret")),
+          h.div.class("reed-term-input").attr("aria-hidden", "true").children(h.span.class("reed-term-caret")),
           h.div
             .class("reed-term-hint")
             .children(

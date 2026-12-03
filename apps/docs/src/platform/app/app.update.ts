@@ -30,6 +30,7 @@ export const update = (def: typeof AppDef) =>
       }),
     HoveredSessionEntry: ($, { step }) =>
       $.evolve({ session: (session) => ({ ...session, step, paused: true, file: undefined }) }),
+    PressedAgent: ($, { agent }) => $.evolve({ session: (session) => ({ ...session, agent }) }),
     LeftSession: ($) => $.evolve({ session: (session) => ({ ...session, paused: !session.autoplay }) }),
     ToggledFolder: ($, { path, open }) => $.evolve({ folders: (folders) => ({ ...folders, [path]: open }) }),
     PressedSessionFile: ($, { path }) => $.evolve({ session: (session) => ({ ...session, file: path, paused: true }) }),
