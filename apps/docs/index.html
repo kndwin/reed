@@ -255,9 +255,11 @@
       .reed-term-entry:focus-visible {
         outline: 2px solid var(--t-dim);
       }
-      .reed-term-entry[aria-current="step"] {
-        background: var(--t-raised);
-        box-shadow: inset 2px 0 0 var(--t-accent);
+      .reed-term-entry:has(~ [aria-current="step"]) {
+        opacity: 0.5;
+      }
+      .reed-term-entry:has(~ [aria-current="step"]):hover {
+        opacity: 0.85;
       }
       .reed-term-entry[data-future="true"] {
         opacity: 0.35;
