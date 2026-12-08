@@ -20,7 +20,8 @@ import type {
   ShellInputSchema
 } from "./markdown.schema.ts"
 
-const isHomePage = (page: Page): boolean => page.area === pages[0]?.area && page.id === pages[0]?.id
+const isHomePage = ({ page }: { readonly page: Page }): boolean =>
+  page.area === pages[0]?.area && page.id === pages[0]?.id
 
 export const getMarkdownPath = ({ page }: typeof PageInputSchema.Type): string =>
   Match.value(getPagePath({ page })).pipe(
@@ -61,12 +62,12 @@ export const getMarkdownFiles = ({
 ]
 
 export const getPageTitle = ({ page }: typeof PageInputSchema.Type): string =>
-  Match.value(isHomePage(page)).pipe(
+  Match.value(isHomePage({ page })).pipe(
     Match.when(true, () => siteTitle),
     Match.orElse(() => `${page.title} · reed`)
   )
 
-const getAttribute = (text: string) =>
+const getAttribute = ({ text }: { readonly text: string }) =>
   text
     .replaceAll("`", "")
     .replaceAll("&", "&amp;")
@@ -75,13 +76,16 @@ const getAttribute = (text: string) =>
     .replaceAll(">", "&gt;")
 
 export const getPageShell = ({ page, shell }: typeof PageShellInputSchema.Type): string => {
-  const title = getAttribute(getPageTitle({ page }))
+  const title = getAttribute({ text: getPageTitle({ page }) })
   return shell
     .replace(
       `<title>${siteTitle}</title>`,
       `<title>${title}</title>\n    <link rel="canonical" href="${siteUrl}${getPagePath({ page })}" />`
     )
-    .replaceAll(`content="${getAttribute(siteDescription)}"`, `content="${getAttribute(page.lead)}"`)
+    .replaceAll(
+      `content="${getAttribute({ text: siteDescription })}"`,
+      `content="${getAttribute({ text: page.lead })}"`
+    )
     .replace(`<meta property="og:title" content="${siteTitle}" />`, `<meta property="og:title" content="${title}" />`)
 }
 
@@ -91,7 +95,10 @@ export const getNotFoundShell = ({ shell }: typeof ShellInputSchema.Type): strin
       `<title>${siteTitle}</title>`,
       `<title>${notFoundTitle}</title>\n    <meta name="robots" content="noindex" />`
     )
-    .replaceAll(`content="${getAttribute(siteDescription)}"`, `content="${getAttribute(notFoundDescription)}"`)
+    .replaceAll(
+      `content="${getAttribute({ text: siteDescription })}"`,
+      `content="${getAttribute({ text: notFoundDescription })}"`
+    )
     .replace(
       `<meta property="og:title" content="${siteTitle}" />`,
       `<meta property="og:title" content="${notFoundTitle}" />`

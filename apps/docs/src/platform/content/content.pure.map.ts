@@ -1,10 +1,10 @@
 import { Match } from "effect"
 import type { Block, BlockInputSchema, PageInputSchema } from "./content.schema.ts"
 
-const getFence = (code: string) =>
+const getFence = ({ code }: { readonly code: string }) =>
   "`".repeat(Math.max(3, ...[...code.matchAll(/`+/g)].map((match) => match[0].length + 1)))
 
-const getInfo = (language: string, title: string | undefined) =>
+const getInfo = ({ language, title }: { readonly language: string; readonly title: string | undefined }) =>
   [
     Match.value(language).pipe(
       Match.when("shell", () => "bash"),
@@ -17,14 +17,23 @@ const getInfo = (language: string, title: string | undefined) =>
     )
   ].join(" ")
 
-const getCode = (code: string, language: string, title?: string) => {
-  const fence = getFence(code)
-  return `${fence}${getInfo(language, title)}\n${code.trimEnd()}\n${fence}`
+const getCode = ({
+  code,
+  language,
+  title
+}: {
+  readonly code: string
+  readonly language: string
+  readonly title?: string | undefined
+}) => {
+  const fence = getFence({ code })
+  return `${fence}${getInfo({ language, title })}\n${code.trimEnd()}\n${fence}`
 }
 
-const getCell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", " ")
+const getCell = ({ text }: { readonly text: string }) => text.replaceAll("|", "\\|").replaceAll("\n", " ")
 
-const getRow = (cells: ReadonlyArray<string>) => `| ${cells.map(getCell).join(" | ")} |`
+const getRow = ({ cells }: { readonly cells: ReadonlyArray<string> }) =>
+  `| ${cells.map((text) => getCell({ text })).join(" | ")} |`
 
 export const mapBlockToMarkdown = ({ block }: typeof BlockInputSchema.Type): string =>
   Match.value(block).pipe(
@@ -32,9 +41,15 @@ export const mapBlockToMarkdown = ({ block }: typeof BlockInputSchema.Type): str
       Text: ({ text }) => text,
       Notice: ({ text }) => `> ${text}`,
       List: ({ items }) => items.map((item) => `- ${item}`).join("\n"),
-      Table: ({ head, rows }) => [getRow(head), getRow(head.map(() => ":--")), ...rows.map(getRow)].join("\n"),
-      Code: ({ code, language, title }) => getCode(code, language, title),
-      Files: ({ files }) => files.map((file) => getCode(file.code, file.language, file.name)).join("\n\n"),
+      Table: ({ head, rows }) =>
+        [
+          getRow({ cells: head }),
+          getRow({ cells: head.map(() => ":--") }),
+          ...rows.map((cells) => getRow({ cells }))
+        ].join("\n"),
+      Code: ({ code, language, title }) => getCode({ code, language, title }),
+      Files: ({ files }) =>
+        files.map((file) => getCode({ code: file.code, language: file.language, title: file.name })).join("\n\n"),
       Entries: ({ entries }) =>
         entries
           .map((entry) =>
@@ -43,7 +58,7 @@ export const mapBlockToMarkdown = ({ block }: typeof BlockInputSchema.Type): str
               entry.text,
               ...Match.value(entry.code).pipe(
                 Match.when(undefined, () => []),
-                Match.orElse((code) => [getCode(code, "ts")])
+                Match.orElse((code) => [getCode({ code, language: "ts" })])
               )
             ].join("\n\n")
           )
@@ -56,7 +71,7 @@ export const mapBlockToMarkdown = ({ block }: typeof BlockInputSchema.Type): str
                 Match.when(undefined, () => `### ✓ passes: ${example.title}`),
                 Match.orElse((lint) => `### ✗ flagged by \`${lint}\`: ${example.title}`)
               ),
-              getCode(example.code, "ts", example.file)
+              getCode({ code: example.code, language: "ts", title: example.file })
             ].join("\n\n")
           )
           .join("\n\n"),
@@ -70,30 +85,31 @@ export const mapBlockToMarkdown = ({ block }: typeof BlockInputSchema.Type): str
               Match.when("user", () => `> **You:** ${entry.text}`),
               Match.when("agent", () => `> **Agent:** ${entry.text}`),
               Match.when("edit", () => `> _edit_ ${entry.text}`),
-              Match.orElse(() => getCode(`$ pnpm reed check\n${entry.text}`, "shell"))
+              Match.orElse(() => getCode({ code: `$ pnpm reed check\n${entry.text}`, language: "shell" }))
             )
           )
         ].join("\n\n"),
       Explorer: ({ title, files }) =>
         [
-          getCode(
-            files
+          getCode({
+            code: files
               .map((file) => [file.path, file.kind, file.note].filter((part) => part !== undefined).join("  ·  "))
               .join("\n"),
-            "plain",
+            language: "plain",
             title
-          ),
-          ...files.map((file) => getCode(file.code, file.language, file.path))
+          }),
+          ...files.map((file) => getCode({ code: file.code, language: file.language, title: file.path }))
         ].join("\n\n")
     })
   )
 
-const getBlocks = (blocks: ReadonlyArray<Block>) => blocks.map((block) => mapBlockToMarkdown({ block }))
+const getBlocks = ({ blocks }: { readonly blocks: ReadonlyArray<Block> }) =>
+  blocks.map((block) => mapBlockToMarkdown({ block }))
 
 export const mapPageToMarkdown = ({ page }: typeof PageInputSchema.Type): string =>
   [
     `# ${page.hero?.name ?? page.title}`,
     page.hero?.tagline ?? page.lead,
-    ...getBlocks(page.intro),
-    ...page.sections.map((section) => [`## ${section.heading}`, ...getBlocks(section.blocks)].join("\n\n"))
+    ...getBlocks({ blocks: page.intro }),
+    ...page.sections.map((section) => [`## ${section.heading}`, ...getBlocks({ blocks: section.blocks })].join("\n\n"))
   ].join("\n\n") + "\n"

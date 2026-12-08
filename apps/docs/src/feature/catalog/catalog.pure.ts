@@ -28,16 +28,18 @@ export const getRepoPath = ({ path, base, root }: typeof RepoPathInputSchema.Typ
 
 const getFolder = ({ path }: { readonly path: string }): string => path.split("/").slice(0, -1).join("/")
 
-const getGroupOrder = (group: string): number => ["Registry", "This repo"].indexOf(group) + 1 || 3
+const getGroupOrder = ({ group }: { readonly group: string }): number =>
+  ["Registry", "This repo"].indexOf(group) + 1 || 3
 
 const categories = ["Code style", "File kinds", "Client · effect-ui", "Server · Effect"]
 
 export const getCategory = ({ rule }: typeof CategoryInputSchema.Type): string =>
   rule.description.text.category ?? "Other"
 
-const getCategoryOrder = (rule: Rule): number => categories.indexOf(getCategory({ rule })) + 1 || categories.length + 1
+const getCategoryOrder = ({ rule }: { readonly rule: Rule }): number =>
+  categories.indexOf(getCategory({ rule })) + 1 || categories.length + 1
 
-const getFileRank = (path: string): number =>
+const getFileRank = ({ path }: { readonly path: string }): number =>
   (path.endsWith(".rule.ts") && 1) || (path.endsWith(".rule-file-kind.ts") && 2) || 3
 
 export const getOrigin = ({ path }: typeof PathInputSchema.Type): RuleOrigin => {
@@ -58,13 +60,15 @@ export const getRules = ({ modules }: typeof RulesInputSchema.Type): ReadonlyArr
       .map((rule) => ({ rule, origin: getOrigin({ path }) }))
   )
   const sorted = found.toSorted(
-    (a, b) => getGroupOrder(a.origin.group) - getGroupOrder(b.origin.group) || a.rule.id.localeCompare(b.rule.id)
+    (a, b) =>
+      getGroupOrder({ group: a.origin.group }) - getGroupOrder({ group: b.origin.group }) ||
+      a.rule.id.localeCompare(b.rule.id)
   )
   return sorted
     .filter((entry, index) => sorted.findIndex((other) => other.rule.id === entry.rule.id) === index)
     .toSorted(
       (a, b) =>
-        getCategoryOrder(a.rule) - getCategoryOrder(b.rule) ||
+        getCategoryOrder({ rule: a.rule }) - getCategoryOrder({ rule: b.rule }) ||
         a.rule.description.text.title.localeCompare(b.rule.description.text.title)
     )
 }
@@ -73,31 +77,38 @@ export const getSourceFiles = ({ sources, folder }: typeof SourceFilesInputSchem
   const files = Object.entries(sources)
     .map(([path, code]) => ({ path, code }))
     .filter((file) => getFolder({ path: file.path }) === folder)
-  return files.toSorted((a, b) => getFileRank(a.path) - getFileRank(b.path) || a.path.localeCompare(b.path))
+  return files.toSorted(
+    (a, b) => getFileRank({ path: a.path }) - getFileRank({ path: b.path }) || a.path.localeCompare(b.path)
+  )
 }
 
 export const getKindName = ({ kind }: typeof KindNameInputSchema.Type): string => kind.name ?? `*${kind.suffix ?? ""}`
 
-const getKindRow = (kind: RuleFileKind): ReadonlyArray<string> => [
+const getKindRow = ({ kind }: { readonly kind: RuleFileKind }): ReadonlyArray<string> => [
   `\`${getKindName({ kind })}\``,
   (kind.pure && "yes") || "no",
   (kind.tested === "colocated" && "colocated") || (kind.test && "is a test") || "—",
   kind.exports?.expected ?? "—"
 ]
 
-const getExample = (example: RuleExample): Example => ({
+const getExample = ({ example }: { readonly example: RuleExample }): Example => ({
   title: example.title ?? ((example.flags !== undefined && "flagged") || "follows the rule"),
   code: example.code ?? (example.files ?? []).join("\n"),
   ...(example.file !== undefined && { file: example.file }),
   ...(example.flags !== undefined && { flags: example.flags.id })
 })
 
-const getSection = (heading: string, blocks: ReadonlyArray<Block>): ReadonlyArray<PageSection> =>
-  (blocks.length > 0 && [{ heading, blocks }]) || []
+const getSection = ({
+  heading,
+  blocks
+}: {
+  readonly heading: string
+  readonly blocks: ReadonlyArray<Block>
+}): ReadonlyArray<PageSection> => (blocks.length > 0 && [{ heading, blocks }]) || []
 
 export const getRulePage = ({ rule, origin, files }: typeof RulePageInputSchema.Type): Page => {
   const text = rule.description.text
-  const examples = rule.description.examples.map(getExample)
+  const examples = rule.description.examples.map((example) => getExample({ example }))
   return {
     id: rule.id,
     area: "Rules",
@@ -114,46 +125,57 @@ export const getRulePage = ({ rule, origin, files }: typeof RulePageInputSchema.
         heading: section.heading,
         blocks: section.paragraphs.map((paragraph) => ({ _tag: "Text" as const, text: paragraph }))
       })),
-      ...getSection(
-        "File kinds",
-        (rule.fileKinds.length > 0 && [
-          { _tag: "Table" as const, head: ["kind", "pure", "tests", "exports"], rows: rule.fileKinds.map(getKindRow) }
-        ]) ||
+      ...getSection({
+        heading: "File kinds",
+        blocks:
+          (rule.fileKinds.length > 0 && [
+            {
+              _tag: "Table" as const,
+              head: ["kind", "pure", "tests", "exports"],
+              rows: rule.fileKinds.map((kind) => getKindRow({ kind }))
+            }
+          ]) ||
           []
-      ),
-      ...getSection(
-        "Applies to",
-        (rule.appliesTo !== undefined && [
-          {
-            _tag: "Text" as const,
-            text: `Only ${rule.appliesTo.map((kind) => `\`${getKindName({ kind })}\``).join(", ")} files.`
-          }
-        ]) ||
+      }),
+      ...getSection({
+        heading: "Applies to",
+        blocks:
+          (rule.appliesTo !== undefined && [
+            {
+              _tag: "Text" as const,
+              text: `Only ${rule.appliesTo.map((kind) => `\`${getKindName({ kind })}\``).join(", ")} files.`
+            }
+          ]) ||
           []
-      ),
-      ...getSection(
-        "Lints",
-        (rule.linting.length > 0 && [
-          {
-            _tag: "Table" as const,
-            head: ["lint", "engine", "message"],
-            rows: rule.linting.map((lint) => [`\`${rule.id}/${lint.id}\``, lint.engine, lint.message])
-          }
-        ]) ||
+      }),
+      ...getSection({
+        heading: "Lints",
+        blocks:
+          (rule.linting.length > 0 && [
+            {
+              _tag: "Table" as const,
+              head: ["lint", "engine", "message"],
+              rows: rule.linting.map((lint) => [`\`${rule.id}/${lint.id}\``, lint.engine, lint.message])
+            }
+          ]) ||
           []
-      ),
-      ...getSection("Examples", (examples.length > 0 && [{ _tag: "Examples" as const, examples }]) || []),
-      ...getSection(
-        "Add it",
-        (origin.addable && [
-          { _tag: "Code" as const, language: "shell" as const, code: `pnpm reed add ${rule.id}` },
-          {
-            _tag: "Text" as const,
-            text: `This copies \`${origin.folder}\` into your \`+reed/${rule.id}/\`. It's yours to change from there.`
-          }
-        ]) ||
+      }),
+      ...getSection({
+        heading: "Examples",
+        blocks: (examples.length > 0 && [{ _tag: "Examples" as const, examples }]) || []
+      }),
+      ...getSection({
+        heading: "Add it",
+        blocks:
+          (origin.addable && [
+            { _tag: "Code" as const, language: "shell" as const, code: `pnpm reed add ${rule.id}` },
+            {
+              _tag: "Text" as const,
+              text: `This copies \`${origin.folder}\` into your \`+reed/${rule.id}/\`. It's yours to change from there.`
+            }
+          ]) ||
           []
-      ),
+      }),
       {
         heading: "Source",
         blocks: [
