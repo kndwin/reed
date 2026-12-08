@@ -5,18 +5,19 @@ import { AppRoute } from "./app.route.ts"
 import type { Mode, ModeChoiceInputSchema, ModeInputSchema } from "./app-search.schema.ts"
 import type { PageRouteInputSchema, RouteInputSchema } from "./app.schema.ts"
 
-const getAreaPage = (area: Area, id: string): Page | undefined =>
+const getAreaPage = ({ area, id }: { readonly area: Area; readonly id: string }): Page | undefined =>
   pages.find((page) => page.area === area && page.id === id)
 
-const isHomePage = (page: Page): boolean => page.area === pages[0]?.area && page.id === pages[0]?.id
+const isHomePage = ({ page }: { readonly page: Page }): boolean =>
+  page.area === pages[0]?.area && page.id === pages[0]?.id
 
 export const getRoutePage = ({ route }: typeof RouteInputSchema.Type): Page | undefined =>
   AppRoute.match(route, {
     Home: () => pages[0],
-    Guide: ({ params }) => getAreaPage("Guide", params.id),
-    Example: ({ params }) => getAreaPage("Examples", params.id),
-    Rule: ({ params }) => getAreaPage("Rules", params.id),
-    Reference: ({ params }) => getAreaPage("Reference", params.id),
+    Guide: ({ params }) => getAreaPage({ area: "Guide", id: params.id }),
+    Example: ({ params }) => getAreaPage({ area: "Examples", id: params.id }),
+    Rule: ({ params }) => getAreaPage({ area: "Rules", id: params.id }),
+    Reference: ({ params }) => getAreaPage({ area: "Reference", id: params.id }),
     NotFound: () => undefined
   })
 
@@ -32,7 +33,7 @@ export const getPageRoute = ({ page, search }: typeof PageRouteInputSchema.Type)
   const params = { id: page.id }
   return Match.value(page.area).pipe(
     Match.when("Guide", () =>
-      Match.value(isHomePage(page)).pipe(
+      Match.value(isHomePage({ page })).pipe(
         Match.when(true, () => AppRoute.Home({ search })),
         Match.orElse(() => AppRoute.Guide({ params, search }))
       )

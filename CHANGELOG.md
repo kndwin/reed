@@ -4,6 +4,7 @@ Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and
 
 ## Unreleased
 
+- feat!: `pure-files` now checks private helpers too. Every top-level function in a `*.pure.ts`, `*.pure.map.ts` or `*.pure.predicate.ts` takes one object parameter (`object-input`), and a private helper is named `get…`, `compose…`, `is…`, `has…`, `should…` or `mapXToY` (the new `helper-names` lint). A helper's input may be typed inline; callbacks and nested functions are exempt. Update with `reed add pure-files --force`.
 - docs: the landing page's agent pane has a Claude Code, Codex and Gemini CLI select, with their logos, that restyles the terminal, and the hero reads "Conventions as code."
 
 ## v0.0.11 — 2026-12-02

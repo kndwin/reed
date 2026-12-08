@@ -49,11 +49,17 @@ export const getNeighbours = ({
   return { previous: (index > 0 && pages[index - 1]) || undefined, next: (index >= 0 && pages[index + 1]) || undefined }
 }
 
-const getTreeChildren = (paths: ReadonlyArray<string>, prefix: string): ReadonlyArray<FileTreeNode> => {
+const getTreeChildren = ({
+  paths,
+  prefix
+}: {
+  readonly paths: ReadonlyArray<string>
+  readonly prefix: string
+}): ReadonlyArray<FileTreeNode> => {
   const names = [...new Set(paths.map((path) => path.split("/")[0] ?? ""))]
   const nodes = names.map((name) => {
     const inside = paths.filter((path) => path.startsWith(`${name}/`)).map((path) => path.slice(name.length + 1))
-    return { name, path: `${prefix}${name}`, children: getTreeChildren(inside, `${prefix}${name}/`) }
+    return { name, path: `${prefix}${name}`, children: getTreeChildren({ paths: inside, prefix: `${prefix}${name}/` }) }
   })
   return nodes.toSorted(
     (a, b) => Number(b.children.length > 0) - Number(a.children.length > 0) || a.name.localeCompare(b.name)
@@ -61,7 +67,7 @@ const getTreeChildren = (paths: ReadonlyArray<string>, prefix: string): Readonly
 }
 
 export const getFileTree = ({ paths }: typeof FileTreeInputSchema.Type): ReadonlyArray<FileTreeNode> =>
-  getTreeChildren(paths, "")
+  getTreeChildren({ paths, prefix: "" })
 
 export const getExplorerFile = ({
   files,
@@ -70,7 +76,13 @@ export const getExplorerFile = ({
 }: typeof ExplorerSelectionInputSchema.Type): ExplorerFile | undefined =>
   files.find((file) => file.path === chosen) ?? files.find((file) => file.path === open) ?? files[0]
 
-const getLcsTable = (before: ReadonlyArray<string>, after: ReadonlyArray<string>) => {
+const getLcsTable = ({
+  before,
+  after
+}: {
+  readonly before: ReadonlyArray<string>
+  readonly after: ReadonlyArray<string>
+}) => {
   const table = Array.from({ length: before.length + 1 }, () => Array.from({ length: after.length + 1 }, () => 0))
   for (let i = before.length - 1; i >= 0; i--) {
     for (let j = after.length - 1; j >= 0; j--) {
@@ -84,12 +96,12 @@ const getLcsTable = (before: ReadonlyArray<string>, after: ReadonlyArray<string>
   return table
 }
 
-const getLines = (code: string): ReadonlyArray<string> => (code === "" && []) || code.split("\n")
+const getLines = ({ code }: { readonly code: string }): ReadonlyArray<string> => (code === "" && []) || code.split("\n")
 
 export const getLineDiff = ({ before, after }: typeof LineDiffInputSchema.Type): ReadonlyArray<DiffLine> => {
-  const from = getLines(before)
-  const to = getLines(after)
-  const table = getLcsTable(from, to)
+  const from = getLines({ code: before })
+  const to = getLines({ code: after })
+  const table = getLcsTable({ before: from, after: to })
   const lines: Array<DiffLine> = []
   let i = 0
   let j = 0
@@ -109,7 +121,7 @@ export const getLineDiff = ({ before, after }: typeof LineDiffInputSchema.Type):
   return lines
 }
 
-const getAfterCode = (file: SessionFile): string =>
+const getAfterCode = ({ file }: { readonly file: SessionFile }): string =>
   Match.value(file.state).pipe(
     Match.when("deleted", () => ""),
     Match.orElse(() => file.code)
@@ -133,7 +145,7 @@ export const getSessionFrame = ({
     Match.when(true, () =>
       getLineDiff({
         before: entries[step - 1]?.files.find((before) => before.path === file.path)?.code ?? "",
-        after: getAfterCode(file)
+        after: getAfterCode({ file })
       })
     ),
     Match.orElse(() => file.code.split("\n").map((text, index) => ({ text, mark: file.marks[String(index + 1)] })))
@@ -190,10 +202,10 @@ export const getSessionDelay = ({ entry, last }: typeof SessionDelayInputSchema.
     Match.orElse(() => (entry.clean && 3000) || 5600)
   ) + ((last && 4000) || 0)
 
-const getFolder = (path: string): string => path.split("/").slice(0, -1).join("/")
+const getFolder = ({ path }: { readonly path: string }): string => path.split("/").slice(0, -1).join("/")
 
 export const getSessionFolders = ({ files }: typeof SessionFilesInputSchema.Type): ReadonlyArray<string> => [
-  ...new Set(files.map((file) => getFolder(file.path)))
+  ...new Set(files.map((file) => getFolder({ path: file.path })))
 ]
 
 export const getSessionTag = ({ file }: typeof SessionFileInputSchema.Type): string =>
@@ -209,7 +221,7 @@ export const getSessionTree = ({ files }: typeof SessionFilesInputSchema.Type): 
   getSessionFolders({ files }).map((folder) => ({
     name: folder,
     children: files
-      .filter((file) => getFolder(file.path) === folder)
+      .filter((file) => getFolder({ path: file.path }) === folder)
       .map((file) => ({ name: file.path.split("/").at(-1) ?? file.path, tag: getSessionTag({ file }) }))
   }))
 

@@ -34,7 +34,7 @@ export const getSourceLocation = ({
   return undefined
 }
 
-const getEntryKinds = (config: ReedConfig): ReadonlyArray<RuleFileKind> =>
+const getEntryKinds = ({ config }: { readonly config: ReedConfig }): ReadonlyArray<RuleFileKind> =>
   config.fileKinds.entries.map((name) => RuleFileKindModule.make({ name }))
 
 export const getKindCandidates = ({
@@ -44,15 +44,15 @@ export const getKindCandidates = ({
   const fromRules = ruleSet.rules
     .filter((loaded) => isInScope({ scope: loaded.scope, file }))
     .flatMap((loaded) => loaded.rule.fileKinds.map((kind) => ({ kind, depth: loaded.scope.length })))
-  const fromEntries = getEntryKinds(ruleSet.config).map((kind) => ({ kind, depth: -1 }))
+  const fromEntries = getEntryKinds({ config: ruleSet.config }).map((kind) => ({ kind, depth: -1 }))
   return [...fromEntries, ...fromRules].filter((c) => isKindMatch({ kind: c.kind, file }))
 }
 
-const getKindLength = (kind: RuleFileKind): number => (kind.name ?? kind.suffix ?? "").length
+const getKindLength = ({ kind }: { readonly kind: RuleFileKind }): number => (kind.name ?? kind.suffix ?? "").length
 
 export const getKind = ({ ruleSet, file }: typeof RuleSetFileInputSchema.Type): RuleFileKind | undefined =>
   getKindCandidates({ ruleSet, file }).toSorted(
-    (a, b) => getKindLength(b.kind) - getKindLength(a.kind) || b.depth - a.depth
+    (a, b) => getKindLength({ kind: b.kind }) - getKindLength({ kind: a.kind }) || b.depth - a.depth
   )[0]?.kind
 
 export const getRulesForFile = ({ ruleSet, file }: typeof RuleSetFileInputSchema.Type): ReadonlyArray<LoadedRule> => {

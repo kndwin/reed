@@ -8,19 +8,24 @@ export type DocsInput = typeof DocsInputSchema.Type
 
 export type DocsPage = typeof DocsPageSchema.Type
 
-const getEscaped = (s: string) =>
-  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+const getEscaped = ({ text }: { readonly text: string }) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 
-const getInline = (s: string) => getEscaped(s).replace(/`([^`]+)`/g, "<code>$1</code>")
+const getInline = ({ text }: { readonly text: string }) => getEscaped({ text }).replace(/`([^`]+)`/g, "<code>$1</code>")
 
-const getScopeLabel = (scope: string) => (scope === "" && "+reed") || `${scope}/+reed`
+const getScopeLabel = ({ scope }: { readonly scope: string }) => (scope === "" && "+reed") || `${scope}/+reed`
 
-const getGroup = (rule: DocsRule) => rule.description.category ?? getScopeLabel(rule.scope)
+const getGroup = ({ rule }: { readonly rule: DocsRule }) =>
+  rule.description.category ?? getScopeLabel({ scope: rule.scope })
 
-const getGroups = (rules: ReadonlyArray<DocsRule>) => [...new Set(rules.map(getGroup))]
+const getGroups = ({ rules }: { readonly rules: ReadonlyArray<DocsRule> }) => [
+  ...new Set(rules.map((rule) => getGroup({ rule })))
+]
 
-const getGroupRules = (rules: ReadonlyArray<DocsRule>, group: string) =>
-  rules.filter((r) => getGroup(r) === group).toSorted((a, b) => a.description.title.localeCompare(b.description.title))
+const getGroupRules = ({ rules, group }: { readonly rules: ReadonlyArray<DocsRule>; readonly group: string }) =>
+  rules
+    .filter((r) => getGroup({ rule: r }) === group)
+    .toSorted((a, b) => a.description.title.localeCompare(b.description.title))
 
 export const getSlug = ({ rule, rules }: typeof SlugInputSchema.Type) => {
   const shared = rules.filter((r) => r.id === rule.id).length > 1
@@ -28,99 +33,108 @@ export const getSlug = ({ rule, rules }: typeof SlugInputSchema.Type) => {
   return name.replace(/[^a-zA-Z0-9-]+/g, "-").toLowerCase()
 }
 
-const getKindHtml = (kind: DocsKind) => {
+const getKindHtml = ({ kind }: { readonly kind: DocsKind }) => {
   const traits = [
     kind.pure && "pure",
     kind.test && "test",
     kind.tested && `${kind.tested} test`,
     kind.exports && `exports ${kind.exports}`
   ].filter((t) => typeof t === "string")
-  return `<li><code>${getEscaped(kind.label)}</code>${(traits.length > 0 && ` <span class="muted">${getEscaped(traits.join(" · "))}</span>`) || ""}</li>`
+  return `<li><code>${getEscaped({ text: kind.label })}</code>${(traits.length > 0 && ` <span class="muted">${getEscaped({ text: traits.join(" · ") })}</span>`) || ""}</li>`
 }
 
-const getTableHtml = (table: NonNullable<DocsRule["description"]["table"]>) =>
-  `<div class="table"><table><thead><tr>${table.head.map((h) => `<th>${getInline(h)}</th>`).join("")}</tr></thead><tbody>${table.rows
-    .map((row) => `<tr>${row.map((c) => `<td>${getInline(c)}</td>`).join("")}</tr>`)
+const getTableHtml = ({ table }: { readonly table: NonNullable<DocsRule["description"]["table"]> }) =>
+  `<div class="table"><table><thead><tr>${table.head.map((h) => `<th>${getInline({ text: h })}</th>`).join("")}</tr></thead><tbody>${table.rows
+    .map((row) => `<tr>${row.map((c) => `<td>${getInline({ text: c })}</td>`).join("")}</tr>`)
     .join("")}</tbody></table></div>`
 
-const getExampleHtml = (rule: DocsRule, example: DocsRule["examples"][number]) => {
+const getExampleHtml = ({
+  rule,
+  example
+}: {
+  readonly rule: DocsRule
+  readonly example: DocsRule["examples"][number]
+}) => {
   const lint = rule.lints.find((l) => l.id === example.expected)
   const verdict =
     (example.expected === null && `<span class="verdict good">✓ Follows the rule</span>`) ||
-    `<span class="verdict bad">✗ Flagged by <code>${getEscaped(rule.id)}/${getEscaped(example.expected ?? "")}</code></span>`
+    `<span class="verdict bad">✗ Flagged by <code>${getEscaped({ text: rule.id })}/${getEscaped({ text: example.expected ?? "" })}</code></span>`
   const body =
     (example.files !== null &&
-      `<pre class="tree"><code>${example.files.map((f) => getEscaped(f)).join("\n")}</code></pre>`) ||
-    `<div class="file">${getEscaped(example.file)}</div><pre><code>${getEscaped(example.code ?? "")}</code></pre>`
+      `<pre class="tree"><code>${example.files.map((f) => getEscaped({ text: f })).join("\n")}</code></pre>`) ||
+    `<div class="file">${getEscaped({ text: example.file })}</div><pre><code>${getEscaped({ text: example.code ?? "" })}</code></pre>`
   const tone = (example.expected === null && "good") || "bad"
   return `<figure class="example ${tone}">
-  <figcaption>${verdict}${(example.title && `<span class="title">${getInline(example.title)}</span>`) || ""}</figcaption>
+  <figcaption>${verdict}${(example.title && `<span class="title">${getInline({ text: example.title })}</span>`) || ""}</figcaption>
   ${body}
-  ${(lint && `<p class="message">${getInline(lint.message)}</p>`) || ""}
+  ${(lint && `<p class="message">${getInline({ text: lint.message })}</p>`) || ""}
 </figure>`
 }
 
-const getRuleHtml = (rule: DocsRule) => {
+const getRuleHtml = ({ rule }: { readonly rule: DocsRule }) => {
   const d = rule.description
   const kinds = rule.fileKinds.filter((k) => k !== undefined)
   const applies =
     (rule.appliesTo !== null &&
       `<ul class="kinds">${rule.appliesTo
         .filter((k) => k !== undefined)
-        .map(getKindHtml)
+        .map((kind) => getKindHtml({ kind }))
         .join("")}</ul>`) ||
     `<p>Every source file.</p>`
   return `<article>
-  <div class="crumbs">${getEscaped(getScopeLabel(rule.scope))} / ${getEscaped(rule.id)}</div>
-  <h1>${getEscaped(d.title)}</h1>
-  <p class="lead">${getInline(d.summary)}</p>
-  ${(d.points.length > 0 && `<ul>${d.points.map((p) => `<li>${getInline(p)}</li>`).join("")}</ul>`) || ""}
-  ${(d.table && getTableHtml(d.table)) || ""}
-  ${d.sections.map((s) => `<h2>${getEscaped(s.heading)}</h2>${s.paragraphs.map((p) => `<p>${getInline(p)}</p>`).join("")}`).join("")}
-  ${(rule.examples.length > 0 && `<h2>Examples</h2>${rule.examples.map((e) => getExampleHtml(rule, e)).join("")}`) || ""}
+  <div class="crumbs">${getEscaped({ text: getScopeLabel({ scope: rule.scope }) })} / ${getEscaped({ text: rule.id })}</div>
+  <h1>${getEscaped({ text: d.title })}</h1>
+  <p class="lead">${getInline({ text: d.summary })}</p>
+  ${(d.points.length > 0 && `<ul>${d.points.map((p) => `<li>${getInline({ text: p })}</li>`).join("")}</ul>`) || ""}
+  ${(d.table && getTableHtml({ table: d.table })) || ""}
+  ${d.sections.map((s) => `<h2>${getEscaped({ text: s.heading })}</h2>${s.paragraphs.map((p) => `<p>${getInline({ text: p })}</p>`).join("")}`).join("")}
+  ${(rule.examples.length > 0 && `<h2>Examples</h2>${rule.examples.map((e) => getExampleHtml({ rule, example: e })).join("")}`) || ""}
   <h2>Where it applies</h2>
-  <p>Under <code>${getEscaped((rule.scope === "" && "/") || `${rule.scope}/`)}</code>, to:</p>
+  <p>Under <code>${getEscaped({ text: (rule.scope === "" && "/") || `${rule.scope}/` })}</code>, to:</p>
   ${applies}
-  ${(kinds.length > 0 && `<h2>File kinds it declares</h2><ul class="kinds">${kinds.map(getKindHtml).join("")}</ul>`) || ""}
+  ${(kinds.length > 0 && `<h2>File kinds it declares</h2><ul class="kinds">${kinds.map((kind) => getKindHtml({ kind })).join("")}</ul>`) || ""}
   ${
     (rule.lints.length > 0 &&
       `<h2>Lints</h2><div class="table"><table><thead><tr><th>lint</th><th>engine</th><th>message</th></tr></thead><tbody>${rule.lints
         .map(
           (l) =>
-            `<tr><td><code>${getEscaped(rule.id)}/${getEscaped(l.id)}</code></td><td>${getEscaped(l.engine)}${(l.builtin && ` <code>${getEscaped(l.builtin)}</code>`) || ""}</td><td>${getInline(l.message)}</td></tr>`
+            `<tr><td><code>${getEscaped({ text: rule.id })}/${getEscaped({ text: l.id })}</code></td><td>${getEscaped({ text: l.engine })}${(l.builtin && ` <code>${getEscaped({ text: l.builtin })}</code>`) || ""}</td><td>${getInline({ text: l.message })}</td></tr>`
         )
         .join("")}</tbody></table></div>`) ||
     ""
   }
-  <p class="source">Defined in <code>${getEscaped(rule.file)}</code> · governs ${rule.files.length} file${(rule.files.length !== 1 && "s") || ""}</p>
+  <p class="source">Defined in <code>${getEscaped({ text: rule.file })}</code> · governs ${rule.files.length} file${(rule.files.length !== 1 && "s") || ""}</p>
 </article>`
 }
 
-const getIndexHtml = (input: DocsInput) =>
+const getIndexHtml = ({ input }: { readonly input: DocsInput }) =>
   `<article>
-  <h1>${getEscaped(input.name)} conventions</h1>
+  <h1>${getEscaped({ text: input.name })} conventions</h1>
   <p class="lead">${input.rules.length} rules, written as code in <code>+reed/</code> folders. Each one is linted and tested by reed.</p>
-  ${getGroups(input.rules)
+  ${getGroups({ rules: input.rules })
     .map(
       (group) =>
-        `<h2>${getEscaped(group)}</h2><ul class="cards">${getGroupRules(input.rules, group)
+        `<h2>${getEscaped({ text: group })}</h2><ul class="cards">${getGroupRules({ rules: input.rules, group })
           .map(
             (r) =>
-              `<li><a href="./${getSlug({ rule: r, rules: input.rules })}.html"><strong>${getEscaped(r.description.title)}</strong><span class="muted">${getEscaped(r.id)}</span><span>${getInline(r.description.summary)}</span></a></li>`
+              `<li><a href="./${getSlug({ rule: r, rules: input.rules })}.html"><strong>${getEscaped({ text: r.description.title })}</strong><span class="muted">${getEscaped({ text: r.id })}</span><span>${getInline({ text: r.description.summary })}</span></a></li>`
           )
           .join("")}</ul>`
     )
     .join("")}
 </article>`
 
-const getNavHtml = (input: DocsInput, current: string) =>
-  getGroups(input.rules)
+const getNavHtml = ({ input, current }: { readonly input: DocsInput; readonly current: string }) =>
+  getGroups({ rules: input.rules })
     .map(
       (group) =>
-        `<div class="group"><div class="group-title">${getEscaped(group)}</div>${getGroupRules(input.rules, group)
+        `<div class="group"><div class="group-title">${getEscaped({ text: group })}</div>${getGroupRules({
+          rules: input.rules,
+          group
+        })
           .map((r) => {
             const slug = getSlug({ rule: r, rules: input.rules })
-            return `<a href="./${slug}.html"${(slug === current && ` aria-current="page"`) || ""}>${getEscaped(r.description.title)}</a>`
+            return `<a href="./${slug}.html"${(slug === current && ` aria-current="page"`) || ""}>${getEscaped({ text: r.description.title })}</a>`
           })
           .join("")}</div>`
     )
@@ -184,22 +198,25 @@ ul.cards .muted { font: 12px ui-monospace, monospace }
 
 const reload = `<script>new EventSource("/__reed/events").onmessage = () => location.reload()</script>`
 
-const getShellHtml = (
-  input: DocsInput,
-  page: { readonly title: string; readonly slug: string; readonly body: string }
-) =>
+const getShellHtml = ({
+  input,
+  page
+}: {
+  readonly input: DocsInput
+  readonly page: { readonly title: string; readonly slug: string; readonly body: string }
+}) =>
   `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${getEscaped(page.title)}</title>
+<title>${getEscaped({ text: page.title })}</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(favicon)}" />
 <style>${css}</style>
 </head>
 <body>
-<header><a href="./index.html">${logo}<strong>reed</strong></a><span class="project">${getEscaped(input.name)}</span></header>
-<div class="layout"><nav>${getNavHtml(input, page.slug)}</nav><main>${page.body}</main></div>
+<header><a href="./index.html">${logo}<strong>reed</strong></a><span class="project">${getEscaped({ text: input.name })}</span></header>
+<div class="layout"><nav>${getNavHtml({ input, current: page.slug })}</nav><main>${page.body}</main></div>
 ${(input.live && reload) || ""}
 </body>
 </html>
@@ -210,16 +227,22 @@ export const getDocsPages = ({ name, rules, live }: typeof DocsInputSchema.Type)
   return [
     {
       path: "index.html",
-      html: getShellHtml(input, { title: `${input.name} conventions`, slug: "", body: getIndexHtml(input) })
+      html: getShellHtml({
+        input,
+        page: { title: `${input.name} conventions`, slug: "", body: getIndexHtml({ input }) }
+      })
     },
     ...input.rules.map((rule) => {
       const slug = getSlug({ rule, rules: input.rules })
       return {
         path: `${slug}.html`,
-        html: getShellHtml(input, {
-          title: `${rule.description.title} · ${input.name}`,
-          slug,
-          body: getRuleHtml(rule)
+        html: getShellHtml({
+          input,
+          page: {
+            title: `${rule.description.title} · ${input.name}`,
+            slug,
+            body: getRuleHtml({ rule })
+          }
         })
       }
     })
