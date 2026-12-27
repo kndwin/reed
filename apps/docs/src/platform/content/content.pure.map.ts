@@ -1,4 +1,4 @@
-import { Match } from "effect"
+import { Array, Match } from "effect"
 import type { Block, BlockInputSchema, PageInputSchema } from "./content.schema.ts"
 
 const getFence = (code: string) =>
@@ -95,5 +95,11 @@ export const mapPageToMarkdown = ({ page }: typeof PageInputSchema.Type): string
     `# ${page.hero?.name ?? page.title}`,
     page.hero?.tagline ?? page.lead,
     ...getBlocks(page.intro),
-    ...page.sections.map((section) => [`## ${section.heading}`, ...getBlocks(section.blocks)].join("\n\n"))
+    ...page.sections.map((section) =>
+      [
+        `## ${section.heading}`,
+        ...getBlocks(section.blocks),
+        ...Array.fromNullishOr(section.link).map((link) => `[${link.label}](${link.href})`)
+      ].join("\n\n")
+    )
   ].join("\n\n") + "\n"

@@ -43,13 +43,21 @@ describe("mapPageToMarkdown", () => {
       title: "CLI",
       lead: "Run the rules.",
       intro: [{ _tag: "Text" as const, text: "Three commands." }],
-      sections: [{ heading: "check", blocks: [{ _tag: "List" as const, items: ["fast", "local"] }] }]
+      sections: [
+        {
+          heading: "check",
+          blocks: [{ _tag: "List" as const, items: ["fast", "local"] }],
+          link: { label: "See Plan", href: "https://plan.kndwin.dev" }
+        }
+      ]
     }
 
     // Act
     const markdown = mapPageToMarkdown({ page })
 
     // Assert
-    expect(markdown).toBe("# CLI\n\nRun the rules.\n\nThree commands.\n\n## check\n\n- fast\n- local\n")
+    expect(markdown).toBe(
+      "# CLI\n\nRun the rules.\n\nThree commands.\n\n## check\n\n- fast\n- local\n\n[See Plan](https://plan.kndwin.dev)\n"
+    )
   })
 })

@@ -4,6 +4,8 @@ Each `v*` tag deploys the docs to [reed.kndwin.dev](https://reed.kndwin.dev) and
 
 ## Unreleased
 
+- docs: every site in the family is listed under Related, and the introduction says how Reed is used with [Plan](https://plan.kndwin.dev).
+- fix: text on the docs keeps its size on phones; iOS was enlarging some lines and not others.
 - docs: the landing page's agent pane has a Claude Code, Codex and Gemini CLI select, with their logos, that restyles the terminal, and the hero reads "Conventions as code."
 
 ## v0.0.11 — 2026-12-02

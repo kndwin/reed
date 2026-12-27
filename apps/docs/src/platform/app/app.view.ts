@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html"
-import { Match } from "effect"
+import { Array, Match } from "effect"
 import { Button, ButtonLink } from "../../components/ui/button.ts"
 import { Layout, LayoutContent, LayoutHeader, LayoutPanel, LayoutSlot } from "../../components/ui/layout.ts"
 import { ScrollArea } from "../../components/ui/scroll-area.ts"
@@ -191,7 +191,12 @@ const Content = (h: H, model: AppModel, page: Page | undefined) =>
           ...found.sections.map((section, index) =>
             VStack(h.section, { gap: "4" }).children(
               Text(h.h2, { size: "5", weight: "semibold" }).children(section.heading),
-              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model), getSessionLinks(model))
+              ...Blocks(h, `${found.id}-${index}`, section.blocks, getExplorerLinks(model), getSessionLinks(model)),
+              ...Array.fromNullishOr(section.link).map((link) =>
+                HStack(h.div, {}).children(
+                  ButtonLink(h.a.attr("href", link.href), { tone: "neutral" }).children(link.label)
+                )
+              )
             )
           ),
           ...((found.hero === undefined && [Pager(h, model, found)]) || [])

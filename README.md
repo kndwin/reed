@@ -64,8 +64,10 @@ The layout is checked (`config/rule-files`): each `*.rule-file-kind.ts` and `*.r
 value, named after its file (`pure-map` for `.pure.map.ts`, the lint's `id` for a lint), and a rule may only use
 kinds and lints declared in those files. Since kinds and lints are plain imports, another rule can reuse them.
 
-Reed sits beside [Weft](https://github.com/kndwin/weft), a themeable design system, and
-[Warp](https://github.com/kndwin/warp), an Effect-native sync engine.
+Reed sits beside [Weft](https://github.com/kndwin/weft), a themeable design system;
+[Warp](https://github.com/kndwin/warp), an Effect-native sync engine; [Will](https://github.com/kndwin/will),
+commands, events and reactions; and [Plan](https://plan.kndwin.dev), a language for specifying an app on them before
+it is built.
 
 ## Install
 

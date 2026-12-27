@@ -42,7 +42,18 @@ const overview: Page = {
     ]
   },
   intro: [landingSession],
-  sections: []
+  sections: [
+    {
+      heading: "Used with Plan",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "Plan is a language for specifying an app before it is built. The files it generates are named by kind, the way these rules ask: `book.schema.ts`, `book.update.ts`, `book.view.ts`."
+        }
+      ],
+      link: { label: "See Plan", href: "https://plan.kndwin.dev" }
+    }
+  ]
 }
 
 const fileKinds: Page = {

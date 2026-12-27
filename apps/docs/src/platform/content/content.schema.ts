@@ -174,7 +174,13 @@ export const BlockSchema = Schema.Union([
 ])
 export type Block = typeof BlockSchema.Type
 
-export const PageSectionSchema = Schema.Struct({ heading: Schema.String, blocks: Schema.Array(BlockSchema) })
+export const SectionLinkSchema = Schema.Struct({ label: Schema.String, href: Schema.String })
+
+export const PageSectionSchema = Schema.Struct({
+  heading: Schema.String,
+  blocks: Schema.Array(BlockSchema),
+  link: Schema.optionalKey(SectionLinkSchema)
+})
 export type PageSection = typeof PageSectionSchema.Type
 
 export const AreaSchema = Schema.Literals(["Guide", "Examples", "Rules", "Reference"])
